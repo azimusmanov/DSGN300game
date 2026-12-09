@@ -91,7 +91,6 @@ export class TitleScene extends Phaser.Scene {
       { label: 'OPTIONS', go: () => fadeTo(this, 'Options') },
       { label: 'CONTROLS', go: () => fadeTo(this, 'Controls') },
       { label: 'PLAY ONLINE', go: () => fadeTo(this, 'Online') },
-      { label: 'CONNECT PHONE', go: () => padHost.showOverlay(), stay: true },
       {
         label: loadSettings().playerName.trim() ? `CHANGE NAME (${displayName()})` : 'SET NAME',
         go: () => fadeTo(this, 'NameEntry', { next: 'Title' }),

@@ -256,6 +256,37 @@ export function addControlsOverlay(
     item.run();
   };
   if (opts.button !== false) {
+    // Big CONNECT PHONE button above the CONTROLS button (click, or press P): opens the QR.
+    const pw = 210;
+    const ph = 46;
+    const px = GAME_WIDTH - pw - 14;
+    const py = GAME_HEIGHT - 96;
+    const pbg = scene.add.graphics().setDepth(DEPTH - 10);
+    pbg.fillStyle(0x4e2a84, 0.95).fillRoundedRect(px, py, pw, ph, 10);
+    pbg.lineStyle(3, 0xcbb8ff, 1).strokeRoundedRect(px, py, pw, ph, 10);
+    const phoneIcon = scene.add.graphics().setDepth(DEPTH - 9);
+    phoneIcon.fillStyle(0xfff3d6, 1).fillRoundedRect(px + 14, py + 9, 18, 28, 3);
+    phoneIcon.fillStyle(0x4e2a84, 1).fillRect(px + 17, py + 13, 12, 18);
+    addText(scene, px + 42, py + ph / 2, 'CONNECT PHONE [P]', {
+      fontSize: '15px',
+      color: '#ffffff',
+      stroke: '#2a1550',
+      strokeThickness: 3,
+    })
+      .setOrigin(0, 0.5)
+      .setDepth(DEPTH - 9);
+    scene.add
+      .zone(px, py, pw, ph)
+      .setOrigin(0)
+      .setDepth(DEPTH - 8)
+      .setInteractive({ useHandCursor: true })
+      .on(
+        'pointerdown',
+        (_p: unknown, _x: unknown, _y: unknown, e: Phaser.Types.Input.EventData) => {
+          e?.stopPropagation?.();
+          padHost.showOverlay();
+        },
+      );
     const bx = GAME_WIDTH - 118;
     const by = GAME_HEIGHT - 34;
     const bg = scene.add.graphics().setDepth(DEPTH - 10);
@@ -283,6 +314,12 @@ export function addControlsOverlay(
   const onKey = (e: KeyboardEvent) => {
     if (!scene.sys.isActive() || padHost.isOverlayOpen()) return;
     const k = e.key.toLowerCase();
+    if (k === 'p' && opts.button !== false && !open) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      padHost.showOverlay();
+      return;
+    }
     if (k === 'c' || k === 'tab') {
       e.preventDefault();
       e.stopImmediatePropagation();
