@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server.mjs",
     "dev": "node --watch server.mjs",
-    "test": "node --test pads.test.mjs"
+    "test": "node --test pads.test.mjs quick.test.mjs"
   },
   "dependencies": {
     "ws": "^8.18.0"

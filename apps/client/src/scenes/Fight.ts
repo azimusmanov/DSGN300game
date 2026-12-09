@@ -57,6 +57,8 @@ export interface FightConfig {
   dev?: boolean;
   /** Dev menu 'Ending' shortcut: player 1 has already won; go straight to the win screen. */
   autoWin?: boolean;
+  /** A CPU fight while waiting in the QUICK MATCH lobby: a match found jumps straight to it. */
+  quickWait?: boolean;
 }
 
 const DEFAULT_CONFIG: FightConfig = {
@@ -172,6 +174,7 @@ export class FightScene extends Phaser.Scene {
       mode === 'online' && online.start ? online.start.chars[online.start.you] : this.cfg.player,
     );
     this.hud = new Hud(this, this.state, this.names, this.localSlot());
+    if (this.cfg.quickWait) this.watchForMatch();
     touch.setCharacter(
       mode === 'online' && online.start ? online.start.chars[online.start.you] : this.cfg.player,
     );
@@ -188,7 +191,7 @@ export class FightScene extends Phaser.Scene {
           label: 'QUIT TO MENU',
           run: () => {
             if (this.cfg.mode === 'online') online.leave();
-            fadeTo(this, this.cfg.dev ? 'DevMenu' : 'Title');
+            fadeTo(this, this.cfg.dev ? 'DevMenu' : this.cfg.quickWait ? 'Online' : 'Title');
           },
         };
         if (this.cfg.mode === 'online') return [quit];
@@ -259,6 +262,36 @@ export class FightScene extends Phaser.Scene {
   }
 
   /** Online: ESC leaves the room, the other player leaving ends the match, ping shown. */
+  /** CPU fight while in the QUICK MATCH queue: when the server pairs us, go to the match. */
+  private watchForMatch(): void {
+    const banner = addText(
+      this,
+      GAME_WIDTH / 2,
+      GAME_HEIGHT - 44,
+      'IN QUICK MATCH QUEUE · A MATCH FOUND STARTS RIGHT AWAY',
+      {
+        fontSize: '12px',
+        color: '#7fffd4',
+        stroke: '#000000',
+        strokeThickness: 3,
+      },
+    )
+      .setOrigin(0.5)
+      .setDepth(60);
+    let going = false;
+    online.onStart = (s) => {
+      if (going || !s.quick) return;
+      going = true;
+      banner.setText('OPPONENT FOUND!').setFontSize(22).setColor('#ffd23f');
+      this.time.delayedCall(700, () => fadeTo(this, 'Online'));
+    };
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      if (!going) online.onStart = undefined;
+    });
+    // Paired during the fade in: go now.
+    if (online.start?.quick) online.onStart(online.start);
+  }
+
   private setupOnline(): void {
     this.netText = addText(this, GAME_WIDTH - 8, GAME_HEIGHT - 24, '', {
       fontSize: '12px',
@@ -275,6 +308,7 @@ export class FightScene extends Phaser.Scene {
     online.onLeft = () => {
       if (this.resultShown) return;
       this.resultShown = true;
+      if (online.start?.quick) online.backToLobby();
       addTitle(this, GAME_WIDTH / 2, 250, 'OPPONENT LEFT', 40, GRADIENTS.red)
         .setOrigin(0.5)
         .setDepth(90);
@@ -886,7 +920,7 @@ export class FightScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(71);
     // Beat the CPU in a real match: your life's ending plays (data/endings.json).
-    const ending = vsCpu && w === 0 && !this.cfg.dev;
+    const ending = vsCpu && w === 0 && !this.cfg.dev && !this.cfg.quickWait;
     const prompt = addText(
       this,
       cx,
@@ -919,7 +953,9 @@ export class FightScene extends Phaser.Scene {
     });
 
     this.input.keyboard?.once('keydown-ENTER', () => {
-      if (this.cfg.mode === 'online') {
+      if (this.cfg.quickWait) {
+        fadeTo(this, 'Online');
+      } else if (this.cfg.mode === 'online') {
         online.backToLobby();
         fadeTo(this, 'Online');
       } else if (ending) {

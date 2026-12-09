@@ -20,7 +20,20 @@ export interface LobbyState {
   stage: string;
   players: (LobbyPlayer | null)[];
 }
+export interface QuickPlayer {
+  id: number;
+  name: string;
+  char: string;
+  status: 'waiting' | 'cpu' | 'playing';
+  vs: string | null;
+}
+export interface QuickLobby {
+  you: number;
+  players: QuickPlayer[];
+}
 export interface StartInfo {
+  /** Paired by QUICK MATCH (back = return to the public lobby). */
+  quick?: boolean;
   you: 0 | 1;
   seed: number;
   stage: string;
@@ -48,6 +61,9 @@ export function serverUrl(): string {
 class Online {
   ws: WebSocket | null = null;
   lobby: LobbyState | null = null;
+  /** The QUICK MATCH lobby while we're in it. */
+  quick: QuickLobby | null = null;
+  onQuick?: (q: QuickLobby) => void;
   start: StartInfo | null = null;
   error = '';
   status: 'idle' | 'connecting' | 'open' | 'closed' = 'idle';
@@ -78,6 +94,7 @@ class Online {
       ws.onclose = () => {
         this.status = 'closed';
         this.ws = null;
+        this.quick = null;
         if (this.start) this.onLeft?.();
       };
       ws.onmessage = (e) => this.handle(JSON.parse(String(e.data)));
@@ -90,6 +107,10 @@ class Online {
         this.lobby = m as unknown as LobbyState;
         this.error = '';
         this.onLobby?.(this.lobby);
+        break;
+      case 'qlobby':
+        this.quick = m as unknown as QuickLobby;
+        this.onQuick?.(this.quick);
         break;
       case 'error':
         this.error = String(m.msg);
@@ -162,6 +183,7 @@ class Online {
   leave(): void {
     this.start = null;
     this.lobby = null;
+    this.quick = null;
     this.send({ t: 'leave' });
   }
 }

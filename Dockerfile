@@ -2,7 +2,7 @@
 # Build the client first on this Mac (pnpm build) so local-only art and music are included.
 FROM node:22-alpine
 WORKDIR /app
-COPY apps/server/package.json apps/server/server.mjs apps/server/pads.mjs apps/server/
+COPY apps/server/package.json apps/server/server.mjs apps/server/pads.mjs apps/server/quick.mjs apps/server/
 RUN cd apps/server && npm install --omit=dev --no-audit --no-fund
 COPY apps/client/dist apps/client/dist
 ENV PORT=8080

@@ -8,6 +8,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { createPadHub } from './pads.mjs';
+import { createQuickHub } from './quick.mjs';
 
 const PORT = Number(process.env.PORT ?? 8787);
 const CHARS = ['standard', 'sidequest', 'pioneer'];
@@ -16,6 +17,30 @@ const rooms = new Map();
 
 const send = (ws, msg) => ws && ws.readyState === 1 && ws.send(JSON.stringify(msg));
 const pads = createPadHub(send);
+let quickRooms = 0;
+// QUICK MATCH: random pairing in a public lobby. A pair gets a room like a private one
+// (same input relay), marked quick so 'back' returns both to the lobby instead.
+const quick = createQuickHub({
+  send,
+  startMatch(a, b, stage) {
+    const room = { code: `Q${++quickRooms}`, quick: true, stage, playing: true, players: [a, b] };
+    a.ws.room = room;
+    b.ws.room = room;
+    const seed = Math.floor(Math.random() * 2 ** 31);
+    [a, b].forEach((p, slot) =>
+      send(p.ws, {
+        t: 'start',
+        quick: true,
+        you: slot,
+        seed,
+        stage,
+        chars: [a.char, b.char],
+        names: [a.name, b.name],
+      }),
+    );
+  },
+});
+setInterval(() => quick.tick(), 1000);
 const clean = (s, n = 10) =>
   String(s ?? '')
     .toUpperCase()
@@ -50,6 +75,16 @@ function lobby(room) {
 function leave(ws) {
   const room = ws.room;
   if (!room) return;
+  if (room.quick) {
+    // Quick match: tell the opponent; they go back to the lobby from the result screen.
+    ws.room = null;
+    const other = room.players.find((p) => p.ws !== ws);
+    if (other && other.ws.room === room) {
+      other.ws.room = null;
+      send(other.ws, { t: 'left' });
+    }
+    return;
+  }
   const slot = room.players.findIndex((p) => p && p.ws === ws);
   if (slot >= 0) room.players[slot] = null;
   ws.room = null;
@@ -81,7 +116,7 @@ const http = createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://x');
   if (url.pathname === '/health') {
     res.writeHead(200, { 'content-type': 'text/plain' });
-    return res.end(`three-lives server ok, ${rooms.size} rooms\n`);
+    return res.end(`three-lives server ok, ${rooms.size} rooms, ${quick.size()} in quick match\n`);
   }
   // Phone controller page (the QR code points here).
   if (url.pathname === '/pad') url.pathname = '/pad.html';
@@ -113,8 +148,18 @@ wss.on('connection', (ws) => {
     if (pads.handle(ws, m)) return;
     const room = ws.room;
     switch (m.t) {
+      case 'quick': {
+        // Enter the quick-match lobby (or update name/life).
+        if (ws.room && !ws.room.quick) leave(ws);
+        quick.join(ws, { name: clean(m.name), char: m.char });
+        break;
+      }
+      case 'qpick':
+        quick.update(ws, { char: m.char, cpu: m.cpu });
+        break;
       case 'create': {
         leave(ws);
+        quick.leave(ws);
         const code = newCode();
         const r = { code, stage: 'show', playing: false, players: [null, null] };
         r.players[0] = {
@@ -133,6 +178,7 @@ wss.on('connection', (ws) => {
         if (!r) return send(ws, { t: 'error', msg: 'NO ROOM WITH THAT CODE' });
         if (r.players[1] && r.players[0]) return send(ws, { t: 'error', msg: 'ROOM IS FULL' });
         leave(ws);
+        quick.leave(ws);
         const slot = r.players[0] ? 1 : 0;
         r.players[slot] = {
           ws,
@@ -176,6 +222,10 @@ wss.on('connection', (ws) => {
       }
       case 'back': {
         // Match over: back to the lobby (both pick again).
+        if (quick.has(ws)) {
+          if (room?.quick) leave(ws);
+          return quick.back(ws);
+        }
         if (!room) return;
         room.playing = false;
         room.players.forEach((p) => p && (p.ready = false));
@@ -184,6 +234,7 @@ wss.on('connection', (ws) => {
       }
       case 'leave':
         leave(ws);
+        quick.leave(ws);
         break;
       case 'ping':
         send(ws, { t: 'pong', at: m.at });
@@ -193,6 +244,7 @@ wss.on('connection', (ws) => {
   ws.on('close', () => {
     pads.close(ws);
     leave(ws);
+    quick.leave(ws);
   });
 });
 

@@ -113,6 +113,13 @@ Character concepts/moves from Azim: [docs/character_info.txt](docs/character_inf
 - Phone bits merge into `KeyboardInput.read()`, so it plays P1 vs CPU and this browser's player online.
   Phone resends state every 250 ms; the game drops held buttons after 1.5 s of silence.
 
+## Online: Quick Match
+
+- PLAY ONLINE → QUICK MATCH (main path): public lobby, server pairs waiting players at random (`apps/server/quick.mjs`,
+  tests `quick.test.mjs`): each keeps their life, random stage, MATCHED 3-2-1 screen, back to the lobby after.
+  No immediate rematch while someone else waits (two alone rematch after 5 s). ENTER in the lobby = fight CPU while
+  waiting (`FightConfig.quickWait`); a pairing mid-fight jumps to the match. Private room (code) is still in the menu.
+
 ## Touchscreen (phones opening the game itself)
 
 - `src/input/touch.ts`: shown only when `(pointer: coarse)` (force with `?touch=1`, hide with `?touch=0`). Menu mode =
