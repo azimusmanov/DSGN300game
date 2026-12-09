@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { audio, MENU_MUSIC } from '../render/audio';
 import { CHARACTER_IDS, getStage } from '@three-lives/engine';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import type { BotDifficulty } from '../input/bot';
@@ -46,6 +47,8 @@ export class CharSelectScene extends Phaser.Scene {
 
   create(): void {
     const cx = GAME_WIDTH / 2;
+    audio.music(this, MENU_MUSIC);
+    audio.ambience(this, null);
     this.cards = [];
     // Menus use the Odyssey without platforms (they'd cut through the portraits).
     this.backdrop = createBackdrop(this, { ...getStage('odyssey'), platforms: [] });

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { START_SCENE } from '../config';
 import { applyPixelFiltering, queueSpriteLoads } from '../render/spriteManifest';
+import { audio, queueAudioLoads } from '../render/audio';
 
 /**
  * Loads sprite sheets listed in data/assets.json. Missing files must never
@@ -19,9 +20,11 @@ export class BootScene extends Phaser.Scene {
       this.missing.push(String(file.src));
     });
     queueSpriteLoads(this);
+    queueAudioLoads(this);
   }
 
   create(): void {
+    audio.init(this.game);
     const loaded = applyPixelFiltering(this);
     if (this.missing.length) {
       console.info(

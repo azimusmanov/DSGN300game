@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { audio, TITLE_MUSIC } from '../render/audio';
 import { CHARACTER_IDS, getStage } from '@three-lives/engine';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { lookFor } from '../render/characterLook';
@@ -17,6 +18,8 @@ export class TitleScene extends Phaser.Scene {
 
   create(): void {
     const cx = GAME_WIDTH / 2;
+    audio.music(this, TITLE_MUSIC);
+    audio.ambience(this, null);
     // Menus use the Odyssey without platforms (they'd cut through the portraits).
     this.backdrop = createBackdrop(this, { ...getStage('odyssey'), platforms: [] });
     addScreenOverlays(this);

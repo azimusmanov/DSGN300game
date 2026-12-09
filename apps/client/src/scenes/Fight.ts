@@ -17,6 +17,7 @@ import { DRAW_LINE, lookFor } from '../render/characterLook';
 import { Effects } from '../render/effects';
 import { FighterSprite } from '../render/fighterSprite';
 import { ProjectileView } from '../render/projectiles';
+import { audio, STAGE_AMBIENCE } from '../render/audio';
 import { Hud } from '../render/hud';
 import { addText } from '../render/text';
 
@@ -120,12 +121,18 @@ export class FightScene extends Phaser.Scene {
     ];
     this.hud = new Hud(this, this.state, this.names);
     this.projectileView = new ProjectileView(this);
+    // Each stage has its own music (a track is picked per match) and a calm ambience loop.
+    audio.music(this, audio.stageTrack(this.state.stage.id));
+    audio.ambience(this, STAGE_AMBIENCE[this.state.stage.id] ?? null);
+    audio.duck(this, false);
+    // The match's first ROUND 1 comes from createMatch (no step event), so announce it here.
+    if (this.cfg.mode !== 'showcase') audio.voice(this, 'round1');
 
     addText(
       this,
       GAME_WIDTH / 2,
       GAME_HEIGHT - 8,
-      'MOVE A/D or ←/→ · JUMP W/↑ · BLOCK S/↓ · PUNCH F/J · KICK G/K · SWEEP ↓+KICK · SPECIAL H/L · ALT ↓+H · ESC MENU',
+      'MOVE A/D or ←/→ · JUMP W/↑ · BLOCK S/↓ · PUNCH F/J · KICK G/K · SWEEP ↓+KICK · SPECIAL H/L · ALT ↓+H · M MUTE · ESC MENU',
       {
         fontSize: '12px',
         color: '#ffffff',
@@ -229,6 +236,15 @@ export class FightScene extends Phaser.Scene {
     try {
       this.state = step(this.state, inputs);
       for (const ev of this.state.events) this.onEvent(ev);
+      // IAMTHEMUSIC has no spawn event: strum when the move starts.
+      for (const f of this.state.fighters)
+        if (
+          f.state === 'attack' &&
+          f.stateFrame === 0 &&
+          f.move === 'special2' &&
+          f.characterId === 'sidequest'
+        )
+          audio.sfx(this, 'guitar');
     } catch (err) {
       if (!this.engineErrorLogged) {
         console.error('[fight] engine step failed; holding last good state', err);
@@ -245,15 +261,49 @@ export class FightScene extends Phaser.Scene {
         this.effects.shake(heavy ? 'heavy' : 'light');
         this.views[ev.attacker === 0 ? 1 : 0].flash();
         if (ev.combo >= 2) this.effects.comboText(ev.x, ev.y, ev.combo);
+        audio.sfx(this, heavy ? 'kick' : 'punch');
         break;
       }
       case 'block':
         this.effects.blockSpark(ev.x, ev.y);
+        audio.sfx(this, 'block', 0.8);
         break;
       case 'ko':
         this.effects.flashScreen();
         this.effects.shake('heavy');
+        audio.voice(this, 'ko');
         break;
+      case 'roundStart':
+        audio.voice(
+          this,
+          ev.round >= this.state.rules.maxRounds ? 'round3' : ev.round === 2 ? 'round2' : 'round1',
+        );
+        break;
+      case 'fight':
+        audio.voice(this, 'fight');
+        audio.duck(this, false);
+        break;
+      case 'roundEnd':
+        audio.duck(this, true);
+        break;
+      case 'timeout':
+        audio.voice(this, 'time');
+        break;
+      case 'spawn': {
+        const who = this.state.fighters[ev.owner].characterId;
+        if (who === 'pioneer' && ev.move === 'special1') audio.sfx(this, 'zap');
+        else if (who === 'sidequest' && ev.move === 'special1') {
+          audio.sfx(this, 'throw', 0.7);
+          audio.sfx(this, 'beep', 0.6);
+        } else if (who === 'standard') audio.sfx(this, 'throw');
+        break;
+      }
+      case 'strike': {
+        const who = this.state.fighters[ev.owner].characterId;
+        if (who === 'sidequest') audio.sfx(this, 'boom');
+        else if (who === 'pioneer') audio.sfx(this, 'cash');
+        break;
+      }
       default:
         break;
     }

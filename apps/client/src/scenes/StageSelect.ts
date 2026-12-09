@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { audio, MENU_MUSIC } from '../render/audio';
 import { getStage, STAGE_IDS } from '@three-lives/engine';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { lookFor } from '../render/characterLook';
@@ -60,6 +61,7 @@ export class StageSelectScene extends Phaser.Scene {
 
   create(): void {
     const cx = GAME_WIDTH / 2;
+    audio.music(this, MENU_MUSIC);
     this.cards = [];
     ensureStageThumbs(this, THUMB_W, THUMB_H);
     addScreenOverlays(this, 0.7);
