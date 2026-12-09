@@ -1,0 +1,19 @@
+{
+  "_units": "Distances in px, speeds in px/tick, accelerations in px/tick^2, times in ticks (60 ticks = 1s). y grows downward.",
+  "maxHp": 100,
+  "movement": {
+    "walkSpeed": 4.5,
+    "airSpeed": 4.2,
+    "jumpVelocity": 17,
+    "doubleJumpVelocity": 14,
+    "gravity": 0.9,
+    "maxFallSpeed": 16,
+    "maxJumps": 2,
+    "dropThroughTicks": 10
+  },
+  "body": {
+    "width": 44,
+    "height": 84,
+    "crouchHeight": 54
+  }
+}

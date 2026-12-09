@@ -1,0 +1,70 @@
+# THREE LIVES: notes for Claude
+
+A 2D platform fighter for DSGN 300 (Designing Your Life). Azim's three Odyssey-plan lives fight it out.
+Live class demo: **Wed Dec 9, 2026, 2pm**. Stability beats features. Full requirements are in [SPEC.md](SPEC.md).
+
+## Commands (run from repo root)
+
+- `pnpm install`: install (pnpm 9 is pinned via `packageManager`; run `corepack enable pnpm` if `pnpm` is missing)
+- `pnpm dev`: client dev server at http://localhost:5173
+- `pnpm build`: typecheck engine + typecheck and build client (`apps/client/dist`)
+- `pnpm test`: engine tests (Vitest)
+- `pnpm lint` / `pnpm format`
+- URL flags: `?debug=1` (bodies, states, FPS), `?scene=Fight` (skip straight to a scene)
+
+## Layout
+
+- `packages/engine/`: pure TS simulation. `src/step.ts` (step/createMatch), `fighter.ts` (state machine and movement),
+  `collision.ts` (platforms, walls, pushboxes), `rng.ts`, `types.ts`, `characters.ts` (data registry), `src/data/*.json`.
+- `apps/client/`: Phaser 3 + Vite. `src/scenes/`, `src/input/` (input sources), `src/render/` (draws state).
+- `apps/server/`: Colyseus (stretch, not started).
+
+## Architecture rules (always follow)
+
+1. **The engine is a deterministic fixed-timestep simulation**: `step(state: MatchState, inputs: [InputFrame, InputFrame]) => MatchState`
+   at 60 ticks/s. `step` is pure (never mutates its argument). No `Math.random()` (use the seeded RNG stored in state),
+   no `Date.now()`/`performance.now()`, **no Phaser imports** in `packages/engine` (ESLint enforces this).
+2. **Input sources** (keyboard, bot, network) all produce `InputFrame` objects
+   `{left,right,up,down,punch,kick,special1,special2}`. The engine doesn't know who's playing. The engine sanitizes
+   input, so garbage never crashes it.
+3. **Rendering only reads state.** Phaser scenes draw from each fighter's `state`, `facing`, `stateFrame`. Never put
+   gameplay logic in a scene.
+4. **All balance lives in data**: `packages/engine/src/data/base.json` (shared moves and stats) extended by
+   `data/characters/{standard,sidequest,pioneer}.json` (walkSpeed, jumpVelocity, weight, maxHp, per-move frame data:
+   startup/active/recovery/damage/hitstun/knockback{x,y}/hitbox{x,y,w,h} relative to facing right, special cooldowns,
+   projectile params). No magic gameplay numbers in code.
+5. **Fighter states**: idle, walk, jump, fall, crouch, block, attack(move, frame), hitstun, knockdown, getup, ko, victory.
+6. **Sprites**: every frame 96×96, facing RIGHT, transparent, feet at bottom-center. Renderer flips for facing left.
+   Until art exists: colored rectangles (red = Standard, cyan = Side Quest, black/white = Pioneer).
+7. **Asset manifest** `apps/client/src/data/assets.json` maps character → animation → sheet path + frame count + fps.
+   Missing assets must fall back to rectangles, never crash.
+
+## Engine conventions
+
+- Units: px, px/tick, px/tick², ticks. y grows downward. Fighter `x,y` = feet (bottom-center).
+- One-way platforms: land only when falling and feet cross the top from above. Down+Jump drops through.
+- Stage edges are walls. Fighters push each other apart (deterministic tie-break by slot).
+- Grounded fighters auto-face the opponent; airborne fighters keep facing.
+- Client runs the engine with an accumulator (max 4 ticks/frame) and wraps `step` in try/catch to keep the demo alive.
+
+## Working agreements
+
+- Commit after each build-order step; keep the game playable at every commit.
+- Ask before adding dependencies beyond: phaser, vite, typescript, vitest, eslint (+ @eslint/js, typescript-eslint),
+  prettier, colyseus (stretch).
+- Before calling a step done: `pnpm build` and `pnpm test` pass, then explain how to play-test it.
+- Explain briefly what was built and why (Azim wants to learn from this).
+- Local modes must work fully offline. No blood/gore/fatalities. Original names and art only.
+
+## Status
+
+- [x] 1. Monorepo scaffold, title screen, CLAUDE.md
+- [x] 2. Engine: movement, gravity, double jump, one-way platforms, walls, facing, pushboxes, tests
+- [ ] 3. Punch/kick/block, hit/hurtboxes, damage, hitstun, knockback, HP, KO, timer, best of 3
+- [ ] 4. Character data and specials
+- [ ] 5. Menu flow
+- [ ] 6. Bot AI
+- [ ] 7. Juice, sound, arenas
+- [ ] 8. Asset manifest and sprite renderer
+- [ ] 9. Deploy
+- [ ] 10. Stretch: online, admin, debug overlay

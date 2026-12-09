@@ -1,0 +1,13 @@
+{
+  "_units": "Platform x is the left edge, y is the top surface (feet stand at y). The world is 960x540; y grows downward.",
+  "id": "default",
+  "width": 960,
+  "height": 540,
+  "groundY": 470,
+  "spawnX": [240, 720],
+  "platforms": [
+    { "x": 150, "y": 345, "w": 190 },
+    { "x": 620, "y": 345, "w": 190 },
+    { "x": 385, "y": 225, "w": 190 }
+  ]
+}

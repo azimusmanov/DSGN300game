@@ -1,0 +1,19 @@
+import Phaser from 'phaser';
+import { GAME_HEIGHT, GAME_WIDTH } from './config';
+import { BootScene } from './scenes/Boot';
+import { TitleScene } from './scenes/Title';
+import { FightScene } from './scenes/Fight';
+
+new Phaser.Game({
+  type: Phaser.AUTO,
+  parent: 'game',
+  width: GAME_WIDTH,
+  height: GAME_HEIGHT,
+  backgroundColor: '#07070c',
+  pixelArt: true,
+  scale: {
+    mode: Phaser.Scale.FIT,
+    autoCenter: Phaser.Scale.CENTER_BOTH,
+  },
+  scene: [BootScene, TitleScene, FightScene],
+});
