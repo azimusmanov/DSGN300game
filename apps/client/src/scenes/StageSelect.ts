@@ -11,7 +11,7 @@ import {
   stageThumbKey,
   type Backdrop,
 } from '../render/stages';
-import { addText } from '../render/text';
+import { addText, addTitle, GRADIENTS } from '../render/text';
 import type { MatchSetup } from './CharSelect';
 import type { FightConfig } from './Fight';
 
@@ -73,15 +73,7 @@ export class StageSelectScene extends Phaser.Scene {
       .setOrigin(0)
       .setDepth(40);
 
-    addText(this, cx, 30, 'CHOOSE YOUR STAGE', {
-      fontSize: '36px',
-      fontStyle: 'bold',
-      color: '#ffd23f',
-      stroke: '#d7263d',
-      strokeThickness: 7,
-    })
-      .setOrigin(0.5)
-      .setDepth(50);
+    addTitle(this, cx, 30, 'CHOOSE YOUR STAGE', 32, GRADIENTS.gold, {}).setOrigin(0.5).setDepth(50);
     const you = lookFor(this.setup.player);
     const cpu = lookFor(this.setup.bot);
     addText(this, cx, 62, `YOU: ${you.name}   vs   CPU: ${cpu.name}`, {
@@ -257,13 +249,15 @@ export class StageSelectScene extends Phaser.Scene {
       yoyo: true,
       repeat: 1,
     });
-    const banner = addText(this, GAME_WIDTH / 2, 250, `${STAGE_LOOKS[id].name}!`, {
-      fontSize: '56px',
-      fontStyle: 'bold',
-      color: '#ffd23f',
-      stroke: '#d7263d',
-      strokeThickness: 10,
-    })
+    const banner = addTitle(
+      this,
+      GAME_WIDTH / 2,
+      250,
+      `${STAGE_LOOKS[id].name}!`,
+      52,
+      GRADIENTS.neon,
+      {},
+    )
       .setOrigin(0.5)
       .setDepth(60)
       .setScale(2)

@@ -6,7 +6,7 @@ import type { BotDifficulty } from '../input/bot';
 import { lookFor } from '../render/characterLook';
 import { portraitKey } from '../render/spriteManifest';
 import { addScreenOverlays, createBackdrop, type Backdrop } from '../render/stages';
-import { addText } from '../render/text';
+import { addText, addTitle, GRADIENTS } from '../render/text';
 
 const DIFFICULTIES: BotDifficulty[] = ['easy', 'normal'];
 
@@ -59,15 +59,7 @@ export class CharSelectScene extends Phaser.Scene {
     addScreenOverlays(this);
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.35).setOrigin(0).setDepth(40);
 
-    addText(this, cx, 36, 'CHOOSE YOUR LIFE', {
-      fontSize: '40px',
-      fontStyle: 'bold',
-      color: '#ffd23f',
-      stroke: '#d7263d',
-      strokeThickness: 8,
-    })
-      .setOrigin(0.5)
-      .setDepth(50);
+    addTitle(this, cx, 36, 'CHOOSE YOUR LIFE', 36, GRADIENTS.gold, {}).setOrigin(0.5).setDepth(50);
 
     const CARD_BOTTOM = 340;
     CHARACTER_IDS.forEach((id, i) => {

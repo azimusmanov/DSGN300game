@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { getStage } from '@three-lives/engine';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { addScreenOverlays, createBackdrop, type Backdrop } from '../render/stages';
-import { addText } from '../render/text';
+import { addText, addTitle, GRADIENTS } from '../render/text';
 
 /** PLAY ONLINE placeholder: online 1v1 is a stretch goal (see SPEC.md). */
 export class OnlineScene extends Phaser.Scene {
@@ -21,13 +21,7 @@ export class OnlineScene extends Phaser.Scene {
     );
     addScreenOverlays(this);
     this.add.rectangle(cx, GAME_HEIGHT / 2, 620, 250, 0x0a0614, 0.82).setDepth(49);
-    addText(this, cx, GAME_HEIGHT / 2 - 60, 'PLAY ONLINE', {
-      fontSize: '44px',
-      fontStyle: 'bold',
-      color: '#ffd23f',
-      stroke: '#d7263d',
-      strokeThickness: 8,
-    })
+    addTitle(this, cx, GAME_HEIGHT / 2 - 60, 'PLAY ONLINE', 40, GRADIENTS.neon, {})
       .setOrigin(0.5)
       .setDepth(50);
     const soon = addText(this, cx, GAME_HEIGHT / 2 + 4, 'COMING SOON', {

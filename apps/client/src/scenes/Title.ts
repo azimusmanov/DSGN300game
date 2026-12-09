@@ -5,7 +5,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { lookFor } from '../render/characterLook';
 import { portraitKey } from '../render/spriteManifest';
 import { addScreenOverlays, createBackdrop, type Backdrop } from '../render/stages';
-import { addText } from '../render/text';
+import { addText, addTitle, GRADIENTS } from '../render/text';
 import { listenForDevCode } from '../dev';
 
 /** "PRESS START" screen: logo + the three lives standing side by side. */
@@ -28,13 +28,7 @@ export class TitleScene extends Phaser.Scene {
     );
     addScreenOverlays(this);
 
-    const title = addText(this, cx, 76, 'THREE LIVES', {
-      fontSize: '92px',
-      fontStyle: 'bold',
-      color: '#ffd23f',
-      stroke: '#d7263d',
-      strokeThickness: 12,
-    })
+    const title = addTitle(this, cx, 76, 'THREE LIVES', 82, GRADIENTS.fire, {})
       .setOrigin(0.5)
       .setDepth(50);
     this.tweens.add({

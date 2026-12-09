@@ -21,7 +21,7 @@ import { PickupView } from '../render/pickups';
 import { audio, STAGE_AMBIENCE } from '../render/audio';
 import { POWERUP_ITEMS } from '@three-lives/engine';
 import { Hud } from '../render/hud';
-import { addText } from '../render/text';
+import { addText, addTitle, GRADIENTS } from '../render/text';
 
 /** Never run more than this many sim ticks in one render frame (e.g. after a tab switch). */
 const MAX_STEPS_PER_FRAME = 4;
@@ -383,13 +383,15 @@ export class FightScene extends Phaser.Scene {
       .rectangle(cx, 250, 700, 210, 0x07040f, 0.88)
       .setStrokeStyle(3, 0xffd23f)
       .setDepth(70);
-    const title = addText(this, cx, 185, winner ? `${look!.name} WINS` : 'DRAW', {
-      fontSize: '44px',
-      fontStyle: 'bold',
-      color: look?.css ?? '#ffffff',
-      stroke: '#000000',
-      strokeThickness: 6,
-    })
+    const title = addTitle(
+      this,
+      cx,
+      185,
+      winner ? `${look!.name} WINS` : 'DRAW',
+      38,
+      GRADIENTS.gold,
+      {},
+    )
       .setOrigin(0.5)
       .setDepth(71);
     const vsCpu = (this.cfg.mode ?? 'vsCpu') === 'vsCpu';

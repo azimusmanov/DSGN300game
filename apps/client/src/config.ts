@@ -12,7 +12,12 @@ export const START_SCENE = params.get('scene');
 /** `?stage=office` picks the stage when jumping straight to the fight (dev shortcut). */
 export const DEV_STAGE = params.get('stage');
 
-export const FONT = '"Courier New", Courier, monospace';
+/** UI / HUD text. */
+export const FONT = '"VCR OSD Mono", "Courier New", Courier, monospace';
+/** Big titles and announcer (falls back to VCR if the Velodrome file isn't there). */
+export const TITLE_FONT = '"Velodrome", "VCR OSD Mono", "Courier New", monospace';
+/** Picture font: each letter is an object (F = fish, X = xylophone...). Decorative only. */
+export const ICON_FONT = '"Orions Objects", sans-serif';
 
 /** Dev / benchmark shortcuts for `?scene=Fight`: `&mode=cpuVsCpu&p1=pioneer&p2=sidequest`. */
 export const DEV_MODE = params.get('mode');

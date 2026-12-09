@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { Pool } from './pool';
+import { FONT } from '../config';
 
 /**
  * Hit sparks, block sparks, landing dust, screen shake. Purely cosmetic and
@@ -30,7 +31,7 @@ export class Effects {
     this.texts = new Pool(() =>
       add
         .text(0, 0, '', {
-          fontFamily: '"Courier New", monospace',
+          fontFamily: FONT,
           fontSize: '20px',
           fontStyle: 'bold',
           color: '#ffffff',

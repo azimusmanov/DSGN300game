@@ -5,7 +5,7 @@ import endingsJson from '../data/endings.json';
 import { lookFor } from '../render/characterLook';
 import { portraitKey } from '../render/spriteManifest';
 import { stageImageKey } from '../render/stages/base';
-import { addText } from '../render/text';
+import { addText, addTitle, GRADIENTS } from '../render/text';
 
 interface EndingData {
   image?: string;
@@ -74,13 +74,7 @@ export class EndingScene extends Phaser.Scene {
 
     // Caption box, MK style: title on top, one caption page at a time.
     this.add.rectangle(cx, 470, GAME_WIDTH, 140, 0x000000, 0.72);
-    addText(this, cx, 26, data.title ?? look.name, {
-      fontSize: '40px',
-      fontStyle: 'bold',
-      color: look.css ?? '#ffd23f',
-      stroke: '#000000',
-      strokeThickness: 7,
-    }).setOrigin(0.5, 0);
+    addTitle(this, cx, 26, data.title ?? look.name, 36, GRADIENTS.gold, {}).setOrigin(0.5, 0);
     const caption = addText(this, cx, 455, '', {
       fontSize: '20px',
       color: '#ffffff',

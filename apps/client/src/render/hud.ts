@@ -3,13 +3,15 @@ import type { MatchState, Slot } from '@three-lives/engine';
 import { getMove } from '@three-lives/engine';
 import { GAME_WIDTH } from '../config';
 import { lookFor } from './characterLook';
-import { addText } from './text';
+import { addText, addTitle, applyGradient, GRADIENTS } from './text';
 
 const BAR_W = 360;
 const BAR_H = 22;
 const BAR_Y = 34;
 const MARGIN = 36;
 const DEPTH = 50;
+/** Every life's health bar is the same arcade red (the damage trail is pale gold). */
+const HP_RED = 0xe8213b;
 
 interface Bar {
   frame: Phaser.GameObjects.Rectangle;
@@ -59,17 +61,11 @@ export class Hud {
         .setStrokeStyle(2, 0xffffff)
         .setDepth(DEPTH);
       const trail = scene.add
-        .rectangle(anchorX, BAR_Y, BAR_W, BAR_H, 0xff8a00, 0.9)
+        .rectangle(anchorX, BAR_Y, BAR_W, BAR_H, 0xffe08a, 0.95)
         .setOrigin(origin, 0)
         .setDepth(DEPTH);
       const fill = scene.add
-        .rectangle(
-          anchorX,
-          BAR_Y,
-          BAR_W,
-          BAR_H,
-          Phaser.Display.Color.HexStringToColor(look.css).color,
-        )
+        .rectangle(anchorX, BAR_Y, BAR_W, BAR_H, HP_RED)
         .setOrigin(origin, 0)
         .setDepth(DEPTH);
 
@@ -143,12 +139,7 @@ export class Hud {
       .setOrigin(0.5)
       .setDepth(DEPTH);
 
-    this.announcer = addText(scene, GAME_WIDTH / 2, 220, '', {
-      fontSize: '72px',
-      fontStyle: 'bold',
-      color: '#ffd23f',
-      stroke: '#d7263d',
-      strokeThickness: 10,
+    this.announcer = addTitle(scene, GAME_WIDTH / 2, 220, '', 64, GRADIENTS.fire, {
       align: 'center',
     })
       .setOrigin(0.5)
@@ -212,6 +203,7 @@ export class Hud {
     if (text === this.announced) return;
     this.announced = text;
     this.announcer.setText(text);
+    applyGradient(this.announcer, GRADIENTS.fire);
     if (!text) return;
     this.announcer.setScale(1.8).setAlpha(0);
     this.scene.tweens.add({
