@@ -152,7 +152,7 @@ export class TitleScene extends Phaser.Scene {
       });
     });
 
-    addText(this, cx, GAME_HEIGHT - 12, '3 lives, 1 fight, no odyssey', {
+    addText(this, cx, GAME_HEIGHT - 12, '3 lives, 1 fight', {
       fontSize: '13px',
       color: '#fff6dc',
       stroke: '#4e2a84',
