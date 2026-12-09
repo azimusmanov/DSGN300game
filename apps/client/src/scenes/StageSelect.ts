@@ -147,6 +147,8 @@ export class StageSelectScene extends Phaser.Scene {
       )
         .setOrigin(0.5, 0)
         .setDepth(51);
+      // Long album names shrink to fit under the card.
+      if (label.width > COL_GAP - 8) label.setScale((COL_GAP - 8) / label.width);
       frame.setInteractive({ useHandCursor: true }).on('pointerdown', () => {
         if (this.locked) return;
         if (this.choice === i) this.confirm();
@@ -283,9 +285,10 @@ export class StageSelectScene extends Phaser.Scene {
     )
       .setOrigin(0.5)
       .setDepth(60)
-      .setScale(2)
       .setAlpha(0);
-    this.tweens.add({ targets: banner, scale: 1, alpha: 1, duration: 260, ease: 'Back.easeOut' });
+    const fit = Math.min(1, (GAME_WIDTH - 40) / banner.width);
+    banner.setScale(2 * fit);
+    this.tweens.add({ targets: banner, scale: fit, alpha: 1, duration: 260, ease: 'Back.easeOut' });
     this.time.delayedCall(1100, () => {
       const cfg: FightConfig = { ...this.setup, stage: id };
       fadeTo(this, 'Fight', cfg);

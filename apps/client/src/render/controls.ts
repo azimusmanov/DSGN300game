@@ -26,7 +26,7 @@ export const CONTROL_ROWS: { action: string; keys: string[][] }[] = [
   { action: 'SPECIAL 2', keys: [['S', '+', 'H'], ['R']] },
   { action: 'DROP THROUGH PLATFORM', keys: [['S', '+', 'W']] },
   { action: 'MENUS: CHOOSE / CONFIRM', keys: [['↑', '↓', '←', '→'], ['ENTER']] },
-  { action: 'BACK / LEAVE FIGHT', keys: [['ESC']] },
+  { action: 'PAUSE MENU / BACK', keys: [['ESC']] },
   { action: 'PAUSE + CONTROLS', keys: [['C'], ['TAB']] },
   { action: 'MUTE', keys: [['M']] },
 ];
@@ -89,6 +89,7 @@ export function drawControlsPanel(
   depth: number,
   title = 'CONTROLS',
   footer = 'C / TAB / ESC: CLOSE',
+  compact = false,
 ): Phaser.GameObjects.GameObject[] {
   const objs: Phaser.GameObjects.GameObject[] = [];
   const cx = GAME_WIDTH / 2;
@@ -112,7 +113,7 @@ export function drawControlsPanel(
       .setOrigin(0.5)
       .setDepth(depth + 0.2),
   );
-  const rowH = 30;
+  const rowH = compact ? 27 : 30;
   CONTROL_ROWS.forEach((r, i) => {
     const y = top + 66 + i * rowH;
     objs.push(
@@ -137,11 +138,12 @@ export function drawControlsPanel(
       }
     });
   });
-  objs.push(
-    addText(scene, cx, top + h - 26, footer, { fontSize: '13px', color: '#9fe0ff' })
-      .setOrigin(0.5)
-      .setDepth(depth + 0.2),
-  );
+  if (footer)
+    objs.push(
+      addText(scene, cx, top + h - 26, footer, { fontSize: '13px', color: '#9fe0ff' })
+        .setOrigin(0.5)
+        .setDepth(depth + 0.2),
+    );
   return objs;
 }
 
@@ -150,21 +152,78 @@ export function drawControlsPanel(
  * and C / TAB to toggle. While it's open, keys don't reach the screen underneath (ESC just
  * closes it). `onToggle` lets the fight pause while it's open.
  */
+export interface PauseMenuItem {
+  label: string;
+  run: () => void;
+}
+
 export function addControlsOverlay(
   scene: Phaser.Scene,
-  opts: { title?: string; button?: boolean; onToggle?: (open: boolean) => void } = {},
+  opts: {
+    title?: string;
+    button?: boolean;
+    onToggle?: (open: boolean) => void;
+    /** Pause menu: options under the controls (Resume, Restart, Quit...); ESC opens it too. */
+    menu?: () => PauseMenuItem[];
+  } = {},
 ): { isOpen: () => boolean; toggle: () => void } {
   const DEPTH = 200;
   let open: Phaser.GameObjects.GameObject[] | null = null;
+  let items: PauseMenuItem[] = [];
+  let labels: Phaser.GameObjects.Text[] = [];
+  let sel = 0;
+  const paint = () =>
+    labels.forEach((t, i) =>
+      t
+        .setColor(i === sel ? '#ffd23f' : '#cbb8ff')
+        .setText(i === sel ? `> ${items[i].label} <` : items[i].label),
+    );
   const toggle = () => {
     if (open) {
       open.forEach((o) => o.destroy());
       open = null;
+      labels = [];
       opts.onToggle?.(false);
     } else {
-      open = drawControlsPanel(scene, DEPTH, opts.title);
+      const menu = opts.menu?.() ?? [];
+      open = drawControlsPanel(
+        scene,
+        DEPTH,
+        opts.title,
+        menu.length ? '' : undefined,
+        menu.length > 0,
+      );
+      items = menu;
+      sel = 0;
+      const gap = 190;
+      labels = menu.map((m, i) => {
+        const t = addText(
+          scene,
+          GAME_WIDTH / 2 + (i - (menu.length - 1) / 2) * gap,
+          GAME_HEIGHT - 52,
+          m.label,
+          { fontSize: '16px', fontStyle: 'bold', color: '#cbb8ff' },
+        )
+          .setOrigin(0.5)
+          .setDepth(DEPTH + 0.3)
+          .setInteractive({ useHandCursor: true })
+          .on('pointerover', () => {
+            sel = i;
+            paint();
+          })
+          .on('pointerdown', () => choose(i));
+        return t;
+      });
+      open.push(...labels);
+      paint();
       opts.onToggle?.(true);
     }
+  };
+  const choose = (i: number) => {
+    const item = items[i];
+    if (!item) return;
+    toggle();
+    item.run();
   };
   if (opts.button !== false) {
     const bx = GAME_WIDTH - 118;
@@ -200,13 +259,27 @@ export function addControlsOverlay(
       toggle();
     } else if (open) {
       e.stopImmediatePropagation();
-      if (k === 'escape' || k === 'enter') toggle();
+      if (labels.length) {
+        if (k === 'arrowleft' || k === 'a' || k === 'arrowup' || k === 'w') {
+          sel = (sel + labels.length - 1) % labels.length;
+          paint();
+        } else if (k === 'arrowright' || k === 'd' || k === 'arrowdown' || k === 's') {
+          sel = (sel + 1) % labels.length;
+          paint();
+        } else if (k === 'enter' || k === ' ') choose(sel);
+        else if (k === 'escape') toggle();
+      } else if (k === 'escape' || k === 'enter') toggle();
+    } else if (k === 'escape' && opts.menu && opts.menu().length > 0) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      toggle();
     }
   };
   window.addEventListener('keydown', onKey, true);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
     window.removeEventListener('keydown', onKey, true);
     open = null;
+    labels = [];
   });
   return { isOpen: () => !!open, toggle };
 }

@@ -30,11 +30,13 @@ export const STAGE_MUSIC: Record<string, string[]> = {
   odyssey: ['odyssey-loop'], // Lucy Bedroque - Married to My Jeweler
   office: ['office-loop'], // Playboi Carti - Different Day
   stoop: ['stoop-loop'], // Eminem - Bitch Please II
-  deathrace: ['deathrace-loop'], // Ken Carson - shadeson
+  deathrace: ['deathrace-loop'], // Juice WRLD - Make Believe
   suburb: ['gave-her-everything'],
   subway: ['werewolf'],
   backyard: ['mclaren-drive'],
 };
+/** Azim's own beats (AzAz): each fight is a coin flip between the stage's song and one of these. */
+export const AZAZ_BEATS = ['azaz-osamason', 'azaz-icansee', 'azaz-hyperpop'];
 /** Lobby music (title, menus, after a match, endings): Azim's "I need u" instrumental, whole song looped. */
 export const TITLE_MUSIC = 'music/lobby';
 export const MENU_MUSIC = 'music/lobby';
@@ -260,7 +262,9 @@ class AudioDirector {
   /** Pick one of a stage's tracks for this match. */
   stageTrack(stageId: string): string | null {
     const list = STAGE_MUSIC[stageId] ?? STAGE_MUSIC.backyard;
-    const name = list[Math.floor(Math.random() * list.length)];
+    // 50/50: the stage's own song, or one of Azim's beats (missing files just don't play).
+    const pool = Math.random() < 0.5 ? AZAZ_BEATS : list;
+    const name = pool[Math.floor(Math.random() * pool.length)];
     return name ? `music/${name}` : null;
   }
 

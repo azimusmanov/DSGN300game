@@ -2,7 +2,7 @@
   "_units": "Platform x is the left edge, y is the top surface (feet stand at y). The world is 960x540; y grows downward. Single jump reaches ~83px (one body height) above where you stand; single + double jump ~160px.",
   "_layout": "Standard: two side platforms + one high center.",
   "id": "odyssey",
-  "name": "The Castle",
+  "name": "c",
   "width": 960,
   "height": 540,
   "groundY": 470,

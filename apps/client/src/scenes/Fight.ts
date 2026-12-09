@@ -155,6 +155,23 @@ export class FightScene extends Phaser.Scene {
     addControlsOverlay(this, {
       title: 'PAUSED',
       button: false,
+      // ESC: pause menu (online can't pause: controls + Quit only). Gone once the match ends.
+      menu: () => {
+        if (this.resultShown || this.state.phase === 'matchEnd') return [];
+        const quit = {
+          label: 'QUIT TO MENU',
+          run: () => {
+            if (this.cfg.mode === 'online') online.leave();
+            fadeTo(this, this.cfg.dev ? 'DevMenu' : 'Title');
+          },
+        };
+        if (this.cfg.mode === 'online') return [quit];
+        return [
+          { label: 'RESUME', run: () => {} },
+          { label: 'RESTART', run: () => this.scene.restart(this.cfg) },
+          quit,
+        ];
+      },
       onToggle: (open) => {
         // Online: the match can't pause (the other player keeps going); just show controls.
         if (this.cfg.mode === 'online') return;
@@ -175,7 +192,7 @@ export class FightScene extends Phaser.Scene {
       this,
       GAME_WIDTH / 2,
       GAME_HEIGHT - 8,
-      'MOVE A/D · JUMP W · BLOCK S · PUNCH F · KICK G · SPECIAL H · C: PAUSE + CONTROLS · M MUTE · ESC MENU',
+      'MOVE A/D · JUMP W · BLOCK S · PUNCH F · KICK G · SPECIAL H · ESC / C: PAUSE · M MUTE',
       {
         fontSize: '12px',
         color: '#ffffff',
@@ -755,7 +772,7 @@ export class FightScene extends Phaser.Scene {
         duration: 700,
         ease: 'Sine.easeInOut',
       });
-      this.tweens.add({ targets: [...items, ...fx, cls], alpha: 0.4, duration: 600 });
+      // Items stay fully visible: the result is a compact strip in the lower third.
       this.showResultPanel();
     });
   }
@@ -766,14 +783,16 @@ export class FightScene extends Phaser.Scene {
     const look = winner ? lookFor(winner.characterId) : null;
     const cx = GAME_WIDTH / 2;
 
+    // Compact strip in the lower third so the falling items stay in view.
+    const py = 470;
     const panel = this.add
-      .rectangle(cx, 250, 700, 210, 0x07040f, 0.88)
-      .setStrokeStyle(3, 0xffd23f)
+      .rectangle(cx, py, 390, 92, 0x07040f, 0.82)
+      .setStrokeStyle(2, 0xffd23f)
       .setDepth(70);
     const title = addTitle(
       this,
       cx,
-      185,
+      py - 24,
       !winner
         ? 'DRAW'
         : this.localSlot() !== null
@@ -781,7 +800,7 @@ export class FightScene extends Phaser.Scene {
             ? 'YOU WIN'
             : 'YOU LOSE'
           : `${look!.name} WINS`,
-      38,
+      32,
       GRADIENTS.gold,
       {},
     )
@@ -791,39 +810,35 @@ export class FightScene extends Phaser.Scene {
     const sub = addText(
       this,
       cx,
-      232,
-      winner && vsCpu
-        ? w === 0
-          ? 'You lived this life.'
-          : 'The CPU picked this life for you.'
-        : '',
-      {
-        fontSize: '16px',
-        color: '#cfcfe6',
-      },
+      py + 2,
+      winner && vsCpu && w !== 0 ? 'The CPU picked this life for you.' : '',
+      { fontSize: '11px', color: '#cfcfe6' },
     )
       .setOrigin(0.5)
       .setDepth(71);
-    const line = addText(this, cx, 272, `"${look ? look.winLine : DRAW_LINE}"`, {
-      fontSize: '24px',
+    const line = addText(this, cx, py + 6, `"${look ? look.winLine : DRAW_LINE}"`, {
+      fontSize: '14px',
       fontStyle: 'italic',
       color: '#ffffff',
+      wordWrap: { width: 370 },
+      align: 'center',
     })
       .setOrigin(0.5)
       .setDepth(71);
+    if (sub.text) line.setY(py + 16).setFontSize(12);
     // Beat the CPU in a real match: your life's ending plays (data/endings.json).
     const ending = vsCpu && w === 0 && !this.cfg.dev;
     const prompt = addText(
       this,
       cx,
-      325,
+      py + 34,
       ending
         ? 'ENTER: SEE YOUR ENDING     ESC: MENU'
         : this.cfg.mode === 'online'
           ? 'ENTER: BACK TO LOBBY     ESC: MENU'
           : 'ENTER: REMATCH     ESC: MENU',
       {
-        fontSize: '18px',
+        fontSize: '12px',
         fontStyle: 'bold',
         color: '#ffd23f',
       },
