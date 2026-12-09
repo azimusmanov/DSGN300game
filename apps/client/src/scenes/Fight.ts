@@ -8,7 +8,7 @@ import {
   step,
   TICK_MS,
 } from '@three-lives/engine';
-import { DEBUG, DEV_STAGE, GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { DEBUG, DEV_MODE, DEV_P1, DEV_P2, DEV_STAGE, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { BotInput, type BotDifficulty } from '../input/bot';
 import { KeyboardInput, PLAYER_KEYS } from '../input/keyboard';
 import { ShowcaseDirector } from '../input/script';
@@ -37,10 +37,11 @@ export interface FightConfig {
 }
 
 const DEFAULT_CONFIG: FightConfig = {
-  player: 'sidequest',
-  bot: 'pioneer',
+  player: DEV_P1 ?? 'sidequest',
+  bot: DEV_P2 ?? 'pioneer',
   difficulty: 'normal',
   stage: DEV_STAGE ?? 'odyssey',
+  ...(DEV_MODE === 'cpuVsCpu' ? { mode: 'cpuVsCpu' as const } : {}),
 };
 
 /**

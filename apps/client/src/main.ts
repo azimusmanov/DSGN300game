@@ -16,6 +16,8 @@ new Phaser.Game({
   backgroundColor: '#07070c',
   // Smooth text and shapes; sprite sheets get nearest-neighbor filtering individually.
   antialias: true,
+  // Ask laptops with two GPUs for the fast one; no effect elsewhere.
+  render: { powerPreference: 'high-performance' },
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,

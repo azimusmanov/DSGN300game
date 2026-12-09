@@ -1,34 +1,77 @@
 import Phaser from 'phaser';
+import { Pool } from './pool';
 
 /**
  * Hit sparks, block sparks, landing dust, screen shake. Purely cosmetic and
  * driven by engine events; nothing here feeds back into the simulation.
+ *
+ * Every particle comes from a pool and goes back when its tween ends, so a long
+ * match creates a fixed set of objects instead of hundreds per minute.
  */
 export class Effects {
-  constructor(private scene: Phaser.Scene) {}
+  private rings: Pool<Phaser.GameObjects.Arc>;
+  private rays: Pool<Phaser.GameObjects.Rectangle>;
+  private stars: Pool<Phaser.GameObjects.Star>;
+  private puffs: Pool<Phaser.GameObjects.Arc>;
+  private texts: Pool<Phaser.GameObjects.Text>;
+
+  constructor(private scene: Phaser.Scene) {
+    const add = scene.add;
+    this.rings = new Pool(() =>
+      add.circle(0, 0, 10, 0xffffff, 0.9).setDepth(20).setBlendMode(Phaser.BlendModes.ADD),
+    );
+    this.rays = new Pool(() =>
+      add.rectangle(0, 0, 10, 3, 0xffffff).setDepth(20).setBlendMode(Phaser.BlendModes.ADD),
+    );
+    this.stars = new Pool(() =>
+      add.star(0, 0, 6, 6, 16, 0x7ff9ff, 0.9).setDepth(20).setBlendMode(Phaser.BlendModes.ADD),
+    );
+    this.puffs = new Pool(() => add.circle(0, 0, 4, 0xd9c9ff, 0.6).setDepth(15));
+    this.texts = new Pool(() =>
+      add
+        .text(0, 0, '', {
+          fontFamily: '"Courier New", monospace',
+          fontSize: '20px',
+          fontStyle: 'bold',
+          color: '#ffffff',
+          stroke: '#d7263d',
+          strokeThickness: 5,
+          resolution: 2,
+        })
+        .setOrigin(0.5)
+        .setDepth(30),
+    );
+    this.rings.warm(4);
+    this.rays.warm(20);
+    this.stars.warm(2);
+    this.puffs.warm(12);
+    this.texts.warm(2);
+  }
 
   hitSpark(x: number, y: number, big: boolean): void {
     const color = big ? 0xffd23f : 0xffffff;
-    const ring = this.scene.add
-      .circle(x, y, big ? 14 : 9, color, 0.9)
-      .setDepth(20)
-      .setBlendMode(Phaser.BlendModes.ADD);
+    const ring = this.rings.get();
+    ring
+      .setPosition(x, y)
+      .setRadius(big ? 14 : 9)
+      .setFillStyle(color, 0.9);
     this.scene.tweens.add({
       targets: ring,
       scale: big ? 3 : 2.2,
       alpha: 0,
       duration: 220,
-      onComplete: () => ring.destroy(),
+      onComplete: () => this.rings.release(ring),
     });
-    const rays = big ? 10 : 6;
-    for (let i = 0; i < rays; i++) {
-      const ang = (i / rays) * Math.PI * 2 + Math.random() * 0.4;
+    const n = big ? 10 : 6;
+    for (let i = 0; i < n; i++) {
+      const ang = (i / n) * Math.PI * 2 + Math.random() * 0.4;
       const len = big ? 40 : 26;
-      const ray = this.scene.add
-        .rectangle(x, y, big ? 14 : 10, 3, color)
-        .setRotation(ang)
-        .setDepth(20)
-        .setBlendMode(Phaser.BlendModes.ADD);
+      const ray = this.rays.get();
+      ray
+        .setPosition(x, y)
+        .setSize(big ? 14 : 10, 3)
+        .setFillStyle(color)
+        .setRotation(ang);
       this.scene.tweens.add({
         targets: ray,
         x: x + Math.cos(ang) * len,
@@ -36,30 +79,32 @@ export class Effects {
         alpha: 0,
         scaleX: 0.2,
         duration: 200 + Math.random() * 80,
-        onComplete: () => ray.destroy(),
+        onComplete: () => this.rays.release(ray),
       });
     }
   }
 
   blockSpark(x: number, y: number): void {
-    const shield = this.scene.add
-      .star(x, y, 6, 6, 16, 0x7ff9ff, 0.9)
-      .setDepth(20)
-      .setBlendMode(Phaser.BlendModes.ADD);
+    const shield = this.stars.get();
+    shield.setPosition(x, y).setAngle(0);
     this.scene.tweens.add({
       targets: shield,
       scale: 1.8,
       angle: 30,
       alpha: 0,
       duration: 180,
-      onComplete: () => shield.destroy(),
+      onComplete: () => this.stars.release(shield),
     });
   }
 
   dust(x: number, y: number): void {
     for (const dir of [-1, 1]) {
       for (let i = 0; i < 3; i++) {
-        const puff = this.scene.add.circle(x + dir * 8, y - 3, 4 + i, 0xd9c9ff, 0.6).setDepth(15);
+        const puff = this.puffs.get();
+        puff
+          .setPosition(x + dir * 8, y - 3)
+          .setRadius(4 + i)
+          .setAlpha(0.6);
         this.scene.tweens.add({
           targets: puff,
           x: x + dir * (20 + i * 10),
@@ -67,7 +112,7 @@ export class Effects {
           alpha: 0,
           scale: 1.6,
           duration: 300 + i * 60,
-          onComplete: () => puff.destroy(),
+          onComplete: () => this.puffs.release(puff),
         });
       }
     }
@@ -75,19 +120,12 @@ export class Effects {
 
   /** "2 HITS" / "3 HIT COMBO!" popup near where the combo landed. */
   comboText(x: number, y: number, hits: number): void {
-    const label = hits >= 3 ? `${hits} HIT COMBO!` : `${hits} HITS`;
-    const t = this.scene.add
-      .text(x, y - 30, label, {
-        fontFamily: '"Courier New", monospace',
-        fontSize: hits >= 3 ? '26px' : '20px',
-        fontStyle: 'bold',
-        color: hits >= 3 ? '#ffd23f' : '#ffffff',
-        stroke: '#d7263d',
-        strokeThickness: 5,
-        resolution: 2,
-      })
-      .setOrigin(0.5)
-      .setDepth(30)
+    const big = hits >= 3;
+    const t = this.texts.get();
+    t.setText(big ? `${hits} HIT COMBO!` : `${hits} HITS`)
+      .setFontSize(big ? 26 : 20)
+      .setColor(big ? '#ffd23f' : '#ffffff')
+      .setPosition(x, y - 30)
       .setScale(1.6);
     this.scene.tweens.add({ targets: t, scale: 1, duration: 140, ease: 'Back.easeOut' });
     this.scene.tweens.add({
@@ -96,7 +134,7 @@ export class Effects {
       alpha: 0,
       delay: 450,
       duration: 400,
-      onComplete: () => t.destroy(),
+      onComplete: () => this.texts.release(t),
     });
   }
 

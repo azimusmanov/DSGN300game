@@ -1,11 +1,14 @@
 import Phaser from 'phaser';
 import type { FighterState, MatchState, Projectile } from '@three-lives/engine';
 import { getMove } from '@three-lives/engine';
+import { Pool } from './pool';
 import { fxKey } from './spriteManifest';
 
 const DEPTH = 15;
+/** Ghost copies trailing the Binary Blast (matrix streak). */
+const BINARY_TRAIL = 2;
+const MAX_BILLS = 18;
 
-/** Which art each special uses (by character + move). */
 type Look = 'envelope' | 'binary' | 'c4' | 'cash' | 'generic';
 function lookOf(characterId: string, move: string): Look {
   if (characterId === 'standard' && move === 'special1') return 'envelope';
@@ -15,65 +18,109 @@ function lookOf(characterId: string, move: string): Look {
   return 'generic';
 }
 
+type Gfx = Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle;
+
 interface View {
-  objs: Phaser.GameObjects.GameObject[];
-  main?: Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle;
-  ring?: Phaser.GameObjects.Ellipse;
-  bills?: Phaser.GameObjects.Image[];
   look: Look;
+  main?: Gfx;
+  trail: Gfx[];
+  ring?: Phaser.GameObjects.Ellipse;
+  bills: Gfx[];
+  billsMade: number;
   struck: boolean;
 }
 
 /**
  * Draws projectiles and area strikes from MatchState.projectiles, plus the Side Quest
- * sound forcefield (an attack hitbox, not a projectile). Reads state only; if an fx PNG
- * is missing it draws simple shapes instead.
+ * sound forcefield (an attack hitbox, not a projectile). Reads state only.
+ *
+ * All objects come from pools and are reused (no create/destroy per special), and
+ * update() allocates nothing per frame besides the first sighting of a projectile.
+ * If an fx PNG is missing it draws simple shapes instead.
  */
 export class ProjectileView {
   private views = new Map<number, View>();
-  private waves: (Phaser.GameObjects.Image | Phaser.GameObjects.Ellipse | null)[] = [null, null];
+  private pools = new Map<string, Pool<Gfx>>();
+  private rings: Pool<Phaser.GameObjects.Ellipse>;
+  private waves: (Gfx | null)[] = [null, null];
+  private seen = new Set<number>();
 
-  constructor(private scene: Phaser.Scene) {}
+  constructor(private scene: Phaser.Scene) {
+    this.rings = new Pool(() => scene.add.ellipse(0, 0, 60, 16, 0x000000, 0.3).setDepth(DEPTH - 1));
+    this.rings.warm(2);
+    this.pool('envelope').warm(1);
+    this.pool('binary').warm(1 + BINARY_TRAIL);
+    this.pool('c4').warm(1);
+    this.pool('explosion').warm(1);
+    this.pool('bill').warm(MAX_BILLS);
+  }
 
-  private img(name: string, x: number, y: number, fallbackColor: number, w = 30, h = 20) {
-    const key = fxKey(name);
-    if (this.scene.textures.exists(key)) return this.scene.add.image(x, y, key).setDepth(DEPTH);
-    return this.scene.add.rectangle(x, y, w, h, fallbackColor).setDepth(DEPTH);
+  /** One pool per effect image (falls back to a colored box if the PNG is missing). */
+  private pool(name: string): Pool<Gfx> {
+    let p = this.pools.get(name);
+    if (!p) {
+      const key = fxKey(name);
+      const color =
+        name === 'binary' || name === 'bill'
+          ? 0x39ff88
+          : name === 'explosion'
+            ? 0xffa500
+            : 0xdddddd;
+      p = new Pool<Gfx>(() =>
+        this.scene.textures.exists(key)
+          ? this.scene.add.image(0, 0, key).setDepth(DEPTH)
+          : this.scene.add.rectangle(0, 0, 28, 18, color).setDepth(DEPTH),
+      );
+      this.pools.set(name, p);
+    }
+    return p;
   }
 
   private create(p: Projectile, state: MatchState): View {
-    const owner = state.fighters[p.owner];
-    const look = lookOf(owner.characterId, p.move);
-    const v: View = { objs: [], look, struck: false };
-    if (look === 'envelope') v.main = this.img('envelope', p.x, p.y, 0xffffff, 34, 22);
-    else if (look === 'binary') v.main = this.img('binary', p.x, p.y, 0x39ff88, 60, 28);
-    else if (look === 'c4') {
-      v.ring = this.scene.add
-        .ellipse(p.x, p.y + p.h / 2, p.w, 16, 0xff2a2a, 0.22)
-        .setStrokeStyle(2, 0xff2a2a, 0.8)
-        .setDepth(DEPTH - 1);
-      v.main = this.img('c4', p.originX, p.originY, 0x777777, 26, 18);
+    const look = lookOf(state.fighters[p.owner].characterId, p.move);
+    const v: View = { look, trail: [], bills: [], billsMade: 0, struck: false };
+    const ground = p.y + p.h / 2;
+    if (look === 'envelope') v.main = this.pool('envelope').get().setScale(0.6);
+    else if (look === 'binary') {
+      v.main = this.pool('binary').get().setScale(0.75);
+      for (let i = 0; i < BINARY_TRAIL; i++)
+        v.trail.push(
+          this.pool('binary')
+            .get()
+            .setScale(0.6 - i * 0.12),
+        );
+    } else if (look === 'c4') {
+      v.main = this.pool('c4').get().setScale(0.5);
+      v.ring = this.rings.get();
+      v.ring.setPosition(p.x, ground).setSize(p.w, 16).setFillStyle(0xff2a2a, 0.22);
+      v.ring.setStrokeStyle(2, 0xff2a2a, 0.8);
     } else if (look === 'cash') {
-      v.ring = this.scene.add
-        .ellipse(p.x, p.y + p.h / 2, p.w, 14, 0x000000, 0.35)
-        .setStrokeStyle(2, 0x39ff88, 0.8)
-        .setDepth(DEPTH - 1);
-      v.bills = [];
-    } else v.main = this.img('generic', p.x, p.y, 0xffd23f, p.w, p.h);
-    if (v.main) v.objs.push(v.main);
-    if (v.ring) v.objs.push(v.ring);
+      v.ring = this.rings.get();
+      v.ring.setPosition(p.x, ground).setSize(p.w, 14).setFillStyle(0x000000, 0.35);
+      v.ring.setStrokeStyle(2, 0x39ff88, 0.8);
+    } else v.main = this.pool('generic').get();
     return v;
   }
 
-  private destroy(v: View): void {
-    for (const o of v.objs) o.destroy();
-    for (const b of v.bills ?? []) b.destroy();
+  private release(v: View): void {
+    const name =
+      v.look === 'envelope'
+        ? 'envelope'
+        : v.look === 'binary'
+          ? 'binary'
+          : v.look === 'c4'
+            ? 'c4'
+            : 'generic';
+    if (v.main) this.pool(name).release(v.main);
+    for (const t of v.trail) this.pool('binary').release(t);
+    for (const b of v.bills) this.pool('bill').release(b);
+    if (v.ring) this.rings.release(v.ring);
   }
 
   update(state: MatchState): void {
-    const live = new Set<number>();
-    for (const p of state.projectiles ?? []) {
-      live.add(p.id);
+    this.seen.clear();
+    for (const p of state.projectiles) {
+      this.seen.add(p.id);
       let v = this.views.get(p.id);
       if (!v) {
         v = this.create(p, state);
@@ -82,88 +129,93 @@ export class ProjectileView {
       this.draw(p, v, state.tick);
     }
     for (const [id, v] of this.views)
-      if (!live.has(id)) {
-        if (v.look === 'c4' && !v.struck) this.explode(v.main?.x ?? 0, v.main?.y ?? 0);
-        this.destroy(v);
+      if (!this.seen.has(id)) {
+        if (v.look === 'c4' && !v.struck && v.main) this.explode(v.main.x, v.main.y);
+        this.release(v);
         this.views.delete(id);
       }
-    state.fighters.forEach((f, i) => this.drawWave(f, i));
+    this.drawWave(state.fighters[0], 0);
+    this.drawWave(state.fighters[1], 1);
   }
 
   private draw(p: Projectile, v: View, tick: number): void {
     const flip = p.facing === -1;
-    if (v.look === 'envelope' && v.main) {
-      v.main.setPosition(p.x, p.y + Math.sin(p.age / 3) * 2);
-      if (v.main instanceof Phaser.GameObjects.Image) v.main.setFlipX(flip).setScale(0.6);
-    } else if (v.look === 'binary' && v.main) {
-      // Fades out over the last 40% of its range, with a matrix flicker.
+    const main = v.main;
+    if (v.look === 'envelope' && main) {
+      main.setPosition(p.x, p.y + Math.sin(p.age / 3) * 2);
+      if (main instanceof Phaser.GameObjects.Image) main.setFlipX(flip);
+    } else if (v.look === 'binary' && main) {
+      // Thrown 1s and 0s: a streak of fading copies; the whole thing fades out over
+      // the last 40% of its range (medium range, then gone).
       const t = p.range > 0 ? p.traveled / p.range : 0;
-      const alpha = t < 0.6 ? 1 : Math.max(0, 1 - (t - 0.6) / 0.4);
-      v.main.setPosition(p.x, p.y).setAlpha(alpha * (tick % 4 < 2 ? 1 : 0.8));
-      if (v.main instanceof Phaser.GameObjects.Image) v.main.setFlipX(flip).setScale(0.75);
-    } else if (v.look === 'c4' && v.main) {
-      // Lob from the hand to the target in ~22 ticks, then sit and blink until it blows.
-      const flight = Math.min(22, p.delay);
+      const fade = t < 0.6 ? 1 : Math.max(0, 1 - (t - 0.6) / 0.4);
+      main.setPosition(p.x, p.y).setAlpha(fade * (tick % 4 < 2 ? 1 : 0.8));
+      if (main instanceof Phaser.GameObjects.Image) main.setFlipX(flip);
+      v.trail.forEach((g, i) => {
+        const back = (i + 1) * 26 * (p.facing === 1 ? 1 : -1);
+        const jitter = ((tick + i * 3) % 6) - 3;
+        g.setPosition(p.x - back, p.y + jitter).setAlpha(fade * (0.45 - i * 0.18));
+        if (g instanceof Phaser.GameObjects.Image) g.setFlipX(flip);
+      });
+    } else if (v.look === 'c4' && main) {
+      // Lob from the hand to the target in ~20 ticks, then sit and blink until he detonates it.
+      const flight = Math.min(20, p.delay);
       const t = Math.min(1, p.age / flight);
       const groundY = p.y + p.h / 2 - 8;
       const x = Phaser.Math.Linear(p.originX, p.x, t);
       const y = Phaser.Math.Linear(p.originY, groundY, t) - Math.sin(t * Math.PI) * 90;
-      v.main.setPosition(x, y).setRotation(t < 1 ? t * 6 : 0);
-      if (v.main instanceof Phaser.GameObjects.Image) v.main.setScale(0.5);
-      const blink = t >= 1 && Math.floor(p.age / (p.age > p.delay - 15 ? 3 : 7)) % 2 === 0;
+      main.setPosition(x, y).setRotation(t < 1 ? t * 6 : 0);
+      const blink = t >= 1 && Math.floor(p.age / 3) % 2 === 0;
       v.ring?.setAlpha(t >= 1 ? (blink ? 1 : 0.4) : 0.3);
       if (p.age >= p.delay && !v.struck) {
         v.struck = true;
-        v.main.setVisible(false);
+        main.setVisible(false);
         this.explode(p.x, p.y);
       }
     } else if (v.look === 'cash') {
-      // Telegraph: a shadow that grows; then bills rain down the column.
+      // Telegraph shadow grows; bills start falling from the top of the screen so the
+      // rain arrives exactly when the strike goes live.
       const bottom = p.y + p.h / 2;
-      const top = p.y - p.h / 2;
       const pre = Math.min(1, p.age / Math.max(1, p.delay));
       v.ring?.setScale(0.4 + pre * 0.6, 1).setAlpha(0.5 + 0.5 * pre);
-      if (p.age >= p.delay) {
-        const k = p.age - p.delay;
-        if (k % 2 === 0 && v.bills && v.bills.length < 14) {
-          const bx = p.x + (((p.id * 37 + k * 53) % 100) / 100 - 0.5) * p.w;
-          const b = this.scene.textures.exists(fxKey('bill'))
-            ? this.scene.add.image(bx, top, fxKey('bill')).setScale(0.45).setDepth(DEPTH)
-            : this.scene.add
-                .image(bx, top, '__WHITE')
-                .setDisplaySize(16, 8)
-                .setTint(0x39ff88)
-                .setDepth(DEPTH);
-          v.bills.push(b);
-        }
-        for (const [i, b] of (v.bills ?? []).entries()) {
-          b.y = Math.min(bottom - 6, b.y + 14);
-          b.rotation = Math.sin((p.age + i * 5) / 3) * 0.6;
-        }
+      const fallSpeed = 24;
+      const leadTicks = Math.ceil(Math.max(0, bottom - 40) / fallSpeed);
+      const k = p.age - (p.delay - leadTicks);
+      if (k >= 0 && k % 2 === 0 && v.billsMade < MAX_BILLS) {
+        const r = ((p.id * 37 + v.billsMade * 53) % 100) / 100 - 0.5;
+        const b = this.pool('bill').get().setScale(0.45);
+        b.setPosition(p.x + r * p.w, -20 - (v.billsMade % 3) * 30);
+        v.bills.push(b);
+        v.billsMade++;
       }
-    } else if (v.main) v.main.setPosition(p.x, p.y);
+      for (let i = 0; i < v.bills.length; i++) {
+        const b = v.bills[i];
+        b.y = Math.min(bottom - 6, b.y + fallSpeed);
+        b.rotation = Math.sin((p.age + i * 5) / 3) * 0.6;
+        if (b.y >= bottom - 6) b.setAlpha(Math.max(0, b.alpha - 0.08));
+      }
+    } else if (main) main.setPosition(p.x, p.y);
   }
 
   private explode(x: number, y: number): void {
-    const key = fxKey('explosion');
-    const boom = this.scene.textures.exists(key)
-      ? this.scene.add
-          .image(x, y, key)
-          .setDepth(DEPTH + 2)
-          .setScale(0.6)
-      : this.scene.add.circle(x, y, 40, 0xffa500).setDepth(DEPTH + 2);
+    const pool = this.pool('explosion');
+    const boom = pool
+      .get()
+      .setDepth(DEPTH + 2)
+      .setPosition(x, y)
+      .setScale(0.6);
     this.scene.tweens.add({
       targets: boom,
-      scale: (boom.scale ?? 1) * 2.1,
+      scale: 1.3,
       alpha: 0,
       duration: 380,
       ease: 'Cubic.easeOut',
-      onComplete: () => boom.destroy(),
+      onComplete: () => pool.release(boom),
     });
     this.scene.cameras.main.shake(180, 0.012);
   }
 
-  /** IAMTHEMUSIC: draw the sound forcefield over the move's active hitbox. */
+  /** IAMTHEMUSIC: draw the sound forcefield over the move's active hitbox, in front of him. */
   private drawWave(f: FighterState, i: number): void {
     const move = f.state === 'attack' ? getMove(f.characterId, f.move) : null;
     const active =
@@ -176,26 +228,18 @@ export class ProjectileView {
       return;
     }
     if (!w) {
-      const key = fxKey('wave');
-      w = this.scene.textures.exists(key)
-        ? this.scene.add.image(0, 0, key).setDepth(DEPTH + 1)
-        : this.scene.add.ellipse(0, 0, 60, 90, 0x8a5cff, 0.4).setDepth(DEPTH + 1);
+      w = this.pool('wave')
+        .get()
+        .setDepth(DEPTH + 1);
       this.waves[i] = w;
     }
     const hb = move.hitbox;
-    const cx = f.x + f.facing * (hb.x + hb.w / 2);
-    const cy = f.y + hb.y + hb.h / 2;
     const t = (f.stateFrame - move.startup) / move.active;
+    const cx = f.x + f.facing * (hb.x + hb.w / 2 + t * 14);
     w.setVisible(true)
-      .setPosition(cx + f.facing * t * 14, cy)
-      .setAlpha(1 - t * 0.6);
-    if (w instanceof Phaser.GameObjects.Image)
-      w.setFlipX(f.facing === -1).setScale(0.95 + t * 0.35);
-  }
-
-  /** Clear everything (rematch / round reset). */
-  reset(): void {
-    for (const v of this.views.values()) this.destroy(v);
-    this.views.clear();
+      .setPosition(cx, f.y + hb.y + hb.h / 2)
+      .setAlpha(1 - t * 0.6)
+      .setScale(0.95 + t * 0.35);
+    if (w instanceof Phaser.GameObjects.Image) w.setFlipX(f.facing === -1);
   }
 }

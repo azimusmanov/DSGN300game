@@ -13,3 +13,8 @@ export const START_SCENE = params.get('scene');
 export const DEV_STAGE = params.get('stage');
 
 export const FONT = '"Courier New", Courier, monospace';
+
+/** Dev / benchmark shortcuts for `?scene=Fight`: `&mode=cpuVsCpu&p1=pioneer&p2=sidequest`. */
+export const DEV_MODE = params.get('mode');
+export const DEV_P1 = params.get('p1');
+export const DEV_P2 = params.get('p2');

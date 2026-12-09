@@ -12,7 +12,8 @@ Character concepts/moves from Azim: [docs/character_info.txt](docs/character_inf
 - `pnpm build`: typecheck engine + typecheck and build client (`apps/client/dist`)
 - `pnpm test`: engine tests (Vitest)
 - `pnpm lint` / `pnpm format`
-- URL flags: `?debug=1` (hurtboxes, hitboxes, states, FPS), `?scene=Fight` (skip straight to a scene), `?stage=office` (stage when skipping to Fight)
+- URL flags: `?debug=1` (hurtboxes, hitboxes, states, FPS), `?scene=Fight` (skip straight to a scene), `?stage=office` (stage when skipping to Fight),
+  `&mode=cpuVsCpu&p1=pioneer&p2=sidequest` (bots and lives when skipping to Fight; handy for benchmarks)
 - Sprite tooling: `docs/SPRITES.md` (format + AI prompting guide), `docs/ASSETS.md` (art checklist), `docs/prompt.txt`,
   packer at http://localhost:5173/tools/sprite-packer.html (presets: sprite 96×96, portrait 192×256)
 
@@ -72,6 +73,12 @@ Character concepts/moves from Azim: [docs/character_info.txt](docs/character_inf
 - Hit-pause is engine state (`hitstop`), so animations freeze with it. `events` on each state are for the
   renderer only (sparks, shake, sound) and must never be read by the sim.
 - Sprite frames are chosen from `stateFrame` (not wall-clock), attacks stretch their strip over the move's duration.
+
+## Performance
+
+- Effects and special-move visuals come from pools (`render/pool.ts`); never create/destroy game objects per hit.
+- Art PNGs are 256-color quantized (377 KB → 117 KB, visually identical). Phaser is its own build chunk.
+- Benchmark (CPU vs CPU, MacBook Air, Chrome): median 16.7 ms, p99 18.7 ms, heap flat; prod build loads in ~0.45 s.
 
 ## Working agreements
 

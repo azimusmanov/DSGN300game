@@ -28,7 +28,12 @@ interface BotProfile {
   jumpInChance: number;
   /** Chance to use a special when one is ready and the range suits it. */
   specialChance: number;
+  /** Minimum ticks between the bot's own specials (on top of each move's cooldown). */
+  specialGapTicks: number;
 }
+
+/** No specials in the first ~2.5 s of a round, so the player gets to move first. */
+const SPECIAL_ROUND_GRACE = 150;
 
 const PROFILES: Record<BotDifficulty, BotProfile> = {
   easy: {
@@ -38,7 +43,8 @@ const PROFILES: Record<BotDifficulty, BotProfile> = {
     idleChance: 0.3,
     retreatChance: 0.35,
     jumpInChance: 0.05,
-    specialChance: 0.2,
+    specialChance: 0.12,
+    specialGapTicks: 360,
   },
   normal: {
     reactionTicks: 9,
@@ -47,7 +53,8 @@ const PROFILES: Record<BotDifficulty, BotProfile> = {
     idleChance: 0.06,
     retreatChance: 0.2,
     jumpInChance: 0.12,
-    specialChance: 0.45,
+    specialChance: 0.3,
+    specialGapTicks: 240,
   },
 };
 
@@ -64,6 +71,8 @@ export class BotInput {
   private attackButton: 'punch' | 'kick' | 'sweep' = 'punch';
   /** Which special the 'special' intent fires (0 = special1, 1 = special2 via down+special). */
   private specialSlot: 0 | 1 = 0;
+  /** state.tick of the bot's last special (for specialGapTicks). */
+  private lastSpecialTick = -100000;
   /** Already reacted to the opponent's current swing (react once, not every tick). */
   private reactedToSwing = false;
 
@@ -111,6 +120,8 @@ export class BotInput {
    */
   private pickSpecial(state: MatchState, me: FighterState, opp: FighterState): 0 | 1 | null {
     if (!me.grounded) return null;
+    if (state.phaseTimer < SPECIAL_ROUND_GRACE) return null;
+    if (state.tick - this.lastSpecialTick < this.profile.specialGapTicks) return null;
     const adx = Math.abs(opp.x - me.x);
     const level = Math.abs(opp.y - me.y) < 50;
     const incoming = (state.projectiles ?? []).some(
@@ -155,6 +166,7 @@ export class BotInput {
     const sp = this.pickSpecial(state, me, opp);
     if (sp !== null && Math.random() < p.specialChance) {
       this.specialSlot = sp;
+      this.lastSpecialTick = state.tick;
       return set('special');
     }
 

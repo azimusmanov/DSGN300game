@@ -11,5 +11,9 @@ export default defineConfig({
     target: 'es2020',
     // Phaser alone is ~1.2 MB; that's expected for a game.
     chunkSizeWarningLimit: 2000,
+    // Phaser in its own chunk: it never changes, so browsers keep it cached between our updates.
+    rolldownOptions: {
+      output: { codeSplitting: { groups: [{ name: 'phaser', test: /node_modules[\\/]phaser/ }] } },
+    },
   },
 });

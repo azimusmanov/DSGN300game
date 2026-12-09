@@ -6,9 +6,6 @@
   "width": 960,
   "height": 540,
   "groundY": 470,
-  "spawnX": [
-    240,
-    720
-  ],
+  "spawnX": [240, 720],
   "platforms": []
 }
