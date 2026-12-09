@@ -212,3 +212,64 @@ describe('rounds and match', () => {
     expect(first.wins[0] + first.wins[1]).toBeGreaterThan(0); // the script actually fights
   });
 });
+
+describe('chains and the 3-hit combo cap', () => {
+  /** Press `button` each time P1's current attack has connected and is in recovery. */
+  function chain(buttons: Partial<InputFrame>[], ticks = 120) {
+    let s = faceOff(60);
+    s = step(s, [inp(buttons[0]), NONE]);
+    let idx = 1;
+    let prevPressed = true;
+    const hitsSeen: number[] = [];
+    for (let i = 0; i < ticks; i++) {
+      const f = s.fighters[0];
+      const move = f.move ? (base.moves as unknown as Record<string, typeof punch>)[f.move] : null;
+      const canChain =
+        f.state === 'attack' && f.moveHit && !!move && f.stateFrame >= move.startup + move.active;
+      // Alternate press/release so each press is a fresh edge.
+      const doPress: boolean = canChain && idx < buttons.length && !prevPressed;
+      s = step(s, [doPress ? inp(buttons[idx]) : NONE, NONE]);
+      if (doPress) idx++;
+      prevPressed = doPress;
+      for (const e of s.events) if (e.type === 'hit') hitsSeen.push(e.combo);
+    }
+    return { s, hitsSeen };
+  }
+
+  it('a connected punch can be cancelled into another attack', () => {
+    const { hitsSeen } = chain([{ punch: true }, { kick: true }]);
+    expect(hitsSeen).toEqual([1, 2]);
+  });
+
+  it('the 3rd hit in a row always knocks down, so combos stop at 3', () => {
+    const { s, hitsSeen } = chain([
+      { punch: true },
+      { punch: true },
+      { punch: true },
+      { punch: true },
+    ]);
+    expect(hitsSeen).toEqual([1, 2, 3]);
+    expect(s.fighters[1].hp).toBe(base.maxHp - 3 * punch.damage);
+  });
+
+  it('whiffed attacks cannot be cancelled', () => {
+    let s = step(faceOff(300), [inp({ punch: true }), NONE]);
+    s = run(s, punch.startup + punch.active + 1);
+    s = step(s, [inp({ kick: true }), NONE]);
+    expect(s.fighters[0].move).toBe('punch');
+  });
+
+  it('the combo counter resets once the defender recovers', () => {
+    let s = faceOff(60);
+    s = press(s, { punch: true }, 40); // hit, then the defender fully recovers
+    s.fighters[1].x = s.fighters[0].x + 60;
+    s = step(s, [NONE, NONE]);
+    let combo = 0;
+    s = step(s, [inp({ punch: true }), NONE]);
+    for (let i = 0; i < 20; i++) {
+      s = step(s, [NONE, NONE]);
+      for (const e of s.events) if (e.type === 'hit') combo = e.combo;
+    }
+    expect(combo).toBe(1);
+  });
+});

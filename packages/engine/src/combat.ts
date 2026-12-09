@@ -68,14 +68,24 @@ function applyHit(
     next.hitstop = Math.max(next.hitstop, Math.ceil(move.hitstop / 2));
     next.events.push({ type: 'block', attacker: att.slot, move: moveId, x: fx, y: fy });
   } else {
+    // A hit on someone still reeling continues the combo; otherwise a new one starts.
+    def.comboHits = def.state === 'hitstun' ? def.comboHits + 1 : 1;
+    const comboEnder = def.comboHits >= c.maxComboHits;
+    const knockdown = move.knockdown || comboEnder;
+    const kb = comboEnder
+      ? {
+          x: Math.max(move.knockback.x, c.comboEnderKnockback.x),
+          y: Math.min(move.knockback.y, c.comboEnderKnockback.y),
+        }
+      : move.knockback;
     def.hp -= move.damage;
     def.move = null;
-    def.vx = att.facing * move.knockback.x;
-    def.vy = move.knockback.y;
-    if (move.knockback.y < 0) def.grounded = false;
-    def.state = move.knockdown ? 'knockdown' : 'hitstun';
+    def.vx = att.facing * kb.x;
+    def.vy = kb.y;
+    if (kb.y < 0) def.grounded = false;
+    def.state = knockdown ? 'knockdown' : 'hitstun';
     def.stateFrame = 0;
-    def.stun = move.knockdown ? c.knockdownTicks : move.hitstun;
+    def.stun = knockdown ? c.knockdownTicks : move.hitstun;
     def.facing = att.facing === 1 ? -1 : 1; // turn toward whoever hit you
     next.hitstop = Math.max(next.hitstop, move.hitstop);
     next.events.push({
@@ -85,7 +95,8 @@ function applyHit(
       damage: move.damage,
       x: fx,
       y: fy,
-      knockdown: move.knockdown,
+      knockdown,
+      combo: def.comboHits,
     });
   }
 

@@ -47,7 +47,7 @@ const PROFILES: Record<BotDifficulty, BotProfile> = {
   },
 };
 
-type Intent = 'idle' | 'approach' | 'retreat' | 'attack' | 'block' | 'jump';
+type Intent = 'idle' | 'approach' | 'retreat' | 'attack' | 'block' | 'jump' | 'drop';
 
 const ATTACK_RANGE = 80; // px between feet where punch/kick connect (see base.json hitboxes)
 
@@ -123,6 +123,8 @@ export class BotInput {
       return set(Math.random() < 0.5 ? 'block' : 'idle');
     }
 
+    // Opponent is below me (I'm on a platform): drop through to reach them.
+    if (dy > 60 && me.grounded) return set('drop');
     // Opponent is up on a platform: go after them.
     if (dy < -60 && adx < 160) return set('jump');
     if (adx > ATTACK_RANGE && Math.random() < p.jumpInChance) return set('jump');
@@ -157,6 +159,10 @@ export class BotInput {
             out[this.attackButton] = true;
           }
         }
+        // Normal follows up: these presses only chain if the previous hit connected.
+        if (this.difficulty === 'normal' && (t === 8 || t === 16)) {
+          out[t === 8 ? 'punch' : 'kick'] = true;
+        }
         if (t > 26) this.intent = 'idle';
         break;
       case 'jump':
@@ -164,6 +170,14 @@ export class BotInput {
         // Tap jump, then tap again near the peak for a double jump.
         if (t === 0 || t === 14) out.up = true;
         if (t > 40) this.intent = 'approach';
+        break;
+      case 'drop':
+        // Down + jump on a platform drops through it.
+        if (t === 0) {
+          out.down = true;
+          out.up = true;
+        }
+        if (t > 12) this.intent = 'approach';
         break;
       case 'idle':
       default:

@@ -38,6 +38,7 @@ export function createFighter(slot: Slot, characterId: string, stage: StageDef):
     moveHit: false,
     stun: 0,
     invuln: 0,
+    comboHits: 0,
     prevInput: { ...NEUTRAL_INPUT },
   };
 }
@@ -163,6 +164,16 @@ export function updateFighter(
     switch (f.state) {
       case 'attack': {
         const move = getMove(f.characterId, f.move);
+        // Chains: once an attack has connected, its recovery can be cancelled into
+        // another attack. The defender's combo cap (maxComboHits) keeps this to 3 hits.
+        const inRecovery = !!move && f.stateFrame >= move.startup + move.active;
+        if (f.moveHit && inRecovery) {
+          const chained =
+            (pressed('kick') && input.down && f.grounded && startAttack('sweep')) ||
+            (pressed('punch') && startAttack('punch')) ||
+            (pressed('kick') && startAttack('kick'));
+          if (chained) break;
+        }
         if (!move || f.stateFrame >= moveTotalTicks(move) - 1) {
           f.move = null;
           setState(f, f.grounded ? 'idle' : 'fall');

@@ -27,13 +27,13 @@
       "blockstun": 8,
       "hitstop": 3,
       "knockback": {
-        "x": 3,
+        "x": 1.5,
         "y": 0
       },
       "hitbox": {
         "x": 14,
         "y": -66,
-        "w": 40,
+        "w": 46,
         "h": 16
       },
       "knockdown": false
@@ -89,6 +89,12 @@
     "koKnockback": {
       "x": 7,
       "y": -9
-    }
+    },
+    "maxComboHits": 3,
+    "comboEnderKnockback": {
+      "x": 5,
+      "y": -7
+    },
+    "_doc": "maxComboHits: the Nth unblocked hit in a row always knocks down (combo ender). Attacks that connect can be cancelled into another attack during recovery (chains)."
   }
 }

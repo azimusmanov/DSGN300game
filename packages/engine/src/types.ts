@@ -122,6 +122,9 @@ export interface CombatStats {
   getupTicks: number;
   getupInvulnTicks: number;
   koKnockback: Vec;
+  /** The Nth unblocked hit in a row always knocks down, ending the combo. */
+  maxComboHits: number;
+  comboEnderKnockback: Vec;
 }
 
 export interface CharacterStats {
@@ -168,6 +171,8 @@ export interface FighterState {
   stun: number;
   /** While > 0 this fighter can't be hit. */
   invuln: number;
+  /** Unblocked hits taken in the current combo (resets when you recover). */
+  comboHits: number;
   /** Last tick's input, for press-edge detection (e.g. jump on press, not hold). */
   prevInput: InputFrame;
 }
@@ -185,6 +190,8 @@ export type MatchEvent =
       x: number;
       y: number;
       knockdown: boolean;
+      /** Hit number within the current combo (1, 2, 3). */
+      combo: number;
     }
   | { type: 'block'; attacker: Slot; move: string; x: number; y: number }
   | { type: 'ko'; loser: Slot }

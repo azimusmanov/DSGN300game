@@ -2,6 +2,8 @@
 
 A 2D platform fighter for DSGN 300 (Designing Your Life). Azim's three Odyssey-plan lives fight it out.
 Live class demo: **Wed Dec 9, 2026, 2pm**. Stability beats features. Full requirements are in [SPEC.md](SPEC.md).
+**Gameplay rules (source of truth): [docs/GAME_RULES.md](docs/GAME_RULES.md).** Update it whenever a rule changes.
+Character concepts/moves from Azim: [docs/character_info.txt](docs/character_info.txt).
 
 ## Commands (run from repo root)
 
@@ -46,6 +48,8 @@ Live class demo: **Wed Dec 9, 2026, 2pm**. Stability beats features. Full requir
   arrows+J/K/L/; (both work). The engine stays 2-slot, so 2P/online can return later.
 - Bot = rule-based state machine in `apps/client/src/input/bot.ts` (no ML). Easy/Normal profiles.
 - Hold **down = crouching block** (also the "crouch"). **Down+kick = sweep** (knockdown). Down+jump = drop through.
+- Combos: hits that connect can be chain-cancelled; the 3rd hit in a row always knocks down (max 3-hit combos).
+- Specials (planned): one special button, ↓+special = alt; templates + cooldowns; per-use damage roll via seeded RNG.
 - Default arena "The Odyssey" (`render/backdrop.ts`): procedural synthwave night showing all three lives
   on the horizon. Per-character arenas are still a step-7 item.
 

@@ -73,6 +73,33 @@ export class Effects {
     }
   }
 
+  /** "2 HITS" / "3 HIT COMBO!" popup near where the combo landed. */
+  comboText(x: number, y: number, hits: number): void {
+    const label = hits >= 3 ? `${hits} HIT COMBO!` : `${hits} HITS`;
+    const t = this.scene.add
+      .text(x, y - 30, label, {
+        fontFamily: '"Courier New", monospace',
+        fontSize: hits >= 3 ? '26px' : '20px',
+        fontStyle: 'bold',
+        color: hits >= 3 ? '#ffd23f' : '#ffffff',
+        stroke: '#d7263d',
+        strokeThickness: 5,
+        resolution: 2,
+      })
+      .setOrigin(0.5)
+      .setDepth(30)
+      .setScale(1.6);
+    this.scene.tweens.add({ targets: t, scale: 1, duration: 140, ease: 'Back.easeOut' });
+    this.scene.tweens.add({
+      targets: t,
+      y: y - 60,
+      alpha: 0,
+      delay: 450,
+      duration: 400,
+      onComplete: () => t.destroy(),
+    });
+  }
+
   shake(strength: 'light' | 'heavy'): void {
     const cam = this.scene.cameras.main;
     if (strength === 'heavy') cam.shake(260, 0.012);

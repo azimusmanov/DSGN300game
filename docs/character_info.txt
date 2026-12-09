@@ -1,1 +1,20 @@
 1: standard plan
+Balanced life. Regular guy, SWE job, starts family, works out sometimes, nun too crazy
+special moves:
+offer letter: envelope thrown straight, medium speed
+Outfit: calm grey cargo pants, white nike hoodie (hood down), air force 1 sneakers
+
+
+
+AWSTemplateFormatVersion: "2010-09-09"
+2: side-quest:
+Rapper/chiller. Also wants to drive a train or go on a boat. Using the outfit with the carti facepaint and black clothes with a basketball jersey
+Special moves:
+IAMTHEMUSIC: plays 1 guitar strum that creates sum sound/energy forcefield around the  front of the player.
+C4: Throw a c4 to where opponent is (at time of attack), turns back to camera, raises one hand up to detonate bomb
+
+3: career pioneer
+Life that grinded out career and became cracked at CompE/CS and then went corporate. quite formal and classy, probably wearing fancy suit and shiny watch, and dress shoes
+Special moves:
+YC funding: money rains down from the sky to where the opponent is at
+Binary blast: green 1s and 0s (matrix style) are thrown out. But it has medium range, before they fade away

@@ -151,6 +151,7 @@ export class FightScene extends Phaser.Scene {
         this.effects.hitSpark(ev.x, ev.y, heavy);
         this.effects.shake(heavy ? 'heavy' : 'light');
         this.views[ev.attacker === 0 ? 1 : 0].flash();
+        if (ev.combo >= 2) this.effects.comboText(ev.x, ev.y, ev.combo);
         break;
       }
       case 'block':
