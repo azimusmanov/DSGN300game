@@ -51,13 +51,19 @@ export function lerpColor(a: number, b: number, t: number): number {
 export abstract class Backdrop {
   private objects: Phaser.GameObjects.GameObject[] = [];
   /** True when a dropped-in PNG replaces the code-drawn scenery. */
-  protected readonly usingImage: boolean;
+  protected usingImage: boolean;
 
   constructor(
     protected scene: Phaser.Scene,
     protected stage: StageDef,
   ) {
     this.usingImage = scene.textures.exists(stageImageKey(stage.id));
+  }
+
+  /** Use the code-drawn scenery even if a PNG exists (menus keep the calmer look). */
+  preferDrawn(): this {
+    this.usingImage = false;
+    return this;
   }
 
   /**
@@ -68,6 +74,7 @@ export abstract class Backdrop {
     if (this.usingImage) {
       const img = this.scene.add.image(0, 0, stageImageKey(this.stage.id)).setOrigin(0);
       this.track(img.setDisplaySize(W, H).setDepth(DEPTH.sky));
+      this.decorateImage();
     } else {
       this.drawScenery();
     }
@@ -83,6 +90,9 @@ export abstract class Backdrop {
 
   /** Per-frame animation. Only called when the code-drawn scenery is active. */
   protected animate(_time: number, _delta: number): void {}
+
+  /** Live touches drawn over a painted PNG backdrop (light beams, flicker). Optional. */
+  protected decorateImage(): void {}
 
   update(time: number, delta: number): void {
     if (!this.usingImage) this.animate(time, delta);

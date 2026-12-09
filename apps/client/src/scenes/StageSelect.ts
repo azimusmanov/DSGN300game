@@ -15,10 +15,10 @@ import { addText } from '../render/text';
 import type { MatchSetup } from './CharSelect';
 import type { FightConfig } from './Fight';
 
-const THUMB_W = 152;
-const THUMB_H = 86;
+const THUMB_W = 118;
+const THUMB_H = 66;
 const CARD_Y = 440;
-const CARD_GAP = 172;
+const CARD_GAP = 132;
 const RANDOM = STAGE_IDS.length; // index of the "?" card
 const ROULETTE_MS = 3000;
 
@@ -128,7 +128,7 @@ export class StageSelectScene extends Phaser.Scene {
         CARD_Y + THUMB_H / 2 + 12,
         id === 'random' ? 'RANDOM' : STAGE_LOOKS[id].name,
         {
-          fontSize: '13px',
+          fontSize: '11px',
           fontStyle: 'bold',
           stroke: '#000000',
           strokeThickness: 3,

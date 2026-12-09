@@ -14,7 +14,11 @@ export class OnlineScene extends Phaser.Scene {
 
   create(): void {
     const cx = GAME_WIDTH / 2;
-    this.backdrop = createBackdrop(this, { ...getStage('odyssey'), platforms: [] });
+    this.backdrop = createBackdrop(
+      this,
+      { ...getStage('odyssey'), platforms: [] },
+      { drawn: true },
+    );
     addScreenOverlays(this);
     this.add.rectangle(cx, GAME_HEIGHT / 2, 620, 250, 0x0a0614, 0.82).setDepth(49);
     addText(this, cx, GAME_HEIGHT / 2 - 60, 'PLAY ONLINE', {

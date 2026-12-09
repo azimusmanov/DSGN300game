@@ -51,7 +51,11 @@ export class CharSelectScene extends Phaser.Scene {
     audio.ambience(this, null);
     this.cards = [];
     // Menus use the Odyssey without platforms (they'd cut through the portraits).
-    this.backdrop = createBackdrop(this, { ...getStage('odyssey'), platforms: [] });
+    this.backdrop = createBackdrop(
+      this,
+      { ...getStage('odyssey'), platforms: [] },
+      { drawn: true },
+    );
     addScreenOverlays(this);
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.35).setOrigin(0).setDepth(40);
 

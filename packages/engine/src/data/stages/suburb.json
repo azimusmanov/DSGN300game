@@ -1,0 +1,13 @@
+{
+  "_layout": "Westchester colonial: two porch-height ledges (front steps / garage roof line), open middle lawn.",
+  "id": "suburb",
+  "name": "The Suburbs",
+  "width": 960,
+  "height": 540,
+  "groundY": 470,
+  "spawnX": [240, 720],
+  "platforms": [
+    { "x": 110, "y": 350, "w": 180 },
+    { "x": 670, "y": 350, "w": 180 }
+  ]
+}

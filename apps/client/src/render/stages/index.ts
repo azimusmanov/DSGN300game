@@ -6,6 +6,7 @@ import { BackyardBackdrop } from './backyard';
 import { OdysseyBackdrop } from './odyssey';
 import { OfficeBackdrop } from './office';
 import { ShowBackdrop } from './show';
+import { ImageBackdrop } from './image';
 
 export { addScreenOverlays, type Backdrop } from './base';
 
@@ -18,22 +19,49 @@ export interface StageLook {
 }
 
 export const STAGE_LOOKS: Record<string, StageLook> = {
-  backyard: { name: 'THE BEACH HOUSE', owner: 'standard', blurb: 'Sunny mansion on the beach' },
-  show: { name: 'THE SHOW', owner: 'sidequest', blurb: 'Sold-out ballroom concert' },
+  suburb: { name: 'THE SUBURBS', owner: 'standard', blurb: 'A calm colonial in Westchester' },
+  backyard: { name: 'BEACH HOUSE', owner: null, blurb: 'Sunny mansion on the beach' },
+  show: { name: 'THE SHOW', owner: 'sidequest', blurb: 'Sold-out arena, pyro and lasers' },
   office: { name: 'THE OFFICE', owner: 'pioneer', blurb: 'High above Manhattan' },
+  subway: { name: 'CITY HALL', owner: null, blurb: 'The lost subway station' },
   odyssey: { name: 'THE ODYSSEY', owner: null, blurb: 'Where all three lives meet' },
 };
 
-export function createBackdrop(scene: Phaser.Scene, stage: StageDef): Backdrop {
+/** `drawn: true` keeps the code-drawn scenery even when a stage PNG exists (menus). */
+export function createBackdrop(
+  scene: Phaser.Scene,
+  stage: StageDef,
+  opts: { drawn?: boolean } = {},
+): Backdrop {
+  const b = makeBackdrop(scene, stage);
+  if (opts.drawn) b.preferDrawn();
+  return b.build();
+}
+
+function makeBackdrop(scene: Phaser.Scene, stage: StageDef): Backdrop {
   switch (stage.id) {
     case 'backyard':
-      return new BackyardBackdrop(scene, stage).build();
+      return new BackyardBackdrop(scene, stage);
     case 'show':
-      return new ShowBackdrop(scene, stage).build();
+      return new ShowBackdrop(scene, stage);
     case 'office':
-      return new OfficeBackdrop(scene, stage).build();
+      return new OfficeBackdrop(scene, stage);
+    case 'suburb':
+      return new ImageBackdrop(
+        scene,
+        stage,
+        { sky: 0x8fc8f0, floor: 0x7bb565 },
+        { top: 0xffffff, body: 0xe9e4d8, shadow: 0xb9b2a2, post: 0xd8d2c2 },
+      );
+    case 'subway':
+      return new ImageBackdrop(
+        scene,
+        stage,
+        { sky: 0x3b2c1e, floor: 0xb59a6a },
+        { top: 0xe8c66a, body: 0x6b4a2a, shadow: 0x4a321c, post: 0x2f4a36 },
+      );
     default:
-      return new OdysseyBackdrop(scene, stage).build();
+      return new OdysseyBackdrop(scene, stage);
   }
 }
 
@@ -61,7 +89,14 @@ export function ensureStageThumbs(scene: Phaser.Scene, w: number, h: number): vo
     else paintThumb(ctx, id, w, h, stage.groundY * sy);
     // Platforms from the real stage data
     for (const p of stage.platforms) {
-      ctx.fillStyle = id === 'odyssey' ? '#ffd6ff' : id === 'show' ? '#c9a24a' : '#9b6b43';
+      ctx.fillStyle =
+        id === 'odyssey'
+          ? '#ffd6ff'
+          : id === 'show'
+            ? '#c9a24a'
+            : id === 'suburb'
+              ? '#ffffff'
+              : '#9b6b43';
       ctx.fillRect(p.x * sx, p.y * sy, p.w * sx, Math.max(2, 4 * sy));
     }
     tex.refresh();

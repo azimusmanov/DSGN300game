@@ -162,6 +162,59 @@ export class ShowBackdrop extends Backdrop {
     g.fillRect(W / 2 - 40, G - 66, 80, 4);
   }
 
+  /**
+   * Over the painted arena: sweeping spotlight beams and pulsing pyro glow at the flame
+   * cannons. Tweens only (no per-frame drawing or allocation).
+   */
+  protected decorateImage(): void {
+    const sc = this.scene;
+    const beams: [number, number][] = [
+      [0xb04bff, -18],
+      [0x2fe6ff, 0],
+      [0xff3fa4, 18],
+    ];
+    beams.forEach(([color, base], i) => {
+      const b = this.track(
+        sc.add
+          .triangle(480 + (i - 1) * 170, 40, 0, 0, -70, 430, 70, 430, color, 0.13)
+          .setOrigin(0.5, 0)
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setDepth(DEPTH.near)
+          .setAngle(base),
+      );
+      sc.tweens.add({
+        targets: b,
+        angle: base + (i === 1 ? 14 : -base * 1.6),
+        duration: 2600 + i * 500,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+    });
+    const flames: [number, number][] = [
+      [40, 70],
+      [920, 70],
+      [28, 250],
+      [932, 250],
+    ];
+    flames.forEach(([x, y], i) => {
+      const glow = this.track(
+        sc.add
+          .circle(x, y, 46, 0xff7a1a, 0.28)
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setDepth(DEPTH.near),
+      );
+      sc.tweens.add({
+        targets: glow,
+        alpha: 0.06,
+        scale: 1.35,
+        duration: 140 + (i % 2) * 70,
+        yoyo: true,
+        repeat: -1,
+      });
+    });
+  }
+
   protected drawPlatform(p: PlatformDef): void {
     const g = this.graphics(DEPTH.platforms);
     const G = this.stage.groundY;

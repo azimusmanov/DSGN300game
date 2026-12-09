@@ -21,7 +21,11 @@ export class TitleScene extends Phaser.Scene {
     audio.music(this, TITLE_MUSIC);
     audio.ambience(this, null);
     // Menus use the Odyssey without platforms (they'd cut through the portraits).
-    this.backdrop = createBackdrop(this, { ...getStage('odyssey'), platforms: [] });
+    this.backdrop = createBackdrop(
+      this,
+      { ...getStage('odyssey'), platforms: [] },
+      { drawn: true },
+    );
     addScreenOverlays(this);
 
     const title = addText(this, cx, 76, 'THREE LIVES', {

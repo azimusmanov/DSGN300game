@@ -21,15 +21,19 @@ export const VOLUME = { music: 0.42, ambience: 0.22, sfx: 0.55, voice: 0.85 };
 
 /** Background music per stage: assets/music/<name>.m4a (one is picked per match). */
 export const STAGE_MUSIC: Record<string, string[]> = {
+  suburb: ['gave-her-everything'],
   backyard: ['mclaren-drive'],
   show: ['xo-tour', 'double-see'],
-  office: ['twenty-min', 'werewolf'],
+  office: ['twenty-min'],
+  subway: ['werewolf'],
   odyssey: ['hear-me-out'],
 };
 export const TITLE_MUSIC = 'music/gave-her-everything';
 export const MENU_MUSIC = 'audio/menu';
 export const STAGE_AMBIENCE: Record<string, string> = {
+  suburb: 'audio/amb-suburb',
   backyard: 'audio/amb-beach',
+  subway: 'audio/amb-subway',
   show: 'audio/amb-show',
   office: 'audio/amb-office',
   odyssey: 'audio/amb-odyssey',

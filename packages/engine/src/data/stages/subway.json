@@ -1,0 +1,14 @@
+{
+  "_layout": "City Hall station: two benches low on the sides and a high catwalk under the skylight.",
+  "id": "subway",
+  "name": "City Hall Station",
+  "width": 960,
+  "height": 540,
+  "groundY": 470,
+  "spawnX": [240, 720],
+  "platforms": [
+    { "x": 80, "y": 375, "w": 170 },
+    { "x": 710, "y": 375, "w": 170 },
+    { "x": 380, "y": 280, "w": 200 }
+  ]
+}
