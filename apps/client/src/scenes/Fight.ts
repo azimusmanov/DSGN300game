@@ -185,8 +185,11 @@ export class FightScene extends Phaser.Scene {
     });
     if (DEV_QUICK) {
       m.rules = { ...m.rules, roundsToWin: 1, maxRounds: 1 };
-      m.fighters[0].hp = 30;
-      m.fighters[1].hp = 10;
+      // Demo preview: P1 wins with the first clean hit.
+      m.fighters[0].hp = 40;
+      m.fighters[1].hp = 1;
+      m.fighters[0].x = 430;
+      m.fighters[1].x = 520;
     }
     return m;
   }
