@@ -3,7 +3,8 @@ import type { PlatformDef } from '@three-lives/engine';
 import { Backdrop, DEPTH, H, makeRng, W } from './base';
 
 /**
- * THE BACKYARD (The Standard Plan): a suburban backyard on a cloudy day.
+ * THE BEACH HOUSE (The Standard Plan). The real art is public/assets/stages/backyard.png (sunny
+ * mansion on the beach); this code-drawn suburban backyard is only the fallback if that PNG is missing.
  * One main house, neighbors on both sides, the beach and ocean behind,
  * a mowed lawn. Clouds drift, the sea shimmers, gulls fly by.
  */

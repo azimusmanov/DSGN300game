@@ -18,7 +18,7 @@ export interface StageLook {
 }
 
 export const STAGE_LOOKS: Record<string, StageLook> = {
-  backyard: { name: 'THE BACKYARD', owner: 'standard', blurb: 'Cloudy suburb by the sea' },
+  backyard: { name: 'THE BEACH HOUSE', owner: 'standard', blurb: 'Sunny mansion on the beach' },
   show: { name: 'THE SHOW', owner: 'sidequest', blurb: 'Sold-out ballroom concert' },
   office: { name: 'THE OFFICE', owner: 'pioneer', blurb: 'High above Manhattan' },
   odyssey: { name: 'THE ODYSSEY', owner: null, blurb: 'Where all three lives meet' },
