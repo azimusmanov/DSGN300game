@@ -322,9 +322,12 @@ export class FightScene extends Phaser.Scene {
         } else if (who === 'standard') audio.sfx(this, 'throw');
         break;
       }
+      case 'pickupSpawn':
+        audio.powerupDrop(this);
+        break;
       case 'pickup': {
         const item = POWERUP_ITEMS[ev.kind];
-        audio.sfx(this, 'pickup');
+        audio.powerup(this, ev.kind);
         if (item) this.effects.labelText(ev.x, ev.y - 30, `${item.name}! ${item.label}`);
         if (item?.effect.type === 'shockwave') {
           audio.sfx(this, 'boom', 0.7);

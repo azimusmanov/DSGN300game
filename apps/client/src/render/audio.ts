@@ -60,6 +60,16 @@ export const SFX = [
   'beep',
   'pickup',
 ] as const;
+/** Per-power-up activation sounds (assets/audio/pu-<id>.mp3) plus pu-spawn for a drop landing. */
+export const POWERUP_SFX = [
+  'claude',
+  'dietcoke',
+  'spotify',
+  'maccheese',
+  'matcha',
+  'preworkout',
+  'spawn',
+];
 export const VOICE = ['fight', 'ko', 'round1', 'round2', 'round3', 'time'] as const;
 export type SfxName = (typeof SFX)[number];
 export type VoiceName = (typeof VOICE)[number];
@@ -79,6 +89,10 @@ function resolve(name: string): { key: string; path: string } | null {
 export function queueAudioLoads(scene: Phaser.Scene): void {
   for (const n of SFX) {
     const r = resolve(`audio/sfx-${n}`);
+    if (r && !scene.cache.audio.exists(r.key)) scene.load.audio(r.key, r.path);
+  }
+  for (const n of POWERUP_SFX) {
+    const r = resolve(`audio/pu-${n}`);
     if (r && !scene.cache.audio.exists(r.key)) scene.load.audio(r.key, r.path);
   }
   for (const n of VOICE) {
@@ -109,6 +123,34 @@ class AudioDirector {
     });
     // Browsers pause audio when the tab is hidden; Phaser resumes it.
     game.sound.pauseOnBlur = true;
+    // `?rec=1` (demo videos): record the game's own audio output in the page.
+    if (new URLSearchParams(location.search).get('rec') === '1') this.exposeRecorder(game);
+  }
+
+  private exposeRecorder(game: Phaser.Game): void {
+    const mgr = game.sound as Phaser.Sound.WebAudioSoundManager;
+    if (!('context' in mgr)) return;
+    let rec: MediaRecorder | null = null;
+    const chunks: Blob[] = [];
+    const w = window as unknown as Record<string, unknown>;
+    w.__recStart = () => {
+      const dest = mgr.context.createMediaStreamDestination();
+      mgr.masterVolumeNode.connect(dest);
+      rec = new MediaRecorder(dest.stream, { mimeType: 'audio/webm;codecs=opus' });
+      rec.ondataavailable = (e) => chunks.push(e.data);
+      rec.start(250);
+      return mgr.context.state;
+    };
+    w.__recStop = () =>
+      new Promise<string>((resolve) => {
+        if (!rec) return resolve('');
+        rec.onstop = () => {
+          const fr = new FileReader();
+          fr.onload = () => resolve(String(fr.result));
+          fr.readAsDataURL(new Blob(chunks, { type: 'audio/webm' }));
+        };
+        rec.stop();
+      });
   }
 
   toggleMute(game: Phaser.Game): void {
@@ -144,6 +186,40 @@ class AudioDirector {
     const key = `audio:audio/sfx-${name}`;
     if (scene.cache.audio.exists(key))
       scene.sound.play(key, { volume: VOLUME.sfx * volume, detune: Phaser.Math.Between(-80, 80) });
+  }
+
+  /**
+   * A power-up sound, with the music dipping for ~0.8 s so it can be heard.
+   * Falls back to the generic pickup chime when an item has no sound of its own.
+   */
+  powerup(scene: Phaser.Scene, kind: string): void {
+    const key = `audio:audio/pu-${kind}`;
+    if (scene.cache.audio.exists(key)) scene.sound.play(key, { volume: VOLUME.sfx * 1.1 });
+    else this.sfx(scene, 'pickup');
+    this.dip(scene, 800);
+  }
+
+  /** A power-up dropping in: soft whoosh + landing thud, with a smaller music dip. */
+  powerupDrop(scene: Phaser.Scene): void {
+    const key = 'audio:audio/pu-spawn';
+    if (scene.cache.audio.exists(key)) scene.sound.play(key, { volume: VOLUME.sfx * 0.8 });
+    this.dip(scene, 500);
+  }
+
+  /** Briefly lower the music (power-up sounds), then bring it back. */
+  dip(scene: Phaser.Scene, ms: number): void {
+    const m = this.current.music?.sound as Phaser.Sound.WebAudioSound | undefined;
+    if (!m || !('volume' in m)) return;
+    const full = VOLUME.music * (this.ducked ? 0.35 : 1);
+    scene.tweens.killTweensOf(m);
+    scene.tweens.add({
+      targets: m,
+      volume: full * 0.3,
+      duration: 90,
+      onComplete: () => {
+        scene.tweens.add({ targets: m, volume: full, delay: ms, duration: 400 });
+      },
+    });
   }
 
   voice(scene: Phaser.Scene, name: VoiceName): void {

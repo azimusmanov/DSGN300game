@@ -33,7 +33,7 @@ export const STAGE_LOOKS: Record<string, StageLook> = {
 export const coverKey = (id: string) => `cover:${id}`;
 
 /**
- * Menu background: Azim's house as a soft, chunky pixel painting (assets/stages/menu.png,
+ * Menu background: the Northwestern lakefill beach as a soft, chunky pixel painting (assets/stages/menu.png,
  * local only). Falls back to the calm code-drawn Odyssey when the PNG isn't there.
  */
 export function createMenuBackdrop(scene: Phaser.Scene): Backdrop {
