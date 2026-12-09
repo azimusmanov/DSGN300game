@@ -1,4 +1,6 @@
 import { touch } from './input/touch';
+import { LiveMatchesScene } from './scenes/LiveMatches';
+import { devOverlays } from './render/devOverlays';
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { BootScene } from './scenes/Boot';
@@ -26,6 +28,7 @@ fontsReady.then(() => {
   startGame();
   startGamepad();
   touch.start();
+  devOverlays.start();
 });
 
 function startGame(): void {
@@ -56,6 +59,7 @@ function startGame(): void {
       OptionsScene,
       NameEntryScene,
       ControlsScene,
+      LiveMatchesScene,
     ],
   });
 }

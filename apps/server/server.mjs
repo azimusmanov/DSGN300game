@@ -18,12 +18,22 @@ const rooms = new Map();
 const send = (ws, msg) => ws && ws.readyState === 1 && ws.send(JSON.stringify(msg));
 const pads = createPadHub(send);
 let quickRooms = 0;
+/** Quick-match rooms in progress (for the admin view). */
+const quickMatches = new Set();
 // QUICK MATCH: random pairing in a public lobby. A pair gets a room like a private one
 // (same input relay), marked quick so 'back' returns both to the lobby instead.
 const quick = createQuickHub({
   send,
   startMatch(a, b, stage) {
-    const room = { code: `Q${++quickRooms}`, quick: true, stage, playing: true, players: [a, b] };
+    const room = {
+      code: `Q${++quickRooms}`,
+      quick: true,
+      stage,
+      playing: true,
+      players: [a, b],
+      startedAt: Date.now(),
+    };
+    quickMatches.add(room);
     a.ws.room = room;
     b.ws.room = room;
     const seed = Math.floor(Math.random() * 2 ** 31);
@@ -78,6 +88,7 @@ function leave(ws) {
   if (room.quick) {
     // Quick match: tell the opponent; they go back to the lobby from the result screen.
     ws.room = null;
+    quickMatches.delete(room);
     const other = room.players.find((p) => p.ws !== ws);
     if (other && other.ws.room === room) {
       other.ws.room = null;
@@ -96,6 +107,33 @@ function leave(ws) {
   // The remaining player becomes the host (slot 0).
   room.players = [other, null];
   lobby(room);
+}
+
+function adminStats() {
+  const now = Date.now();
+  const show = (room, kind) => ({
+    id: room.code.startsWith('Q') ? room.code : 'PRIVATE',
+    kind,
+    stage: room.stage,
+    players: room.players.map((p) => (p ? { name: p.name, char: p.char } : null)),
+    seconds: Math.round((now - (room.startedAt ?? now)) / 1000),
+    live: room.live ?? null,
+  });
+  const matches = [
+    ...[...quickMatches].map((r) => show(r, 'quick')),
+    ...[...rooms.values()].filter((r) => r.playing).map((r) => show(r, 'private')),
+  ];
+  const q = quick.list();
+  return {
+    at: now,
+    matches,
+    lobby: {
+      waiting: q.filter((p) => p.status === 'waiting').length,
+      cpu: q.filter((p) => p.status === 'cpu').length,
+      inQuick: q.length,
+    },
+    privateRooms: rooms.size,
+  };
 }
 
 // Serves the built game too (apps/client/dist), so one deploy = game + online server.
@@ -117,6 +155,16 @@ const http = createServer(async (req, res) => {
   if (url.pathname === '/health') {
     res.writeHead(200, { 'content-type': 'text/plain' });
     return res.end(`three-lives server ok, ${rooms.size} rooms, ${quick.size()} in quick match\n`);
+  }
+  // Read-only admin stats for the dev LIVE MATCHES views: names, lives, stage, score, time.
+  // No addresses, codes, or anything else about the connections.
+  if (url.pathname === '/admin/matches') {
+    res.writeHead(200, {
+      'content-type': 'application/json',
+      'cache-control': 'no-store',
+      'access-control-allow-origin': '*',
+    });
+    return res.end(JSON.stringify(adminStats()));
   }
   // Phone controller page (the QR code points here).
   if (url.pathname === '/pad') url.pathname = '/pad.html';
@@ -199,6 +247,8 @@ wss.on('connection', (ws) => {
         if (room.players[0] === me && STAGES.includes(m.stage)) room.stage = m.stage;
         if (room.players[0] && room.players[1] && room.players.every((p) => p.ready)) {
           room.playing = true;
+          room.startedAt = Date.now();
+          room.live = null;
           const seed = Math.floor(Math.random() * 2 ** 31);
           room.players.forEach((p, slot) =>
             send(p.ws, {
@@ -228,8 +278,23 @@ wss.on('connection', (ws) => {
         }
         if (!room) return;
         room.playing = false;
+        room.live = null;
         room.players.forEach((p) => p && (p.ready = false));
         lobby(room);
+        break;
+      }
+      case 'stat': {
+        // Slot 0 reports round / HP / timer every couple of seconds (admin view only).
+        if (!room || !room.playing || room.players[0]?.ws !== ws) return;
+        const num = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
+        room.live = {
+          round: num(m.round, 9),
+          wins: Array.isArray(m.wins) ? m.wins.slice(0, 2).map((v) => num(v, 9)) : [0, 0],
+          hp: Array.isArray(m.hp) ? m.hp.slice(0, 2).map((v) => num(v, 999)) : [0, 0],
+          maxHp: Array.isArray(m.maxHp) ? m.maxHp.slice(0, 2).map((v) => num(v, 999)) : [0, 0],
+          timer: num(m.timer, 999),
+          phase: String(m.phase ?? '').slice(0, 12),
+        };
         break;
       }
       case 'leave':

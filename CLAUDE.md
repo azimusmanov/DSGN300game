@@ -120,6 +120,13 @@ Character concepts/moves from Azim: [docs/character_info.txt](docs/character_inf
   No immediate rematch while someone else waits (two alone rematch after 5 s). ENTER in the lobby = fight CPU while
   waiting (`FightConfig.quickWait`); a pairing mid-fight jumps to the match. Private room (code) is still in the menu.
 
+## Dev overlays and admin
+
+- Dev menu OVERLAYS (localStorage `threeLives.devOverlays`, off by default): QR (mid-left, tinyurl.com/dsgn300) and
+  LIVE MATCH panel (top-right), DOM over the canvas on every screen (`render/devOverlays.ts`; hidden on the dev menu
+  and admin screen). Dev MODE "LIVE MATCHES (ADMIN)" = `scenes/LiveMatches.ts`. Data: read-only `GET /admin/matches`
+  (names, lives, stage, round/HP/timer reported by slot 0 via `stat`, duration, lobby counts; no IPs or codes).
+
 ## Touchscreen (phones opening the game itself)
 
 - `src/input/touch.ts`: shown only when `(pointer: coarse)` (force with `?touch=1`, hide with `?touch=0`). Menu mode =

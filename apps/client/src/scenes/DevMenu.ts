@@ -6,6 +6,10 @@ import { STAGE_LOOKS } from '../render/stages';
 import { addText } from '../render/text';
 import type { FightConfig, FightMode } from './Fight';
 import { fadeIn, fadeTo } from '../render/transition';
+import { devOverlays, overlayPrefs, setOverlayPref } from '../render/devOverlays';
+
+/** Rows from this index on are the OVERLAYS toggles (saved at once, not used by ENTER). */
+const OVERLAY_ROW = 5;
 
 interface Row {
   label: string;
@@ -20,6 +24,7 @@ const MODES: string[] = [
   'ending:standard',
   'ending:sidequest',
   'ending:pioneer',
+  'admin:live',
 ];
 const MODE_NAMES: Record<string, string> = {
   showcase: 'SHOWCASE: scripted moves, loops forever',
@@ -28,12 +33,13 @@ const MODE_NAMES: Record<string, string> = {
   'ending:standard': 'ENDING: THE STANDARD PLAN (win screen + slideshow)',
   'ending:sidequest': 'ENDING: THE SIDE QUEST (win screen + slideshow)',
   'ending:pioneer': 'ENDING: THE CAREER PIONEER (win screen + slideshow)',
+  'admin:live': 'LIVE MATCHES (ADMIN): online matches in progress, full screen',
 };
 
 /** Calm, plain developer menu. Reached with the hidden code on the title screen. */
 export class DevMenuScene extends Phaser.Scene {
   private rows: Row[] = [];
-  private values: number[] = [0, 1, 2, 0, 1];
+  private values: number[] = [0, 1, 2, 0, 1, 0, 0];
   private cursor = 0;
   private texts: Phaser.GameObjects.Text[] = [];
 
@@ -43,13 +49,28 @@ export class DevMenuScene extends Phaser.Scene {
 
   create(): void {
     fadeIn(this);
+    devOverlays.suppress(true);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => devOverlays.suppress(false));
     this.rows = [
       { label: 'MODE', options: MODES, show: (v) => MODE_NAMES[v] ?? v },
       { label: 'P1', options: CHARACTER_IDS, show: (v) => lookFor(v).name },
       { label: 'P2', options: CHARACTER_IDS, show: (v) => lookFor(v).name },
       { label: 'STAGE', options: STAGE_IDS, show: (v) => STAGE_LOOKS[v]?.name ?? v },
       { label: 'CPU LEVEL', options: ['easy', 'normal'], show: (v) => v.toUpperCase() },
+      {
+        label: 'QR CODE',
+        options: ['off', 'on'],
+        show: (v) => (v === 'on' ? 'ON  (corner QR + tinyurl.com/dsgn300, every screen)' : 'OFF'),
+      },
+      {
+        label: 'LIVE MATCH',
+        options: ['off', 'on'],
+        show: (v) => (v === 'on' ? 'ON  (online matches panel, every screen)' : 'OFF'),
+      },
     ];
+    const prefs = overlayPrefs();
+    this.values[OVERLAY_ROW] = prefs.qr ? 1 : 0;
+    this.values[OVERLAY_ROW + 1] = prefs.live ? 1 : 0;
     this.texts = [];
     this.cameras.main.setBackgroundColor('#101418');
 
@@ -66,7 +87,12 @@ export class DevMenuScene extends Phaser.Scene {
     );
 
     this.rows.forEach((_, i) => {
-      this.texts.push(addText(this, 60, 120 + i * 40, '', { fontSize: '18px', color: '#d7dde2' }));
+      const y = 112 + i * 34 + (i >= OVERLAY_ROW ? 26 : 0);
+      this.texts.push(addText(this, 60, y, '', { fontSize: '18px', color: '#d7dde2' }));
+    });
+    addText(this, 40, 112 + OVERLAY_ROW * 34 + 4, 'OVERLAYS  (saved, off by default)', {
+      fontSize: '13px',
+      color: '#7fdc9a',
     });
 
     addText(
@@ -100,6 +126,9 @@ export class DevMenuScene extends Phaser.Scene {
   private change(d: number): void {
     const n = this.rows[this.cursor].options.length;
     this.values[this.cursor] = (this.values[this.cursor] + d + n) % n;
+    if (this.cursor === OVERLAY_ROW) setOverlayPref({ qr: this.value(OVERLAY_ROW) === 'on' });
+    if (this.cursor === OVERLAY_ROW + 1)
+      setOverlayPref({ live: this.value(OVERLAY_ROW + 1) === 'on' });
     this.refresh();
   }
 
@@ -117,7 +146,12 @@ export class DevMenuScene extends Phaser.Scene {
   }
 
   private start(): void {
+    if (this.cursor >= OVERLAY_ROW) return this.change(1); // ENTER flips a toggle
     const pick = this.value(0);
+    if (pick === 'admin:live') {
+      fadeTo(this, 'LiveMatches');
+      return;
+    }
     if (pick.startsWith('ending:')) {
       // Skip the fight: that life wins at once, then graduation screen -> its ending.
       const life = pick.slice('ending:'.length);

@@ -4,6 +4,7 @@ import {
   activeHitbox,
   bodyRect,
   createMatch,
+  getCharacterStats,
   NEUTRAL_INPUT,
   step,
   TICK_MS,
@@ -39,6 +40,7 @@ import { fadeIn, fadeTo } from '../render/transition';
 import { addControlsOverlay, PHONE_OK } from '../render/controls';
 import { online } from '../net/online';
 import { addFightQr } from '../render/fightQr';
+import { devOverlays } from '../render/devOverlays';
 import { touch } from '../input/touch';
 
 /** Never run more than this many sim ticks in one render frame (e.g. after a tab switch). */
@@ -179,7 +181,7 @@ export class FightScene extends Phaser.Scene {
       mode === 'online' && online.start ? online.start.chars[online.start.you] : this.cfg.player,
     );
     this.events.once('shutdown', () => touch.setMode('menu'));
-    if (loadSettings().fightQr) addFightQr(this);
+    if (loadSettings().fightQr && !devOverlays.qrOn()) addFightQr(this);
     // C / TAB: pause the fight and show the controls (the sim stops while it's open).
     addControlsOverlay(this, {
       title: 'PAUSED',
@@ -316,7 +318,26 @@ export class FightScene extends Phaser.Scene {
         .setDepth(90);
       this.time.delayedCall(2200, () => fadeTo(this, 'Online'));
     };
-    const ping = this.time.addEvent({ delay: 2000, loop: true, callback: () => online.ping() });
+    const ping = this.time.addEvent({
+      delay: 2000,
+      loop: true,
+      callback: () => {
+        online.ping();
+        // Slot 0 reports the score for the admin LIVE MATCHES view (read-only, server side).
+        if (online.start?.you === 0) {
+          const s = this.state;
+          online.send({
+            t: 'stat',
+            round: s.round,
+            wins: s.wins,
+            hp: s.fighters.map((f) => Math.ceil(f.hp)),
+            maxHp: s.fighters.map((f) => getCharacterStats(f.characterId).maxHp),
+            timer: Math.ceil(s.timer / 60),
+            phase: s.phase,
+          });
+        }
+      },
+    });
     // Dev check that both screens stay in sync: same tick → same positions and HP.
     (window as unknown as Record<string, unknown>).__net = () => ({
       tick: this.state.tick,
