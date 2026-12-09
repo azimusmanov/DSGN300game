@@ -1,7 +1,9 @@
 {
   "_doc": "Standard Plan: balanced, a bit tankier. Extends base.json (only listed values change). Specials from docs/character_info.txt.",
   "maxHp": 110,
-  "movement": { "walkSpeed": 4.3 },
+  "movement": {
+    "walkSpeed": 4.3
+  },
   "moves": {
     "special1": {
       "name": "Offer Letter",
@@ -14,8 +16,16 @@
       "hitstun": 22,
       "blockstun": 14,
       "hitstop": 5,
-      "knockback": { "x": 4, "y": -3 },
-      "hitbox": { "x": 0, "y": 0, "w": 0, "h": 0 },
+      "knockback": {
+        "x": 4,
+        "y": -3
+      },
+      "hitbox": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
       "knockdown": false,
       "cooldown": 180,
       "spawn": {
@@ -26,6 +36,39 @@
         "range": 640,
         "w": 34,
         "h": 22
+      }
+    },
+    "special2": {
+      "name": "Sunday Hoops",
+      "_doc": "Down+special: a bouncing basketball that explodes on contact (knockdown). Slower, longer cooldown.",
+      "startup": 16,
+      "active": 1,
+      "recovery": 22,
+      "damage": 13,
+      "damageSpread": 2,
+      "hitstun": 26,
+      "blockstun": 16,
+      "hitstop": 7,
+      "knockback": {
+        "x": 7,
+        "y": -7
+      },
+      "hitbox": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "knockdown": true,
+      "cooldown": 300,
+      "spawn": {
+        "kind": "projectile",
+        "offsetX": 30,
+        "offsetY": -50,
+        "speed": 6.5,
+        "range": 560,
+        "w": 30,
+        "h": 30
       }
     }
   }

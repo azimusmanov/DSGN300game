@@ -129,8 +129,9 @@ Data: `base.json → combat.maxComboHits` (3), `combat.comboEnderKnockback`.
 ## 8. Specials ✅
 
 Built Dec 8 (numbers in `packages/engine/src/data/characters/*.json`). Standard Plan follows
-character_info.txt: **Offer Letter** (envelope projectile, ~10 dmg, 3 s cooldown) is its only special,
-so ↓ + special throws it too. The Out of Office / Dad Strength ideas below are not built.
+character_info.txt: **Offer Letter** (envelope projectile, ~10 dmg, 3 s cooldown) is special 1;
+↓ + special is **Sunday Hoops** (Dec 9): a bouncing basketball that explodes on contact (~13 dmg,
+knockdown, 5 s cooldown). The Out of Office / Dad Strength ideas below are not built.
 
 ### System
 

@@ -129,7 +129,7 @@ Character concepts/moves from Azim: [docs/character_info.txt](docs/character_inf
       strike (`spawn`) or a forcefield hitbox (`destroysProjectiles`), engine `projectiles.ts`, cooldowns in
       FighterState, damage rolled with the seeded RNG. Client: `render/projectiles.ts`, HUD cooldown meters,
       bot uses specials. Art: `assets/fx/*.png`, `sprites/<life>/special1|2.png`.
-      Standard Plan has one special (Offer Letter, per character_info.txt); ↓+special also throws it.
+      Standard Plan: Offer Letter (special 1) and Sunday Hoops, an exploding basketball (↓+special).
 - [~] 5. Menu flow: title doubles as life + difficulty picker; win overlay with life message + rematch. No name entry yet.
 - [x] 6. Bot AI (Easy/Normal)
 - [x] 7. Juice (sparks, shake, flash, dust, damage trail), backdrops, sound (music per stage, ambience, SFX, announcer)

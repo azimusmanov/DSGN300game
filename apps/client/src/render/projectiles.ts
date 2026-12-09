@@ -9,9 +9,10 @@ const DEPTH = 15;
 const BINARY_TRAIL = 2;
 const MAX_BILLS = 18;
 
-type Look = 'envelope' | 'binary' | 'c4' | 'cash' | 'generic';
+type Look = 'envelope' | 'binary' | 'c4' | 'cash' | 'ball' | 'generic';
 function lookOf(characterId: string, move: string): Look {
   if (characterId === 'standard' && move === 'special1') return 'envelope';
+  if (characterId === 'standard' && move === 'special2') return 'ball';
   if (characterId === 'pioneer' && move === 'special1') return 'binary';
   if (characterId === 'pioneer' && move === 'special2') return 'cash';
   if (characterId === 'sidequest' && move === 'special1') return 'c4';
@@ -51,8 +52,31 @@ export class ProjectileView {
     this.pool('envelope').warm(1);
     this.pool('binary').warm(1 + BINARY_TRAIL);
     this.pool('c4').warm(1);
+    this.makeBall();
+    this.pool('basketball').warm(1);
     this.pool('explosion').warm(1);
     this.pool('bill').warm(MAX_BILLS);
+  }
+
+  /** Basketball (Sunday Hoops): drawn once into a texture unless a PNG exists. */
+  private makeBall(): void {
+    const key = fxKey('basketball');
+    if (this.scene.textures.exists(key)) return;
+    const r = 15;
+    const g = this.scene.make.graphics({ x: 0, y: 0 }, false);
+    g.fillStyle(0xe8742a, 1).fillCircle(r + 1, r + 1, r);
+    g.lineStyle(2, 0x2a1408, 1).strokeCircle(r + 1, r + 1, r);
+    g.lineBetween(1, r + 1, 2 * r + 1, r + 1);
+    g.lineBetween(r + 1, 1, r + 1, 2 * r + 1);
+    g.beginPath();
+    g.arc(r + 1 - r * 1.1, r + 1, r * 0.95, -0.9, 0.9);
+    g.strokePath();
+    g.beginPath();
+    g.arc(r + 1 + r * 1.1, r + 1, r * 0.95, Math.PI - 0.9, Math.PI + 0.9);
+    g.strokePath();
+    g.fillStyle(0xffffff, 0.35).fillCircle(r - 4, r - 5, 4);
+    g.generateTexture(key, 2 * r + 2, 2 * r + 2);
+    g.destroy();
   }
 
   /** One pool per effect image (falls back to a colored box if the PNG is missing). */
@@ -94,6 +118,8 @@ export class ProjectileView {
       v.ring = this.rings.get();
       v.ring.setPosition(p.x, ground).setSize(p.w, 16).setFillStyle(0xff2a2a, 0.22);
       v.ring.setStrokeStyle(2, 0xff2a2a, 0.8);
+    } else if (look === 'ball') {
+      v.main = this.pool('basketball').get().setScale(1);
     } else if (look === 'cash') {
       v.ring = this.rings.get();
       v.ring.setPosition(p.x, ground).setSize(p.w, 14).setFillStyle(0x000000, 0.35);
@@ -110,7 +136,9 @@ export class ProjectileView {
           ? 'binary'
           : v.look === 'c4'
             ? 'c4'
-            : 'generic';
+            : v.look === 'ball'
+              ? 'basketball'
+              : 'generic';
     if (v.main) this.pool(name).release(v.main);
     for (const t of v.trail) this.pool('binary').release(t);
     for (const b of v.bills) this.pool('bill').release(b);
@@ -130,7 +158,8 @@ export class ProjectileView {
     }
     for (const [id, v] of this.views)
       if (!this.seen.has(id)) {
-        if (v.look === 'c4' && !v.struck && v.main) this.explode(v.main.x, v.main.y);
+        if ((v.look === 'c4' || v.look === 'ball') && !v.struck && v.main)
+          this.explode(v.main.x, v.main.y);
         this.release(v);
         this.views.delete(id);
       }
@@ -172,6 +201,10 @@ export class ProjectileView {
         main.setVisible(false);
         this.explode(p.x, p.y);
       }
+    } else if (v.look === 'ball' && main) {
+      // Dribbled through the air: bounces along its path, spinning, then explodes.
+      const bounce = Math.abs(Math.sin(p.age / 6)) * 34;
+      main.setPosition(p.x, p.y + 22 - bounce).setRotation((p.age / 4) * p.facing);
     } else if (v.look === 'cash') {
       // Telegraph shadow grows; bills start falling from the top of the screen so the
       // rain arrives exactly when the strike goes live.
