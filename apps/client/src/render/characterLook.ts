@@ -8,6 +8,8 @@ export interface CharacterLook {
   name: string;
   short: string;
   tagline: string;
+  /** One-line play style for the character-select stat card. */
+  role?: string;
   /** Odyssey-plan gauge shown as flavor on the HP bar. */
   gauge: string;
   winLine: string;
@@ -21,6 +23,7 @@ export const CHARACTER_LOOKS: Record<string, CharacterLook> = {
   standard: {
     name: 'THE STANDARD PLAN',
     short: 'STANDARD',
+    role: 'Balanced, a bit tankier',
     tagline: 'SWE job. Starts a family. Works out sometimes. Nothing too crazy.',
     gauge: 'RESOURCES',
     winLine: 'Balance wins. For now.',
@@ -32,6 +35,7 @@ export const CHARACTER_LOOKS: Record<string, CharacterLook> = {
   sidequest: {
     name: 'THE SIDE QUEST',
     short: 'SIDE QUEST',
+    role: 'Mobile, lighter',
     tagline: 'Rapper. Chiller. Wants to drive a train or a boat.',
     gauge: 'I LIKE IT',
     winLine: 'Vibes win. The bills can wait.',
@@ -43,6 +47,7 @@ export const CHARACTER_LOOKS: Record<string, CharacterLook> = {
   pioneer: {
     name: 'THE CAREER PIONEER',
     short: 'PIONEER',
+    role: 'Zoner',
     tagline: 'Cracked at CompE. Went corporate. Suit, shiny watch.',
     gauge: 'CONFIDENCE',
     winLine: 'The grind wins. Ship it.',
