@@ -7,6 +7,7 @@ import { OdysseyBackdrop } from './odyssey';
 import { OfficeBackdrop } from './office';
 import { ShowBackdrop } from './show';
 import { ImageBackdrop } from './image';
+import { EternalAtakeBackdrop } from './eternalAtake';
 
 export { addScreenOverlays, type Backdrop } from './base';
 
@@ -88,12 +89,7 @@ function makeBackdrop(scene: Phaser.Scene, stage: StageDef): Backdrop {
         { top: 0xffffff, body: 0xe9e4d8, shadow: 0xb9b2a2, post: 0xd8d2c2 },
       );
     case 'eternalatake':
-      return new ImageBackdrop(
-        scene,
-        stage,
-        { sky: 0x120a3a, floor: 0x8a8a96 },
-        { top: 0xc8c8d8, body: 0x6c6c7c, shadow: 0x44444f, post: undefined },
-      );
+      return new EternalAtakeBackdrop(scene, stage);
     case 'letgo':
       return new ImageBackdrop(
         scene,
