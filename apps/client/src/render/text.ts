@@ -24,6 +24,8 @@ export const GRADIENTS = {
   neon: ['#c9fbff', '#38e1ff', '#b04bff'],
   red: ['#ffd1d1', '#ff4f64', '#9e0f2b'],
   mint: ['#eafff4', '#7fffd4', '#1ed760'],
+  /** Menus on the lakefill beach: sky blue fading into Northwestern purple. */
+  lake: ['#f2fbff', '#7cc8ff', '#5b3a9e'],
 } as const;
 
 /**
@@ -42,7 +44,7 @@ export function addTitle(
   const t = addText(scene, x, y, text, {
     fontFamily: TITLE_FONT,
     fontSize: `${size}px`,
-    stroke: '#14061f',
+    stroke: style.stroke ?? '#14061f',
     strokeThickness: Math.max(4, Math.round(size / 9)),
     shadow: {
       offsetX: 0,

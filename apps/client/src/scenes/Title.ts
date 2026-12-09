@@ -26,7 +26,7 @@ export class TitleScene extends Phaser.Scene {
     this.backdrop = createMenuBackdrop(this);
     addScreenOverlays(this);
 
-    const title = addTitle(this, cx, 76, 'THREE LIVES', 82, GRADIENTS.fire, {})
+    const title = addTitle(this, cx, 76, 'THREE LIVES', 82, GRADIENTS.lake, { stroke: '#2a1550' })
       .setOrigin(0.5)
       .setDepth(50);
     this.tweens.add({
@@ -41,8 +41,9 @@ export class TitleScene extends Phaser.Scene {
     addText(this, cx, 138, 'THREE POSSIBLE FUTURES.  ONE WINNER.', {
       fontSize: '22px',
       fontStyle: 'bold',
-      stroke: '#000000',
-      strokeThickness: 4,
+      color: '#fff6dc',
+      stroke: '#4e2a84',
+      strokeThickness: 5,
     })
       .setOrigin(0.5)
       .setDepth(50);
@@ -84,8 +85,8 @@ export class TitleScene extends Phaser.Scene {
       addText(this, cx, 432 + i * 28, it.label, {
         fontSize: i === 0 ? '30px' : '24px',
         fontStyle: 'bold',
-        color: '#ffffff',
-        stroke: '#d7263d',
+        color: '#fff3d6',
+        stroke: '#4e2a84',
         strokeThickness: 6,
       })
         .setOrigin(0.5)
@@ -94,16 +95,16 @@ export class TitleScene extends Phaser.Scene {
     );
     const cursor = addText(this, 0, 0, '▶', {
       fontSize: '24px',
-      color: '#ffd23f',
-      stroke: '#000000',
-      strokeThickness: 4,
+      color: '#ffffff',
+      stroke: '#4e2a84',
+      strokeThickness: 5,
     })
       .setOrigin(1, 0.5)
       .setDepth(50);
     this.tweens.add({ targets: cursor, alpha: 0.35, duration: 500, yoyo: true, repeat: -1 });
     const highlight = () => {
       texts.forEach((t, i) => {
-        t.setColor(i === selected ? '#ffd23f' : '#ffffff').setFontSize(i === selected ? 30 : 24);
+        t.setColor(i === selected ? '#9fe0ff' : '#fff3d6').setFontSize(i === selected ? 30 : 24);
       });
       const t = texts[selected];
       cursor.setPosition(t.x - t.width / 2 - 14, t.y);
@@ -144,8 +145,8 @@ export class TitleScene extends Phaser.Scene {
       'DSGN 300 · Designing Your Life · three Odyssey Plans, one fight',
       {
         fontSize: '13px',
-        color: '#bbbbcc',
-        stroke: '#000000',
+        color: '#fff6dc',
+        stroke: '#4e2a84',
         strokeThickness: 3,
       },
     )

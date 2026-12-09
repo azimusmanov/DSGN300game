@@ -124,7 +124,10 @@ class AudioDirector {
     // Browsers pause audio when the tab is hidden; Phaser resumes it.
     game.sound.pauseOnBlur = true;
     // `?rec=1` (demo videos): record the game's own audio output in the page.
-    if (new URLSearchParams(location.search).get('rec') === '1') this.exposeRecorder(game);
+    if (new URLSearchParams(location.search).get('rec') === '1') {
+      game.sound.pauseOnBlur = false; // keep playing while the recording browser is unfocused
+      this.exposeRecorder(game);
+    }
   }
 
   private exposeRecorder(game: Phaser.Game): void {
@@ -134,11 +137,14 @@ class AudioDirector {
     const chunks: Blob[] = [];
     const w = window as unknown as Record<string, unknown>;
     w.__recStart = () => {
+      void mgr.context.resume();
       const dest = mgr.context.createMediaStreamDestination();
       mgr.masterVolumeNode.connect(dest);
       rec = new MediaRecorder(dest.stream, { mimeType: 'audio/webm;codecs=opus' });
       rec.ondataavailable = (e) => chunks.push(e.data);
-      rec.start(250);
+      rec.onerror = (e) => console.error('[rec]', e);
+      rec.start(1000);
+      w.__recInfo = () => ({ state: rec?.state, chunks: chunks.length, ctx: mgr.context.state });
       return mgr.context.state;
     };
     w.__recStop = () =>

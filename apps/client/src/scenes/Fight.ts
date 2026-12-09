@@ -28,6 +28,7 @@ import { FighterSprite } from '../render/fighterSprite';
 import { ProjectileView } from '../render/projectiles';
 import { PickupView } from '../render/pickups';
 import { audio, STAGE_AMBIENCE } from '../render/audio';
+import { spriteKey } from '../render/spriteManifest';
 import { displayName, loadSettings } from '../settings';
 import { POWERUP_ITEMS } from '@three-lives/engine';
 import { Hud } from '../render/hud';
@@ -408,45 +409,96 @@ export class FightScene extends Phaser.Scene {
       .setDepth(64)
       .setAlpha(0);
     this.tweens.add({ targets: black, alpha: 0.94, duration: 900, ease: 'Sine.easeInOut' });
-    const items: Phaser.GameObjects.GameObject[] = [];
-    ['nu-n', 'nu-gown', 'nu-diploma'].forEach((n, i) => {
-      const x = cx + (i - 1) * 190;
-      const y = 235;
-      const key = `ui:${n}`;
-      const has = this.textures.exists(key);
-      // Soft purple glow behind each piece, pulsing slowly.
-      const glow = this.add
-        .circle(x, y, 70, 0x9b6bff, 0.2)
-        .setBlendMode(Phaser.BlendModes.ADD)
-        .setDepth(65)
-        .setAlpha(0);
-      const art = has
-        ? this.add.image(x, y, key).setDepth(66).setAlpha(0).setScale(0.9)
-        : addTitle(this, x, y, ['N', '🎓', '📜'][i], 90, ['#d9c8ff', '#8a5cff', '#4e2a84'])
-            .setOrigin(0.5)
-            .setDepth(66)
-            .setAlpha(0);
-      if (has) (art as Phaser.GameObjects.Image).setTint(0xffffff);
-      items.push(glow, art);
+    const w = this.state.matchWinner;
+    const winner = w === 0 || w === 1 ? this.state.fighters[w] : null;
+    const rnd = (lo: number, hi: number) => lo + Math.random() * (hi - lo);
+    const float = (
+      o: Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject,
+      k = 1,
+    ) =>
       this.tweens.add({
-        targets: art,
-        alpha: 1,
-        scale: has ? 1 : 1,
-        delay: 700 + i * 280,
-        duration: 700,
-        ease: 'Sine.easeOut',
-      });
-      this.tweens.add({ targets: glow, alpha: 1, delay: 700 + i * 280, duration: 900 });
-      this.tweens.add({
-        targets: glow,
-        scale: 1.18,
-        duration: 1400 + i * 200,
+        targets: o,
+        y: `+=${rnd(10, 18) * k}`,
+        x: `+=${rnd(-10, 10) * k}`,
+        angle: rnd(-5, 5),
+        duration: rnd(1900, 3200),
         yoyo: true,
         repeat: -1,
         ease: 'Sine.easeInOut',
       });
+
+    // The winning life in its victory pose, glowing Northwestern purple.
+    const pose: Phaser.GameObjects.Image[] = [];
+    if (winner) {
+      const key = spriteKey(winner.characterId, 'victory');
+      const k = this.textures.exists(key) ? key : spriteKey(winner.characterId, 'idle');
+      if (this.textures.exists(k)) {
+        const halo = this.add
+          .circle(cx, 400, 120, 0x9b6bff, 0.18)
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setDepth(65)
+          .setAlpha(0);
+        const glow = this.add
+          .image(cx, 520, k, 0)
+          .setOrigin(0.5, 1)
+          .setScale(2.45)
+          .setTintFill(0xa77bff)
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setDepth(65)
+          .setAlpha(0);
+        const hero = this.add
+          .image(cx, 520, k, 0)
+          .setOrigin(0.5, 1)
+          .setScale(2.3)
+          .setDepth(66)
+          .setAlpha(0);
+        this.tweens.add({ targets: [hero, halo], alpha: 1, delay: 500, duration: 700 });
+        this.tweens.add({ targets: glow, alpha: 0.55, delay: 500, duration: 700 });
+        this.tweens.add({
+          targets: [glow, halo],
+          scale: '*=1.06',
+          duration: 1500,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
+        pose.push(halo as unknown as Phaser.GameObjects.Image, glow, hero);
+      }
+    }
+
+    // N (biggest), cap & gown, diploma: drifting gently at random spots around the winner.
+    const items: (Phaser.GameObjects.Image | Phaser.GameObjects.Text | Phaser.GameObjects.Arc)[] =
+      [];
+    const spots: [string, number, number, number][] = [
+      ['nu-n', rnd(150, 290), rnd(150, 230), 1.15],
+      ['nu-gown', rnd(670, 820), rnd(140, 230), 0.72],
+      ['nu-diploma', rnd(660, 830), rnd(330, 410), 0.6],
+    ];
+    spots.forEach(([n, x, y, sc], i) => {
+      const key = `ui:${n}`;
+      const has = this.textures.exists(key);
+      const glow = this.add
+        .circle(x, y, 60 * sc + 10, 0x9b6bff, 0.2)
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setDepth(65)
+        .setAlpha(0);
+      const art = has
+        ? this.add.image(x, y, key).setDepth(66).setAlpha(0).setScale(sc)
+        : addTitle(this, x, y, ['N', 'CAP', 'DIPLOMA'][i], 60 * sc, [
+            '#d9c8ff',
+            '#8a5cff',
+            '#4e2a84',
+          ])
+            .setOrigin(0.5)
+            .setDepth(66)
+            .setAlpha(0);
+      items.push(glow, art);
+      this.tweens.add({ targets: art, alpha: 1, delay: 800 + i * 300, duration: 800 });
+      this.tweens.add({ targets: glow, alpha: 1, delay: 800 + i * 300, duration: 900 });
+      float(art);
+      float(glow);
     });
-    const cls = addText(this, cx, 345, 'NORTHWESTERN  ·  CLASS OF 2027', {
+    const cls = addText(this, cx, 96, 'NORTHWESTERN  ·  CLASS OF 2027', {
       fontSize: '20px',
       color: '#cbb8ff',
       stroke: '#' + NU.toString(16).padStart(6, '0'),
@@ -456,16 +508,16 @@ export class FightScene extends Phaser.Scene {
       .setDepth(66)
       .setAlpha(0);
     this.tweens.add({ targets: cls, alpha: 1, delay: 1500, duration: 700 });
-    // Then the icons rise out of the way and the result panel comes in.
-    this.time.delayedCall(2800, () => {
+    // Then the result panel comes in; the winner steps aside and keeps glowing.
+    this.time.delayedCall(3000, () => {
       this.tweens.add({
-        targets: [...items, cls],
-        y: '-=150',
-        scale: 0.62,
-        duration: 600,
+        targets: pose,
+        x: GAME_WIDTH - 130,
+        scale: '*=0.7',
+        duration: 700,
         ease: 'Sine.easeInOut',
       });
-      this.tweens.add({ targets: cls, alpha: 0, duration: 400 });
+      this.tweens.add({ targets: [...items, cls], alpha: 0.4, duration: 600 });
       this.showResultPanel();
     });
   }
