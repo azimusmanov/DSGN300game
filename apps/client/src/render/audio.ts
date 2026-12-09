@@ -19,18 +19,18 @@ const existing = new Set(assetFiles);
 
 export const VOLUME = { music: 0.42, ambience: 0.22, sfx: 0.55, voice: 0.85 };
 
-/** Background music per stage: assets/music/<name>.m4a (one is picked per match). */
 /**
- * Music slot per stage: put album instrumentals in assets/music/<name>.m4a (gitignored) and
- * list them here; one is picked per match. Current entries are placeholders until the album
- * instrumentals arrive.
+ * Music per stage: assets/music/<name>.(wav|m4a|mp3), gitignored (commercial tracks).
+ * One is picked per match and loops forever.
  */
 export const STAGE_MUSIC: Record<string, string[]> = {
-  show: ['xo-tour'], // Luv Is Rage (Uzi) — placeholder: XO Tour Llif3
-  odyssey: ['hear-me-out'], // Lucy Bedroque — placeholder
-  office: ['double-see'], // I AM MUSIC (Carti) — placeholder
-  stoop: ['twenty-min'], // The Marshall Mathers LP — placeholder
-  deathrace: ['mclaren-drive'], // Death Race for Love (Juice WRLD) — placeholder
+  // Album stages: seamless bar-aligned loops (4 calm bars + 16 bars of the beat), cut from
+  // Azim's instrumentals. WAV on purpose: AAC/MP3 padding would put a gap at the loop point.
+  show: ['show-loop'], // Lil Uzi Vert - 7AM
+  odyssey: ['odyssey-loop'], // Lucy Bedroque - Married to My Jeweler
+  office: ['office-loop'], // Playboi Carti - Different Day
+  stoop: ['stoop-loop'], // Eminem - Bitch Please II
+  deathrace: ['deathrace-loop'], // Ken Carson - shadeson
   suburb: ['gave-her-everything'],
   subway: ['werewolf'],
   backyard: ['mclaren-drive'],
@@ -68,7 +68,7 @@ const MUTE_KEY = 'threeLives.muted';
 
 /** "music/xo-tour" → { key, path } if the file exists (m4a first, then mp3). */
 function resolve(name: string): { key: string; path: string } | null {
-  for (const ext of ['m4a', 'mp3']) {
+  for (const ext of ['wav', 'm4a', 'mp3']) {
     const path = `assets/${name}.${ext}`;
     if (existing.has(path)) return { key: `audio:${name}`, path };
   }
