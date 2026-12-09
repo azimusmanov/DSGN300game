@@ -89,8 +89,8 @@ export class TitleScene extends Phaser.Scene {
             ? fadeTo(this, 'CharSelect')
             : fadeTo(this, 'NameEntry', { next: 'CharSelect' }),
       },
-      { label: 'CONTROLS', go: () => fadeTo(this, 'Controls') },
       { label: 'PLAY ONLINE', go: () => fadeTo(this, 'Online') },
+      { label: 'CONTROLS', go: () => fadeTo(this, 'Controls') },
       { label: 'OPTIONS', go: () => fadeTo(this, 'Options') },
     ];
     let selected = 0;
@@ -163,7 +163,7 @@ export class TitleScene extends Phaser.Scene {
 
     // The player's name floats under the tagline; click it or press N to change it.
     const hasName = !!loadSettings().playerName.trim();
-    const nameTag = addText(this, cx, 172, hasName ? `${displayName()}  ✎ [N]` : 'SET NAME  [N]', {
+    const nameTag = addText(this, cx - 12, 172, hasName ? displayName() : 'SET NAME', {
       fontSize: '18px',
       color: '#9fe0ff',
       stroke: '#2a1550',
@@ -172,9 +172,49 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(55)
       .setInteractive({ useHandCursor: true });
+    // A drawn pixel pencil (the UI font has no ✎ glyph, so the character came out as a blob).
+    if (!this.textures.exists('ui-pencil')) {
+      const P = 2;
+      const g = this.make.graphics({ x: 0, y: 0 }, false);
+      // 11x11 pixel pencil, tip bottom-left: o outline, p eraser, l band, y body, w wood, k lead.
+      const MAP = [
+        '.......ooo.',
+        '......oppPo',
+        '.....olpppo',
+        '....oyllpo.',
+        '...oyyyllo.',
+        '..oyyyyyo..',
+        '.owyyyyo...',
+        '.owwyyo....',
+        'okwwwo.....',
+        'okkoo......',
+        'ooo........',
+      ];
+      const COL: Record<string, number> = {
+        o: 0x2a1550,
+        p: 0xff8fb1,
+        P: 0xffc2d6,
+        l: 0xcbb8ff,
+        y: 0xffd23f,
+        w: 0xf3c98b,
+        k: 0x3a3a4a,
+      };
+      MAP.forEach((row, y) =>
+        [...row].forEach((c, x) => {
+          if (COL[c] !== undefined) g.fillStyle(COL[c], 1).fillRect(x * P, y * P, P, P);
+        }),
+      );
+      g.generateTexture('ui-pencil', 11 * P, 11 * P);
+      g.destroy();
+    }
+    const pencil = this.add
+      .image(nameTag.x + nameTag.width / 2 + 14, 171, 'ui-pencil')
+      .setOrigin(0.5)
+      .setDepth(55)
+      .setInteractive({ useHandCursor: true });
     this.tweens.add({
-      targets: nameTag,
-      y: 178,
+      targets: [nameTag, pencil],
+      y: '+=6',
       duration: 1300,
       yoyo: true,
       repeat: -1,
@@ -186,6 +226,7 @@ export class TitleScene extends Phaser.Scene {
       fadeTo(this, 'NameEntry', { next: 'Title' });
     };
     nameTag.on('pointerdown', editName);
+    pencil.on('pointerdown', editName);
     kb?.on('keydown-N', editName);
 
     // JOIN GAME: a big QR for the live game so people can play on their own device.

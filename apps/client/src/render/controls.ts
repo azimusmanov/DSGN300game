@@ -290,7 +290,8 @@ export function addControlsOverlay(
         },
       );
     const bx = opts.hideControlsButton ? -9999 : GAME_WIDTH - 118;
-    const by = GAME_HEIGHT - 34;
+    // Above CONNECT PHONE, clear of the bottom control-hint strip (y 507–533).
+    const by = GAME_HEIGHT - 124;
     const bg = scene.add.graphics().setDepth(DEPTH - 10);
     bg.fillStyle(0x0d0620, 0.8).fillRoundedRect(bx - 8, by - 4, 120, 28, 6);
     bg.lineStyle(2, NU, 1).strokeRoundedRect(bx - 8, by - 4, 120, 28, 6);
