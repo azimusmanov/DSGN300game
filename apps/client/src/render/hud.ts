@@ -51,6 +51,8 @@ export class Hud {
     private scene: Phaser.Scene,
     state: MatchState,
     names: [string, string],
+    /** Which slot the human at this screen controls (null: CPU vs CPU / showcase). */
+    private localSlot: 0 | 1 | null = null,
   ) {
     ([0, 1] as Slot[]).forEach((slot) => {
       const f = state.fighters[slot];
@@ -235,6 +237,8 @@ export class Hud {
         if (s.phaseTimer < 70) return ko ? 'K.O.' : 'TIME!';
         const w = s.roundWinner;
         if (w === 'draw' || w === null) return 'DRAW';
+        // A human playing (vs CPU or online): YOU WIN / YOU LOSE from their side.
+        if (this.localSlot !== null) return w === this.localSlot ? 'YOU WIN' : 'YOU LOSE';
         return `${names[w]} WINS`;
       }
       default:

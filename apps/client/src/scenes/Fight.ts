@@ -35,12 +35,13 @@ import { Hud } from '../render/hud';
 import { addText, addTitle, GRADIENTS } from '../render/text';
 import { fadeIn, fadeTo } from '../render/transition';
 import { addControlsOverlay } from '../render/controls';
+import { online } from '../net/online';
 
 /** Never run more than this many sim ticks in one render frame (e.g. after a tab switch). */
 const MAX_STEPS_PER_FRAME = 4;
 
 /** vsCpu = the real game. The rest are dev-mode tools (see DevMenu). */
-export type FightMode = 'vsCpu' | 'cpuVsCpu' | 'showcase' | 'viewer';
+export type FightMode = 'vsCpu' | 'cpuVsCpu' | 'showcase' | 'viewer' | 'online';
 
 export interface FightConfig {
   player: string;
@@ -70,6 +71,8 @@ const DEFAULT_CONFIG: FightConfig = {
  */
 export class FightScene extends Phaser.Scene {
   private cfg: FightConfig = DEFAULT_CONFIG;
+  private netText?: Phaser.GameObjects.Text;
+  private waitFrames = 0;
   private state!: MatchState;
   private keyboard!: KeyboardInput;
   private bot!: BotInput;
@@ -122,12 +125,21 @@ export class FightScene extends Phaser.Scene {
         : mode === 'showcase'
           ? ['P1', 'P2']
           : [displayName(), `CPU (${level})`];
+    if (mode === 'online' && online.start) {
+      const you = online.start.you;
+      this.names = [...online.start.names] as [string, string];
+      this.names[you] = `${this.names[you]} (YOU)`;
+    }
     const tags: [string, string] =
-      mode === 'cpuVsCpu'
-        ? ['CPU 1', 'CPU 2']
-        : mode === 'showcase'
-          ? ['P1', 'P2']
-          : [displayName(), 'CPU'];
+      mode === 'online' && online.start
+        ? online.start.you === 0
+          ? ['YOU', online.start.names[1]]
+          : [online.start.names[0], 'YOU']
+        : mode === 'cpuVsCpu'
+          ? ['CPU 1', 'CPU 2']
+          : mode === 'showcase'
+            ? ['P1', 'P2']
+            : [displayName(), 'CPU'];
 
     this.backdrop = createBackdrop(this, this.state.stage);
     addScreenOverlays(this);
@@ -138,12 +150,14 @@ export class FightScene extends Phaser.Scene {
       new FighterSprite(this, this.state.fighters[0], this.effects, tags[0]),
       new FighterSprite(this, this.state.fighters[1], this.effects, tags[1]),
     ];
-    this.hud = new Hud(this, this.state, this.names);
+    this.hud = new Hud(this, this.state, this.names, this.localSlot());
     // C / TAB: pause the fight and show the controls (the sim stops while it's open).
     addControlsOverlay(this, {
       title: 'PAUSED',
       button: false,
       onToggle: (open) => {
+        // Online: the match can't pause (the other player keeps going); just show controls.
+        if (this.cfg.mode === 'online') return;
         this.paused = open;
         this.accumulator = 0;
       },
@@ -179,11 +193,93 @@ export class FightScene extends Phaser.Scene {
     );
 
     if (this.cfg.dev) this.setupDevKeys();
-    this.input.keyboard?.on('keydown-ESC', () => fadeTo(this, this.cfg.dev ? 'DevMenu' : 'Title'));
+    if (mode === 'online') this.setupOnline();
+    else
+      this.input.keyboard?.on('keydown-ESC', () =>
+        fadeTo(this, this.cfg.dev ? 'DevMenu' : 'Title'),
+      );
     this.renderState();
   }
 
+  /** The slot the person at this screen plays (null when only CPUs fight). */
+  private localSlot(): 0 | 1 | null {
+    const mode = this.cfg.mode ?? 'vsCpu';
+    if (mode === 'online') return online.start?.you ?? 0;
+    return mode === 'vsCpu' ? 0 : null;
+  }
+
+  /** Online: ESC leaves the room, the other player leaving ends the match, ping shown. */
+  private setupOnline(): void {
+    this.netText = addText(this, GAME_WIDTH - 8, GAME_HEIGHT - 24, '', {
+      fontSize: '12px',
+      color: '#9fe0ff',
+      stroke: '#000000',
+      strokeThickness: 3,
+    })
+      .setOrigin(1, 1)
+      .setDepth(100);
+    this.input.keyboard?.on('keydown-ESC', () => {
+      online.leave();
+      fadeTo(this, 'Title');
+    });
+    online.onLeft = () => {
+      if (this.resultShown) return;
+      this.resultShown = true;
+      addTitle(this, GAME_WIDTH / 2, 250, 'OPPONENT LEFT', 40, GRADIENTS.red)
+        .setOrigin(0.5)
+        .setDepth(90);
+      this.time.delayedCall(2200, () => fadeTo(this, 'Online'));
+    };
+    const ping = this.time.addEvent({ delay: 2000, loop: true, callback: () => online.ping() });
+    // Dev check that both screens stay in sync: same tick → same positions and HP.
+    (window as unknown as Record<string, unknown>).__net = () => ({
+      tick: this.state.tick,
+      hp: this.state.fighters.map((f) => f.hp),
+      x: this.state.fighters.map((f) => Math.round(f.x * 100) / 100),
+      phase: this.state.phase,
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      ping.remove();
+      online.onLeft = undefined;
+    });
+  }
+
+  /**
+   * Online lockstep: every 1/60 s of real time, schedule this player's input
+   * (INPUT_DELAY frames ahead); step the engine only for frames where both
+   * players' inputs have arrived. Same seed + same inputs = same match on both screens.
+   */
+  private updateOnline(delta: number, human: InputFrame): void {
+    this.accumulator += Math.min(delta, 250);
+    while (this.accumulator >= TICK_MS) {
+      online.pushLocal(human, this.state.tick);
+      this.accumulator -= TICK_MS;
+    }
+    let steps = 0;
+    let inputs = online.inputsFor(this.state.tick);
+    while (inputs && steps < MAX_STEPS_PER_FRAME * 2) {
+      this.safeStep(inputs);
+      steps++;
+      inputs = online.inputsFor(this.state.tick);
+    }
+    this.waitFrames = steps === 0 ? this.waitFrames + 1 : 0;
+    this.netText?.setText(
+      `${online.pingMs} ms${this.waitFrames > 20 ? '  ·  WAITING FOR OPPONENT...' : ''}`,
+    );
+  }
+
   private newMatch(): MatchState {
+    if (this.cfg.mode === 'online' && online.start) {
+      // Both players must build the exact same match: shared seed, fixed power-up settings.
+      return createMatch({
+        p1: online.start.chars[0],
+        p2: online.start.chars[1],
+        stageId: online.start.stage,
+        seed: online.start.seed,
+        powerups: true,
+        powerupFrequency: 'normal',
+      });
+    }
     const m = createMatch({
       p1: this.cfg.player,
       p2: this.cfg.bot,
@@ -212,6 +308,13 @@ export class FightScene extends Phaser.Scene {
       this.stepOnce = false;
     }
     const human: InputFrame = this.keyboard.read();
+    if (this.cfg.mode === 'online') {
+      this.updateOnline(delta, human);
+      this.backdrop.update(time, delta);
+      this.renderState(time);
+      if (this.state.phase === 'matchEnd' && !this.resultShown) this.showResult();
+      return;
+    }
 
     let steps = 0;
     while (this.accumulator >= TICK_MS && steps < MAX_STEPS_PER_FRAME * Math.max(1, this.speed)) {
@@ -671,7 +774,13 @@ export class FightScene extends Phaser.Scene {
       this,
       cx,
       185,
-      winner ? `${look!.name} WINS` : 'DRAW',
+      !winner
+        ? 'DRAW'
+        : this.localSlot() !== null
+          ? w === this.localSlot()
+            ? 'YOU WIN'
+            : 'YOU LOSE'
+          : `${look!.name} WINS`,
       38,
       GRADIENTS.gold,
       {},
@@ -708,7 +817,11 @@ export class FightScene extends Phaser.Scene {
       this,
       cx,
       325,
-      ending ? 'ENTER: SEE YOUR ENDING     ESC: MENU' : 'ENTER: REMATCH     ESC: MENU',
+      ending
+        ? 'ENTER: SEE YOUR ENDING     ESC: MENU'
+        : this.cfg.mode === 'online'
+          ? 'ENTER: BACK TO LOBBY     ESC: MENU'
+          : 'ENTER: REMATCH     ESC: MENU',
       {
         fontSize: '18px',
         fontStyle: 'bold',
@@ -731,7 +844,10 @@ export class FightScene extends Phaser.Scene {
     });
 
     this.input.keyboard?.once('keydown-ENTER', () => {
-      if (ending) {
+      if (this.cfg.mode === 'online') {
+        online.backToLobby();
+        fadeTo(this, 'Online');
+      } else if (ending) {
         this.cameras.main.fadeOut(500, 0, 0, 0);
         this.cameras.main.once('camerafadeoutcomplete', () =>
           this.scene.start('Ending', { player: this.cfg.player }),

@@ -1,0 +1,14 @@
+{
+  "name": "@three-lives/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "THREE LIVES online: rooms with a join code + input relay for lockstep netcode.",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
