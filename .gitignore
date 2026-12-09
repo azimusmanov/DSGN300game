@@ -9,4 +9,4 @@ apps/client/public/assets/music/
 apps/client/public/assets/covers/*.jpg
 apps/client/public/assets/stages/menu.png
 apps/client/public/assets/ui/nu-*.png
-apps/client/public/assets/endings/standard-nidhi-*.png
+apps/client/public/assets/endings/*nidhi*.png

@@ -11,6 +11,7 @@ import { fadeIn } from '../render/transition';
 
 interface Slide {
   image?: string;
+  fallback?: string;
   caption?: string;
 }
 interface EndingData {
@@ -53,8 +54,9 @@ export class EndingScene extends Phaser.Scene {
 
   preload(): void {
     for (const s of this.slides()) {
-      if (s.image && existing.has(s.image) && !this.textures.exists(`ending:${s.image}`))
-        this.load.image(`ending:${s.image}`, s.image);
+      for (const img of [s.image, s.fallback])
+        if (img && existing.has(img) && !this.textures.exists(`ending:${img}`))
+          this.load.image(`ending:${img}`, img);
     }
   }
 
@@ -72,9 +74,11 @@ export class EndingScene extends Phaser.Scene {
     const keyFor = (s: Slide) =>
       s.image && this.textures.exists(`ending:${s.image}`)
         ? `ending:${s.image}`
-        : this.textures.exists(fallback)
-          ? fallback
-          : null;
+        : s.fallback && this.textures.exists(`ending:${s.fallback}`)
+          ? `ending:${s.fallback}`
+          : this.textures.exists(fallback)
+            ? fallback
+            : null;
     // Two image layers that swap for crossfades; a slow push-in on whichever is in front.
     const layers = [0, 1].map(() =>
       this.add.image(cx, cy, '__WHITE').setVisible(false).setDepth(1),
@@ -141,6 +145,10 @@ export class EndingScene extends Phaser.Scene {
         // Crossfade: the new picture fades in over the old one.
         const next = layers[1 - front];
         const prev = layers[front];
+        // Skipping fast: stop any fade still running so no layer is left invisible.
+        this.tweens.killTweensOf(next);
+        this.tweens.killTweensOf(prev);
+        prev.setAlpha(1);
         next.setTexture(key).setVisible(true).setAlpha(0).setDepth(1.1);
         prev.setDepth(1);
         cover(next);

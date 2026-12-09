@@ -1,48 +1,36 @@
 {
-  "_doc": "MK-style endings, shown after you WIN a Play vs CPU match. Each life has a slideshow: every slide shows for `slideSeconds` with a crossfade, and its caption types out. Consecutive slides can share an image (the caption pages on, the picture stays). Images live in public/assets/endings/<life>-<n>.png; a missing image falls back to the life's home stage + portrait.",
+  "_doc": "MK-style endings, shown after you WIN a Play vs CPU match. Each life has a slideshow: every slide shows for `slideSeconds` with a crossfade, and its caption types out. Consecutive slides can share an image (the caption pages on, the picture stays). Images live in public/assets/endings/<life>-<n>.png; a missing image falls back to the life's home stage + portrait. A slide may also have `fallback`: used when `image` isn't there (e.g. local-only personal art missing in a fresh clone).",
   "slideSeconds": 3,
   "standard": {
     "title": "THE STANDARD PLAN",
     "slides": [
       {
-        "image": "assets/endings/standard-1.png",
-        "caption": "He took the steady job in New York"
+        "image": "assets/endings/standard-1-nidhi.png",
+        "caption": "He took the steady job in New York",
+        "fallback": "assets/endings/standard-1.png"
       },
       {
         "image": "assets/endings/standard-2.png",
         "caption": "and never looked back."
       },
       {
-        "image": "assets/endings/standard-nidhi-1.png",
-        "caption": "Nidhi was grinding for med school,"
-      },
-      {
-        "image": "assets/endings/standard-3.png",
-        "caption": "Hoops on Sundays,"
-      },
-      {
-        "image": "assets/endings/standard-nidhi-2.png",
-        "caption": "then the white coat,"
+        "image": "assets/endings/standard-3-nidhi.png",
+        "caption": "Hoops on Sundays,",
+        "fallback": "assets/endings/standard-3.png"
       },
       {
         "image": "assets/endings/standard-4.png",
         "caption": "heavy lifts at 6am,"
       },
       {
-        "image": "assets/endings/standard-nidhi-3.png",
-        "caption": "then the long residency nights."
+        "image": "assets/endings/standard-5-nidhi.png",
+        "caption": "beats on a laptop after dark.",
+        "fallback": "assets/endings/standard-5.png"
       },
       {
-        "image": "assets/endings/standard-5.png",
-        "caption": "beats on a laptop after dark."
-      },
-      {
-        "image": "assets/endings/standard-nidhi-4.png",
-        "caption": "Now it's Dr. Nidhi."
-      },
-      {
-        "image": "assets/endings/standard-nidhi-5.png",
-        "caption": "No hype, no burnout. He won by not playing their game."
+        "image": "assets/endings/standard-5-nidhi.png",
+        "caption": "No hype, no burnout. He won by not playing their game.",
+        "fallback": "assets/endings/standard-5.png"
       }
     ]
   },
