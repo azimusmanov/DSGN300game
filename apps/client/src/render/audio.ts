@@ -31,10 +31,9 @@ export const STAGE_MUSIC: Record<string, string[]> = {
   office: ['office-loop'], // Playboi Carti - Different Day
   stoop: ['stoop-loop'], // Eminem - Bitch Please II
   deathrace: ['deathrace-loop'], // Juice WRLD - Make Believe
-  // New album stages use the lobby song until Azim sends their tracks.
-  eternalatake: ['lobby'],
-  letgo: ['lobby'],
-  believers: ['lobby'],
+  eternalatake: ['eternalatake-loop'], // Lil Uzi Vert - Bust Me
+  letgo: ['letgo-loop'], // Avril Lavigne - Sk8er Boi
+  believers: ['believers-loop'], // Fall Out Boy - Yule Shoot Your Eye Out
   suburb: ['gave-her-everything'],
   subway: ['werewolf'],
   backyard: ['mclaren-drive'],
