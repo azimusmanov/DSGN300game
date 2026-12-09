@@ -169,6 +169,13 @@ class AudioDirector {
     w.__recStart = () => {
       void mgr.context.resume();
       const dest = mgr.context.createMediaStreamDestination();
+      // Record silently: the game's sound goes only to the recorder, not the speakers.
+      game.sound.mute = false;
+      try {
+        mgr.masterVolumeNode.disconnect(mgr.context.destination);
+      } catch {
+        /* already disconnected */
+      }
       mgr.masterVolumeNode.connect(dest);
       rec = new MediaRecorder(dest.stream, { mimeType: 'audio/webm;codecs=opus' });
       rec.ondataavailable = (e) => chunks.push(e.data);

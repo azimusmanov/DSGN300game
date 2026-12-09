@@ -185,7 +185,8 @@ export class FightScene extends Phaser.Scene {
     });
     if (DEV_QUICK) {
       m.rules = { ...m.rules, roundsToWin: 1, maxRounds: 1 };
-      for (const f of m.fighters) f.hp = 12;
+      m.fighters[0].hp = 30;
+      m.fighters[1].hp = 10;
     }
     return m;
   }

@@ -1,30 +1,58 @@
 {
-  "_doc": "MK-style endings, shown after you WIN a Play vs CPU match. One per life. Edit freely: `image` is a path under public/ (any size; it's scaled to cover 960x540; missing = placeholder art from the life's home stage + portrait). `title` is the heading, `lines` are caption pages (ENTER for the next). Placeholder text for now.",
+  "_doc": "MK-style endings, shown after you WIN a Play vs CPU match. Each life has a slideshow: every slide shows for `slideSeconds` with a crossfade, and its caption types out. Consecutive slides can share an image (the caption pages on, the picture stays). Images live in public/assets/endings/<life>-<n>.png; a missing image falls back to the life's home stage + portrait.",
+  "slideSeconds": 3,
   "standard": {
-    "image": "assets/endings/standard.png",
     "title": "THE STANDARD PLAN",
-    "lines": [
-      "[Placeholder] After the fight, he took the offer and never looked back.",
-      "[Placeholder] A house in Westchester, a family, a jump shot that still works on weekends.",
-      "[Placeholder] Balance won. For now."
+    "slides": [
+      { "image": "assets/endings/standard-1.png", "caption": "He took the steady job in New York" },
+      { "image": "assets/endings/standard-2.png", "caption": "and never looked back." },
+      { "image": "assets/endings/standard-3.png", "caption": "Hoops on Sundays," },
+      { "image": "assets/endings/standard-4.png", "caption": "heavy lifts at 6am," },
+      { "image": "assets/endings/standard-5.png", "caption": "beats on a laptop after dark." },
+      {
+        "image": "assets/endings/standard-5.png",
+        "caption": "No hype, no burnout. He won by not playing their game."
+      }
     ]
   },
   "sidequest": {
-    "image": "assets/endings/sidequest.png",
     "title": "THE SIDE QUEST",
-    "lines": [
-      "[Placeholder] He dropped the album and the tour sold out in an hour.",
-      "[Placeholder] Between shows he drove a train across the country and lived on a boat.",
-      "[Placeholder] Vibes won. The bills can wait."
+    "slides": [
+      { "image": "assets/endings/sidequest-1.png", "caption": "The music blew up." },
+      {
+        "image": "assets/endings/sidequest-2.png",
+        "caption": "Sold-out tours across three continents,"
+      },
+      {
+        "image": "assets/endings/sidequest-3.png",
+        "caption": "his name on every festival poster."
+      },
+      { "image": "assets/endings/sidequest-4.png", "caption": "Then one day he disappeared." },
+      {
+        "image": "assets/endings/sidequest-5.png",
+        "caption": "Last anyone heard, he was somewhere in Siberia, off the grid, still making music."
+      },
+      {
+        "image": "assets/endings/sidequest-5.png",
+        "caption": "Nobody knows when he'll drop again."
+      }
     ]
   },
   "pioneer": {
-    "image": "assets/endings/pioneer.png",
     "title": "THE CAREER PIONEER",
-    "lines": [
-      "[Placeholder] He shipped the OS, raised the round, and moved to SF.",
-      "[Placeholder] The startup went public. He still answers email at 2am.",
-      "[Placeholder] The grind won. Ship it."
+    "slides": [
+      { "image": "assets/endings/pioneer-1.png", "caption": "One paper turned into a startup," },
+      {
+        "image": "assets/endings/pioneer-2.png",
+        "caption": "and the startup turned into an empire."
+      },
+      {
+        "image": "assets/endings/pioneer-3.png",
+        "caption": "Tailored suits, closed-door meetings,"
+      },
+      { "image": "assets/endings/pioneer-4.png", "caption": "a private jet four times a year." },
+      { "image": "assets/endings/pioneer-5.png", "caption": "He still answers emails at 2am." },
+      { "image": "assets/endings/pioneer-5.png", "caption": "Now it's from 40,000 feet." }
     ]
   }
 }

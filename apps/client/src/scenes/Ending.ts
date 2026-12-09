@@ -7,17 +7,22 @@ import { portraitKey } from '../render/spriteManifest';
 import { stageImageKey } from '../render/stages/base';
 import { addText, addTitle, GRADIENTS } from '../render/text';
 import { audio, MENU_MUSIC } from '../render/audio';
-import { fadeIn, fadeTo } from '../render/transition';
+import { fadeIn } from '../render/transition';
 
-interface EndingData {
+interface Slide {
   image?: string;
+  caption?: string;
+}
+interface EndingData {
   title?: string;
-  lines?: string[];
+  slides?: Slide[];
 }
 
-const ENDINGS = endingsJson as unknown as Record<string, EndingData>;
+const DATA = endingsJson as unknown as Record<string, EndingData> & { slideSeconds?: number };
+const SLIDE_MS = (DATA.slideSeconds ?? 3) * 1000;
+const FADE_MS = 700;
 const existing = new Set(assetFiles);
-/** Where each life's placeholder picture comes from (its home stage). */
+/** Placeholder picture when a slide image is missing: the life's home stage. */
 const HOME_STAGE: Record<string, string> = {
   standard: 'suburb',
   sidequest: 'show',
@@ -25,9 +30,9 @@ const HOME_STAGE: Record<string, string> = {
 };
 
 /**
- * MK-style ending: a full-screen picture with a caption about what this life did next.
- * All content comes from data/endings.json; a missing picture falls back to the life's
- * home stage with its portrait in front, so the template always works.
+ * MK-style ending: a slideshow of what this life did after graduation. Each slide shows for
+ * 3 s, pictures crossfade, and the caption for that slide types out. Content comes from
+ * data/endings.json. ENTER skips ahead; after the last slide, ENTER returns to the menu.
  */
 export class EndingScene extends Phaser.Scene {
   private player = 'standard';
@@ -41,92 +46,137 @@ export class EndingScene extends Phaser.Scene {
     this.player = data?.player ?? DEV_P1 ?? 'standard';
   }
 
+  private slides(): Slide[] {
+    const s = DATA[this.player]?.slides;
+    return s?.length ? s : [{ caption: 'What happened next...' }];
+  }
+
   preload(): void {
-    const img = ENDINGS[this.player]?.image;
-    const key = `ending:${this.player}`;
-    if (img && existing.has(img) && !this.textures.exists(key)) this.load.image(key, img);
+    for (const s of this.slides()) {
+      if (s.image && existing.has(s.image) && !this.textures.exists(`ending:${s.image}`))
+        this.load.image(`ending:${s.image}`, s.image);
+    }
   }
 
   create(): void {
-    fadeIn(this);
+    fadeIn(this, 700);
     // The stage's loop fades out; the calm menu loop plays under the ending.
     audio.music(this, MENU_MUSIC);
     audio.ambience(this, null);
-    const data = ENDINGS[this.player] ?? {};
     const look = lookFor(this.player);
-    const lines = data.lines?.length ? data.lines : ['[Placeholder] What happened next...'];
+    const slides = this.slides();
     const cx = GAME_WIDTH / 2;
-    this.cameras.main.fadeIn(600, 0, 0, 0);
+    const cy = GAME_HEIGHT / 2;
 
-    // The picture (or the placeholder: home stage + portrait), with a slow push-in.
-    const key = `ending:${this.player}`;
-    const bgKey = this.textures.exists(key)
-      ? key
-      : this.textures.exists(stageImageKey(HOME_STAGE[this.player] ?? 'odyssey'))
-        ? stageImageKey(HOME_STAGE[this.player] ?? 'odyssey')
-        : null;
-    if (bgKey) {
-      const bg = this.add.image(cx, GAME_HEIGHT / 2, bgKey);
-      const cover = Math.max(GAME_WIDTH / bg.width, GAME_HEIGHT / bg.height);
-      bg.setScale(cover);
-      this.tweens.add({ targets: bg, scale: cover * 1.08, duration: 14000, ease: 'Sine.easeOut' });
-      if (bgKey !== key) {
-        bg.setTint(0x8888aa);
-        if (this.textures.exists(portraitKey(this.player)))
-          this.add.image(cx, 400, portraitKey(this.player)).setOrigin(0.5, 1).setScale(1.25);
-      }
-    } else {
-      this.add.rectangle(cx, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x120a24);
-    }
+    const fallback = stageImageKey(HOME_STAGE[this.player] ?? 'odyssey');
+    const keyFor = (s: Slide) =>
+      s.image && this.textures.exists(`ending:${s.image}`)
+        ? `ending:${s.image}`
+        : this.textures.exists(fallback)
+          ? fallback
+          : null;
+    // Two image layers that swap for crossfades; a slow push-in on whichever is in front.
+    const layers = [0, 1].map(() =>
+      this.add.image(cx, cy, '__WHITE').setVisible(false).setDepth(1),
+    );
+    const cover = (img: Phaser.GameObjects.Image) => {
+      const k = Math.max(GAME_WIDTH / img.width, GAME_HEIGHT / img.height);
+      img.setScale(k).setData('k', k);
+    };
+    const portrait = this.textures.exists(portraitKey(this.player))
+      ? this.add
+          .image(cx, 400, portraitKey(this.player))
+          .setOrigin(0.5, 1)
+          .setScale(1.25)
+          .setDepth(2)
+          .setVisible(false)
+      : null;
 
-    // Caption box, MK style: title on top, one caption page at a time.
-    this.add.rectangle(cx, 470, GAME_WIDTH, 140, 0x000000, 0.72);
-    addTitle(this, cx, 26, data.title ?? look.name, 36, GRADIENTS.gold, {}).setOrigin(0.5, 0);
-    const caption = addText(this, cx, 455, '', {
-      fontSize: '20px',
+    // Caption box along the bottom, title on top.
+    this.add.rectangle(cx, 478, GAME_WIDTH, 124, 0x000000, 0.66).setDepth(5);
+    addTitle(this, cx, 22, DATA[this.player]?.title ?? look.name, 36, GRADIENTS.lake, {
+      stroke: '#2a1550',
+    })
+      .setOrigin(0.5, 0)
+      .setDepth(6);
+    const caption = addText(this, cx, 466, '', {
+      fontSize: '21px',
       color: '#ffffff',
       align: 'center',
       wordWrap: { width: GAME_WIDTH - 120 },
-    }).setOrigin(0.5);
-    const hint = addText(this, cx, 522, '', {
-      fontSize: '13px',
-      color: '#ffd23f',
-    }).setOrigin(0.5);
+    })
+      .setOrigin(0.5)
+      .setDepth(6);
+    const hint = addText(this, cx, 524, '', { fontSize: '13px', color: '#cbb8ff' })
+      .setOrigin(0.5)
+      .setDepth(6);
+    const dots = slides.map((_, i) =>
+      this.add.circle(cx + (i - (slides.length - 1) / 2) * 14, 508, 3, 0xffffff, 0.3).setDepth(6),
+    );
 
-    // Type each page out; ENTER finishes the typing, then goes to the next page.
-    let page = 0;
-    let shown = 0;
+    let index = -1;
+    let front = 0;
+    let shownKey: string | null = null;
     let typing: Phaser.Time.TimerEvent | null = null;
-    const show = () => {
-      const text = lines[page];
-      shown = 0;
-      caption.setText('');
-      hint.setText(page < lines.length - 1 ? 'ENTER ▶' : 'THE END · ENTER: MENU');
+    let advance: Phaser.Time.TimerEvent | null = null;
+    let done = false;
+
+    const typeOut = (text: string) => {
       typing?.remove();
+      caption.setText('');
+      if (!text) return;
+      let n = 0;
       typing = this.time.addEvent({
-        delay: 28,
+        delay: 26,
         repeat: text.length - 1,
-        callback: () => caption.setText(text.slice(0, ++shown)),
+        callback: () => caption.setText(text.slice(0, ++n)),
       });
     };
+
+    const show = (i: number) => {
+      index = i;
+      const s = slides[i];
+      const key = keyFor(s);
+      if (key && key !== shownKey) {
+        // Crossfade: the new picture fades in over the old one.
+        const next = layers[1 - front];
+        const prev = layers[front];
+        next.setTexture(key).setVisible(true).setAlpha(0).setDepth(1.1);
+        prev.setDepth(1);
+        cover(next);
+        this.tweens.add({ targets: next, alpha: 1, duration: FADE_MS, ease: 'Sine.easeInOut' });
+        this.tweens.add({ targets: prev, alpha: 0, duration: FADE_MS, delay: FADE_MS / 2 });
+        this.tweens.add({
+          targets: next,
+          scale: (next.getData('k') as number) * 1.05,
+          duration: SLIDE_MS * 2,
+          ease: 'Sine.easeOut',
+        });
+        front = 1 - front;
+        shownKey = key;
+        portrait?.setVisible(key === fallback);
+      }
+      typeOut(s.caption ?? '');
+      dots.forEach((d, k) => d.setFillStyle(0xffffff, k === i ? 1 : 0.3));
+      const last = i === slides.length - 1;
+      hint.setText(last ? 'THE END  ·  ENTER: MENU' : 'ENTER ▶');
+      advance?.remove();
+      if (!last) advance = this.time.delayedCall(SLIDE_MS, () => show(i + 1));
+    };
+
     const next = () => {
-      const text = lines[page];
-      if (shown < text.length) {
-        typing?.remove();
-        shown = text.length;
-        caption.setText(text);
-      } else if (page < lines.length - 1) {
-        page++;
-        show();
-      } else {
-        this.cameras.main.fadeOut(500, 0, 0, 0);
+      if (done) return;
+      if (index < slides.length - 1) show(index + 1);
+      else {
+        done = true;
+        this.cameras.main.fadeOut(700, 0, 0, 0);
         this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Title'));
       }
     };
-    show();
+    show(0);
     this.input.keyboard?.on('keydown-ENTER', next);
     this.input.keyboard?.on('keydown-SPACE', next);
     this.input.on('pointerdown', next);
-    this.input.keyboard?.once('keydown-ESC', () => fadeTo(this, 'Title'));
+    this.input.keyboard?.once('keydown-ESC', () => this.scene.start('Title'));
   }
 }
