@@ -35,8 +35,12 @@ export const STAGE_MUSIC: Record<string, string[]> = {
   subway: ['werewolf'],
   backyard: ['mclaren-drive'],
 };
-/** Azim's own beats (AzAz): each fight is a coin flip between the stage's song and one of these. */
-export const AZAZ_BEATS = ['azaz-osamason', 'azaz-icansee', 'azaz-hyperpop'];
+/**
+ * Lobby music pool (title, menus, match end, endings): Azim's "I need u" plus his own new beats.
+ * One is picked at random each time lobby music starts; it keeps playing across menu screens.
+ * Fights only ever play their stage's own song.
+ */
+export const LOBBY_TRACKS = ['music/lobby', 'music/azaz-osamason', 'music/azaz-icansee', 'music/azaz-hyperpop'];
 /** Lobby music (title, menus, after a match, endings): Azim's "I need u" instrumental, whole song looped. */
 export const TITLE_MUSIC = 'music/lobby';
 export const MENU_MUSIC = 'music/lobby';
@@ -255,6 +259,15 @@ class AudioDirector {
     this.play(scene, 'music', name, VOLUME.music);
   }
 
+  /** Lobby music: keep the lobby track that's already on, otherwise pick one at random. */
+  lobbyMusic(scene: Phaser.Scene): void {
+    const on = this.wanted.music;
+    if (on && LOBBY_TRACKS.includes(on)) return this.music(scene, on);
+    const avail = LOBBY_TRACKS.filter((t) => resolve(t));
+    const pool = avail.length ? avail : LOBBY_TRACKS;
+    this.music(scene, pool[Math.floor(Math.random() * pool.length)]);
+  }
+
   ambience(scene: Phaser.Scene, name: string | null): void {
     this.play(scene, 'ambience', name, VOLUME.ambience);
   }
@@ -262,9 +275,7 @@ class AudioDirector {
   /** Pick one of a stage's tracks for this match. */
   stageTrack(stageId: string): string | null {
     const list = STAGE_MUSIC[stageId] ?? STAGE_MUSIC.backyard;
-    // 50/50: the stage's own song, or one of Azim's beats (missing files just don't play).
-    const pool = Math.random() < 0.5 ? AZAZ_BEATS : list;
-    const name = pool[Math.floor(Math.random() * pool.length)];
+    const name = list[Math.floor(Math.random() * list.length)];
     return name ? `music/${name}` : null;
   }
 

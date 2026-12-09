@@ -14,6 +14,7 @@ import {
   DEV_P1,
   DEV_P2,
   DEV_QUICK,
+  DEV_QUICK_LOSE,
   DEV_STAGE,
   GAME_HEIGHT,
   GAME_WIDTH,
@@ -27,7 +28,7 @@ import { Effects } from '../render/effects';
 import { FighterSprite } from '../render/fighterSprite';
 import { ProjectileView } from '../render/projectiles';
 import { PickupView } from '../render/pickups';
-import { audio, MENU_MUSIC, STAGE_AMBIENCE } from '../render/audio';
+import { audio, STAGE_AMBIENCE } from '../render/audio';
 import { spriteKey } from '../render/spriteManifest';
 import { displayName, loadSettings } from '../settings';
 import { POWERUP_ITEMS } from '@three-lives/engine';
@@ -306,6 +307,12 @@ export class FightScene extends Phaser.Scene {
       powerups: this.cfg.mode !== 'showcase' && this.settings.powerups,
       powerupFrequency: this.settings.frequency,
     });
+    if (DEV_QUICK_LOSE) {
+      m.rules = { ...m.rules, roundsToWin: 1, maxRounds: 1 };
+      m.fighters[0].hp = 1;
+      m.fighters[0].x = 430;
+      m.fighters[1].x = 520;
+    }
     if (DEV_QUICK) {
       m.rules = { ...m.rules, roundsToWin: 1, maxRounds: 1 };
       // Demo preview: P1 wins with the first clean hit.
@@ -540,7 +547,7 @@ export class FightScene extends Phaser.Scene {
     this.resultShown = true;
     // Match over: the stage loop and its ambience fade out; the calm menu loop takes over.
     audio.ambience(this, null);
-    audio.music(this, MENU_MUSIC);
+    audio.lobbyMusic(this);
     const cx = GAME_WIDTH / 2;
     const NU = 0x4e2a84;
     const black = this.add
@@ -783,40 +790,43 @@ export class FightScene extends Phaser.Scene {
     const look = winner ? lookFor(winner.characterId) : null;
     const cx = GAME_WIDTH / 2;
 
-    // Compact strip in the lower third so the falling items stay in view.
-    const py = 470;
-    const panel = this.add
-      .rectangle(cx, py, 390, 92, 0x07040f, 0.82)
-      .setStrokeStyle(2, 0xffd23f)
-      .setDepth(70);
+    // Big result title across the top (above the falling items); YOU LOSE in red.
+    // The compact strip in the lower third keeps the win line and the prompt.
+    const lost = !!winner && this.localSlot() !== null && w !== this.localSlot();
     const title = addTitle(
       this,
       cx,
-      py - 24,
+      44,
       !winner
         ? 'DRAW'
         : this.localSlot() !== null
-          ? w === this.localSlot()
-            ? 'YOU WIN'
-            : 'YOU LOSE'
+          ? lost
+            ? 'YOU LOSE'
+            : 'YOU WIN'
           : `${look!.name} WINS`,
-      32,
-      GRADIENTS.gold,
+      64,
+      lost ? GRADIENTS.red : GRADIENTS.gold,
       {},
     )
       .setOrigin(0.5)
       .setDepth(71);
+    title.setScale(Math.min(1, (GAME_WIDTH - 40) / title.width));
+    const py = 478;
+    const panel = this.add
+      .rectangle(cx, py, 390, 78, 0x07040f, 0.82)
+      .setStrokeStyle(2, lost ? 0xff4f64 : 0xffd23f)
+      .setDepth(70);
     const vsCpu = (this.cfg.mode ?? 'vsCpu') === 'vsCpu';
     const sub = addText(
       this,
       cx,
-      py + 2,
+      py - 24,
       winner && vsCpu && w !== 0 ? 'The CPU picked this life for you.' : '',
       { fontSize: '11px', color: '#cfcfe6' },
     )
       .setOrigin(0.5)
       .setDepth(71);
-    const line = addText(this, cx, py + 6, `"${look ? look.winLine : DRAW_LINE}"`, {
+    const line = addText(this, cx, sub.text ? py - 5 : py - 10, `"${look ? look.winLine : DRAW_LINE}"`, {
       fontSize: '14px',
       fontStyle: 'italic',
       color: '#ffffff',
@@ -825,13 +835,12 @@ export class FightScene extends Phaser.Scene {
     })
       .setOrigin(0.5)
       .setDepth(71);
-    if (sub.text) line.setY(py + 16).setFontSize(12);
     // Beat the CPU in a real match: your life's ending plays (data/endings.json).
     const ending = vsCpu && w === 0 && !this.cfg.dev;
     const prompt = addText(
       this,
       cx,
-      py + 34,
+      py + 20,
       ending
         ? 'ENTER: SEE YOUR ENDING     ESC: MENU'
         : this.cfg.mode === 'online'

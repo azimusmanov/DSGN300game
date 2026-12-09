@@ -6,7 +6,7 @@ import { lookFor } from '../render/characterLook';
 import { portraitKey } from '../render/spriteManifest';
 import { stageImageKey } from '../render/stages/base';
 import { addText, addTitle, GRADIENTS } from '../render/text';
-import { audio, MENU_MUSIC } from '../render/audio';
+import { audio } from '../render/audio';
 import { fadeIn } from '../render/transition';
 
 interface Slide {
@@ -63,7 +63,7 @@ export class EndingScene extends Phaser.Scene {
   create(): void {
     fadeIn(this, 700);
     // The stage's loop fades out; the calm menu loop plays under the ending.
-    audio.music(this, MENU_MUSIC);
+    audio.lobbyMusic(this);
     audio.ambience(this, null);
     const look = lookFor(this.player);
     const slides = this.slides();

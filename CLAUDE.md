@@ -100,7 +100,7 @@ Character concepts/moves from Azim: [docs/character_info.txt](docs/character_inf
 - Fades use window timers, not scene tweens (scene tweens die on shutdown and used to leave tracks playing).
   Every loop is tracked; a channel never stacks. Hidden tab pauses all, pagehide stops all. Match end and the
   ending switch to the calm menu loop. Dev check: `window.__audioDebug()` must show ≤1 music + ≤1 ambience.
-- Lobby music (title, menus, match end, endings): `music/lobby.m4a`, Azim's "I need u" instrumental, whole song looped (local only).
+- Lobby music (title, menus, match end, endings): random pick each time it starts from `LOBBY_TRACKS` ("I need u" = `music/lobby.m4a` + Azim's 3 beats `music/azaz-*.m4a`), kept across menu screens (local only). Fights play ONLY their stage's own song (Azim, Dec 9).
 - Album loops: 4 calm bars + 16 beat bars, cut on detected downbeats (harmony change + kick + section jumps),
   2 ms fade-in / 6 ms fade-out per join, WAV so the loop point has no codec padding.
 
