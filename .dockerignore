@@ -1,0 +1,6 @@
+*
+!Dockerfile
+!apps/server/package.json
+!apps/server/server.mjs
+!apps/client/dist/**
+apps/client/dist/assets/endings/*nidhi*

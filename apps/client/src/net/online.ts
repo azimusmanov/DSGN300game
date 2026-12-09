@@ -38,7 +38,11 @@ const decode = (n: number): InputFrame => {
 export function serverUrl(): string {
   const env = (import.meta as unknown as { env: Record<string, string | undefined> }).env;
   const q = new URLSearchParams(location.search).get('server');
-  return q ?? env.VITE_SERVER_URL ?? `ws://${location.hostname || 'localhost'}:8787`;
+  if (q ?? env.VITE_SERVER_URL) return (q ?? env.VITE_SERVER_URL) as string;
+  // Deployed: the same server hosts the game and the WebSocket (wss on https).
+  if (location.protocol === 'https:') return `wss://${location.host}`;
+  // Local dev: Vite on :5173, the room server on :8787.
+  return `ws://${location.hostname || 'localhost'}:8787`;
 }
 
 class Online {

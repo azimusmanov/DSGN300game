@@ -1,8 +1,11 @@
 // THREE LIVES online server. Rooms with a 4-letter join code; the server only relays
 // lobby state and per-frame inputs. Both clients run the same deterministic engine
 // (lockstep with input delay), so the server never simulates the fight.
-/* global process, console, setInterval */
+/* global process, console, setInterval, URL */
 import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 
 const PORT = Number(process.env.PORT ?? 8787);
@@ -58,9 +61,38 @@ function leave(ws) {
   lobby(room);
 }
 
-const http = createServer((req, res) => {
-  res.writeHead(200, { 'content-type': 'text/plain' });
-  res.end(`three-lives server ok, ${rooms.size} rooms\n`);
+// Serves the built game too (apps/client/dist), so one deploy = game + online server.
+const DIST = fileURLToPath(new URL('../client/dist/', import.meta.url));
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
+  '.wav': 'audio/wav',
+  '.ttf': 'font/ttf',
+  '.txt': 'text/plain',
+};
+const http = createServer(async (req, res) => {
+  const url = new URL(req.url ?? '/', 'http://x');
+  if (url.pathname === '/health') {
+    res.writeHead(200, { 'content-type': 'text/plain' });
+    return res.end(`three-lives server ok, ${rooms.size} rooms\n`);
+  }
+  const rel = normalize(decodeURIComponent(url.pathname)).replace(/^([/\\.])+/, '');
+  try {
+    const body = await readFile(join(DIST, rel || 'index.html'));
+    res.writeHead(200, {
+      'content-type': TYPES[extname(rel || 'index.html')] ?? 'application/octet-stream',
+      'cache-control': rel.startsWith('assets/index') ? 'no-cache' : 'public, max-age=3600',
+    });
+    res.end(body);
+  } catch {
+    res.writeHead(404, { 'content-type': 'text/plain' });
+    res.end('not found');
+  }
 });
 const wss = new WebSocketServer({ server: http });
 

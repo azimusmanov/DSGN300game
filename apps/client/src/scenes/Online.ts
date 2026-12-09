@@ -190,7 +190,7 @@ export class OnlineScene extends Phaser.Scene {
               this.add
                 .image(x, 380, portraitKey(p.char))
                 .setOrigin(0.5, 1)
-                .setScale(0.75)
+                .setScale(0.66)
                 .setDepth(50),
             );
           txt(
