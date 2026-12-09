@@ -145,11 +145,19 @@ class AudioDirector {
     if (cur) {
       this.current[ch] = null;
       const s = cur.sound as Phaser.Sound.WebAudioSound;
+      const key = s.key;
+      const game = scene.game;
       scene.tweens.add({
         targets: s,
         volume: 0,
         duration: 600,
-        onComplete: () => s.destroy(),
+        onComplete: () => {
+          s.destroy();
+          // A decoded 3-minute track is ~65 MB of PCM: drop it from memory once it's not
+          // playing (the browser keeps the small compressed file cached for a quick reload).
+          if (this.current.music?.sound.key !== key && this.current.ambience?.sound.key !== key)
+            game.cache.audio.remove(key);
+        },
       });
     }
     if (!name) return;

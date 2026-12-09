@@ -74,11 +74,20 @@ Character concepts/moves from Azim: [docs/character_info.txt](docs/character_inf
   renderer only (sparks, shake, sound) and must never be read by the sim.
 - Sprite frames are chosen from `stateFrame` (not wall-clock), attacks stretch their strip over the move's duration.
 
+## Audio
+
+- `apps/client/src/render/audio.ts`: music + ambience channels (cross-fade, lazy-loaded), SFX/announcer
+  (preloaded in Boot), M = mute. Stage → tracks map is `STAGE_MUSIC`. Music ducks between rounds.
+- `public/assets/music/` holds Azim's instrumentals and is **gitignored** (commercial tracks; the repo is public).
+  Missing music just doesn't play. `public/assets/audio/` (generated menu loop, ambience, SFX, voice) is committed.
+- Finished tracks are evicted from the audio cache (a decoded 3-min track is ~65 MB).
+
 ## Performance
 
 - Effects and special-move visuals come from pools (`render/pool.ts`); never create/destroy game objects per hit.
 - Art PNGs are 256-color quantized (377 KB → 117 KB, visually identical). Phaser is its own build chunk.
 - Benchmark (CPU vs CPU, MacBook Air, Chrome): median 16.7 ms, p99 18.7 ms, heap flat; prod build loads in ~0.45 s.
+  With music playing: p99 17.7 ms, no hitch when a fight (and its track) starts, heap ~75 MB.
 
 ## Working agreements
 
@@ -101,7 +110,7 @@ Character concepts/moves from Azim: [docs/character_info.txt](docs/character_inf
       Standard Plan has one special (Offer Letter, per character_info.txt); ↓+special also throws it.
 - [~] 5. Menu flow: title doubles as life + difficulty picker; win overlay with life message + rematch. No name entry yet.
 - [x] 6. Bot AI (Easy/Normal)
-- [~] 7. Juice done (sparks, shake, flash, dust, damage trail); backdrop done; **no sound yet**; per-character arenas not done
+- [x] 7. Juice (sparks, shake, flash, dust, damage trail), backdrops, sound (music per stage, ambience, SFX, announcer)
 - [x] 8. Asset manifest + sprite renderer + sprite packer tool
 - [ ] 9. Deploy
 - [ ] 10. Stretch: online, admin, debug overlay
