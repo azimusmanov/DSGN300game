@@ -87,6 +87,8 @@ export const POWERUP_SFX = [
   'maccheese',
   'matcha',
   'preworkout',
+  'instagram',
+  'phone',
   'spawn',
 ];
 export const VOICE = ['fight', 'ko', 'round1', 'round2', 'round3', 'time'] as const;

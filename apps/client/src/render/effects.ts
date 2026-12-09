@@ -140,9 +140,9 @@ export class Effects {
   }
 
   /** A short floating label, e.g. "CLAUDE! +50% DAMAGE" on a power-up pickup. */
-  labelText(x: number, y: number, label: string): void {
+  labelText(x: number, y: number, label: string, color = '#7fffd4'): void {
     const t = this.texts.get();
-    t.setText(label).setFontSize(18).setColor('#7fffd4').setPosition(x, y).setScale(1.3);
+    t.setText(label).setFontSize(18).setColor(color).setPosition(x, y).setScale(1.3);
     this.scene.tweens.add({ targets: t, scale: 1, duration: 140, ease: 'Back.easeOut' });
     this.scene.tweens.add({
       targets: t,

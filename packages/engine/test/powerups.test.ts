@@ -114,3 +114,38 @@ describe('power-ups', () => {
     expect(play()).toBe(play());
   });
 });
+
+describe('reverse power-ups', () => {
+  it('Instagram: doomscroll drains 8 HP over 2 s, never below 1', () => {
+    let s = dropOn(arena(), 'instagram');
+    const hp0 = s.fighters[0].hp;
+    expect(s.fighters[0].dotTicks).toBeGreaterThan(0);
+    s = run(s, 130);
+    expect(hp0 - s.fighters[0].hp).toBe(8);
+    expect(s.fighters[0].dotTicks).toBe(0);
+    const low = arena();
+    low.fighters[0].hp = 3;
+    expect(run(dropOn(low, 'instagram'), 130).fighters[0].hp).toBe(1);
+  });
+
+  it('Phone: distracted = slower walk and lower jump for 4 s, then back to normal', () => {
+    const walk = (s: MatchState) => {
+      const x = s.fighters[0].x;
+      return run(s, 30, inp({ right: true }), NONE).fighters[0].x - x;
+    };
+    const normal = walk(arena());
+    const s = dropOn(arena(), 'phone');
+    expect(s.fighters[0].speedMult).toBeLessThan(1);
+    expect(s.fighters[0].jumpMult).toBeLessThan(1);
+    expect(walk(s)).toBeLessThan(normal * 0.7);
+    const later = run(s, 260);
+    expect(later.fighters[0].speedMult).toBe(1);
+    expect(later.fighters[0].jumpMult).toBe(1);
+  });
+
+  it('same seed, same pickups: deterministic', () => {
+    const a = run(arena(), 3000);
+    const b = run(arena(), 3000);
+    expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+  });
+});

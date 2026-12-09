@@ -121,6 +121,14 @@ export class FightScene extends Phaser.Scene {
     const mode = this.cfg.mode ?? 'vsCpu';
     this.settings = loadSettings();
     this.state = this.newMatch();
+    // Dev check: ?pickup=<id> drops that power-up onto P1 at the start (offline only).
+    const forced = new URLSearchParams(location.search).get('pickup');
+    if (forced && this.cfg.mode !== 'online' && POWERUP_ITEMS[forced]) {
+      const p1 = this.state.fighters[0];
+      this.state.pickups = [
+        { id: 9999, kind: forced, x: p1.x + 70, y: p1.y, vy: 0, grounded: true, age: 0 },
+      ];
+    }
     if (this.cfg.autoWin) {
       // Skip the fight: P1 has won the match (the win screen and ending play as usual).
       const s = this.state;
@@ -570,7 +578,8 @@ export class FightScene extends Phaser.Scene {
       case 'pickup': {
         const item = POWERUP_ITEMS[ev.kind];
         audio.powerup(this, ev.kind);
-        if (item) this.effects.labelText(ev.x, ev.y - 30, `${item.name}! ${item.label}`);
+        if (item?.bad) this.effects.labelText(ev.x, ev.y - 100, item.label, '#ff5a6e');
+        else if (item) this.effects.labelText(ev.x, ev.y - 30, `${item.name}! ${item.label}`);
         if (item?.effect.type === 'shockwave') {
           audio.sfx(this, 'boom', 0.7);
           this.effects.shockRing(

@@ -12,7 +12,8 @@ import type { FighterState, MatchState, MoveData, Pickup, Rect, Slot } from './t
  */
 
 interface Effect {
-  type: 'buff' | 'heal' | 'shockwave' | 'crouchHeal' | 'power';
+  type: 'buff' | 'heal' | 'shockwave' | 'crouchHeal' | 'power' | 'dot' | 'slow';
+  jump?: number;
   stat?: 'damage' | 'speed' | 'defense';
   every?: number;
   drain?: number;
@@ -28,6 +29,8 @@ interface Effect {
 interface Item {
   name: string;
   label: string;
+  /** Reverse power-up (hurts whoever grabs it). */
+  bad?: boolean;
   weight: number;
   effect: Effect;
 }
@@ -103,6 +106,14 @@ function apply(next: MatchState, f: FighterState, kind: string): void {
     f.powerKnockback = typeof e.knockback === 'number' ? e.knockback : 1.5;
     f.drainAmount = e.drain ?? 1;
     f.drainEvery = e.drainEvery ?? 30;
+  } else if (e.type === 'dot') {
+    f.dotTicks = e.ticks ?? 120;
+    f.dotAmount = e.amount ?? 2;
+    f.dotEvery = e.every ?? 30;
+  } else if (e.type === 'slow') {
+    f.speedMult = e.mult ?? 0.55;
+    f.jumpMult = e.jump ?? 0.8;
+    f.speedTicks = e.ticks ?? 240;
   } else if (e.type === 'heal') {
     f.hp = Math.min(f.maxHp, f.hp + (e.amount ?? 20));
   } else if (e.type === 'shockwave') {

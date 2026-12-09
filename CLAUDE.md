@@ -81,7 +81,7 @@ Character concepts/moves from Azim: [docs/character_info.txt](docs/character_inf
 
 - Power-ups: `packages/engine/src/data/powerups.json` (items, odds, effects: buff damage|speed|defense, heal,
   shockwave, crouchHeal, power-with-drain; frequency presets). Claude +50% dmg, Diet Coke take less dmg,
-  Spotify bass drop, Hatch mac & cheese +25 HP, Iced Matcha heal while crouching, Pre-workout harder hits + HP drain.
+  Spotify bass drop, Hatch mac & cheese +25 HP, Iced Matcha heal while crouching, Pre-workout harder hits + HP drain. Reverse (bad, red glow): Instagram = DOOMSCROLL, lose 2 HP every 0.5 s for 2 s (8 total, never below 1); Phone = DISTRACTED, walk/air speed x0.55 and jump x0.8 for 4 s. Dev: `?scene=Fight&pickup=<id>` drops one next to P1.
   Options scene (power-ups on/off, drop rate) and NameEntry scene save to localStorage (`src/settings.ts`).
   logic in `powerups.ts` (seeded RNG, deterministic), art `public/assets/pickups/<id>.png`, drawn by
   `render/pickups.ts`. Add one = JSON entry + 40px PNG. `createMatch({ powerups: false })` turns them off.

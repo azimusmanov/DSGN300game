@@ -257,6 +257,11 @@ export interface FighterState {
   powerKnockback: number;
   drainAmount: number;
   drainEvery: number;
+  /** Reverse power-ups. Instagram: lose dotAmount HP every dotEvery ticks. Phone: jump x jumpMult (with speedMult < 1). */
+  dotTicks: number;
+  dotAmount: number;
+  dotEvery: number;
+  jumpMult: number;
 }
 
 /** A power-up lying on (or falling onto) the stage. */

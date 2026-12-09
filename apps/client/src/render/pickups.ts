@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { MatchState, Pickup } from '@three-lives/engine';
-import { POWERUP_SPAWN } from '@three-lives/engine';
+import { POWERUP_ITEMS, POWERUP_SPAWN } from '@three-lives/engine';
 import { Pool } from './pool';
 
 export const pickupKey = (kind: string) => `pickup:${kind}`;
@@ -49,7 +49,11 @@ export class PickupView {
         const key = pickupKey(p.kind);
         if (this.scene.textures.exists(key)) img.setTexture(key).clearTint();
         else img.setTexture('__WHITE').setDisplaySize(28, 28).setTint(0xffd23f);
-        v = { img, glow: this.glows.get() };
+        // Reverse (bad) items glow red so they read as a warning; good ones glow gold.
+        const glow = this.glows
+          .get()
+          .setFillStyle(POWERUP_ITEMS[p.kind]?.bad ? 0xff2a3c : 0xfff2a8, 0.35);
+        v = { img, glow };
         this.views.set(p.id, v);
       }
       this.draw(p, v, state.tick);
@@ -64,17 +68,21 @@ export class PickupView {
       const a = this.auras[i];
       // Aura color per active buff: Claude orange, Pre-workout red, Diet Coke silver, matcha green.
       const color =
-        f.powerTicks > 0
-          ? 0xff2a2a
-          : f.damageTicks > 0
-            ? 0xff8a3d
-            : f.defenseTicks > 0
-              ? 0xdfe8ff
-              : f.crouchHealTicks > 0
-                ? 0x7cff6b
-                : f.speedTicks > 0
-                  ? 0x7fe3ff
-                  : -1;
+        f.dotTicks > 0
+          ? 0xff3cac
+          : f.speedTicks > 0 && f.speedMult < 1
+            ? 0x8a8aa0
+            : f.powerTicks > 0
+              ? 0xff2a2a
+              : f.damageTicks > 0
+                ? 0xff8a3d
+                : f.defenseTicks > 0
+                  ? 0xdfe8ff
+                  : f.crouchHealTicks > 0
+                    ? 0x7cff6b
+                    : f.speedTicks > 0
+                      ? 0x7fe3ff
+                      : -1;
       if (color < 0) {
         a.setVisible(false);
         return;
@@ -85,6 +93,7 @@ export class PickupView {
         f.defenseTicks,
         f.crouchHealTicks,
         f.powerTicks,
+        f.dotTicks,
       );
       const pulse = 0.14 + 0.08 * Math.sin(state.tick / 5);
       a.setVisible(left > 90 || Math.floor(state.tick / 6) % 2 === 0)

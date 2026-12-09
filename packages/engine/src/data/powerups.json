@@ -1,5 +1,5 @@
 {
-  "_doc": "Random power-ups that drop onto the stage (Smash style). Add an item: an entry in `items` + a ~44px PNG at apps/client/public/assets/pickups/<id>.png. Effect types: buff (stat damage|speed|defense, mult, ticks; defense mult < 1 = take less damage), heal (amount), shockwave (damage, radius, knockback, heal), crouchHeal (amount every N ticks while crouching, for ticks), power (damage mult and knockback mult, but lose `drain` HP every `drainEvery` ticks, never below 1). Times in ticks (60 = 1 s). Odds are relative `weight`s. Frequency presets (options menu) scale the spawn interval.",
+  "_doc": "Random power-ups that drop onto the stage (Smash style). Add an item: an entry in `items` + a ~44px PNG at apps/client/public/assets/pickups/<id>.png. Effect types: buff (stat damage|speed|defense, mult, ticks; defense mult < 1 = take less damage), heal (amount), shockwave (damage, radius, knockback, heal), crouchHeal (amount every N ticks while crouching, for ticks), power (damage mult and knockback mult, but lose `drain` HP every `drainEvery` ticks, never below 1). Times in ticks (60 = 1 s). Odds are relative `weight`s. Frequency presets (options menu) scale the spawn interval. Reverse (bad) items have \"bad\": true (red warning look): dot (lose `amount` HP every `every` ticks for `ticks`, never below 1), slow (walk/air speed x`mult`, jump x`jump`, for `ticks`).",
   "spawn": {
     "firstDelay": 360,
     "interval": 540,
@@ -84,6 +84,30 @@
         "drain": 1,
         "drainEvery": 30,
         "ticks": 480
+      }
+    },
+    "instagram": {
+      "name": "INSTAGRAM",
+      "label": "DOOMSCROLL -8",
+      "bad": true,
+      "weight": 1,
+      "effect": {
+        "type": "dot",
+        "amount": 2,
+        "every": 30,
+        "ticks": 120
+      }
+    },
+    "phone": {
+      "name": "PHONE",
+      "label": "DISTRACTED",
+      "bad": true,
+      "weight": 1,
+      "effect": {
+        "type": "slow",
+        "mult": 0.55,
+        "jump": 0.8,
+        "ticks": 240
       }
     }
   }

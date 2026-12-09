@@ -57,6 +57,10 @@ export function createFighter(slot: Slot, characterId: string, stage: StageDef):
     powerKnockback: 1,
     drainAmount: 0,
     drainEvery: 1,
+    dotTicks: 0,
+    dotAmount: 0,
+    dotEvery: 1,
+    jumpMult: 1,
   };
 }
 
@@ -113,6 +117,8 @@ export function updateFighter(
           ...stats.movement,
           walkSpeed: stats.movement.walkSpeed * f.speedMult,
           airSpeed: stats.movement.airSpeed * f.speedMult,
+          jumpVelocity: stats.movement.jumpVelocity * f.jumpMult,
+          doubleJumpVelocity: stats.movement.doubleJumpVelocity * f.jumpMult,
         }
       : stats.movement;
   const c = stats.combat;
@@ -129,7 +135,16 @@ export function updateFighter(
   if (f.cooldowns[0] > 0) f.cooldowns[0]--;
   if (f.cooldowns[1] > 0) f.cooldowns[1]--;
   if (f.damageTicks > 0 && --f.damageTicks === 0) f.damageMult = 1;
-  if (f.speedTicks > 0 && --f.speedTicks === 0) f.speedMult = 1;
+  if (f.speedTicks > 0 && --f.speedTicks === 0) {
+    f.speedMult = 1;
+    f.jumpMult = 1;
+  }
+  if (f.dotTicks > 0) {
+    // Instagram (doomscrolling): lose HP in small steps; never KOs on its own.
+    f.dotTicks--;
+    if (f.hp > 1 && f.dotTicks % Math.max(1, f.dotEvery) === 0)
+      f.hp = Math.max(1, f.hp - f.dotAmount);
+  }
   if (f.defenseTicks > 0 && --f.defenseTicks === 0) f.defenseMult = 1;
   if (f.crouchHealTicks > 0) {
     f.crouchHealTicks--;
