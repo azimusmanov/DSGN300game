@@ -85,7 +85,7 @@ Character concepts/moves from Azim: [docs/character_info.txt](docs/character_inf
   Options scene (power-ups on/off, drop rate) and NameEntry scene save to localStorage (`src/settings.ts`).
   logic in `powerups.ts` (seeded RNG, deterministic), art `public/assets/pickups/<id>.png`, drawn by
   `render/pickups.ts`. Add one = JSON entry + 40px PNG. `createMatch({ powerups: false })` turns them off.
-- Fonts: VCR OSD Mono (UI/HUD), Velodrome (titles via `addTitle` with gradients; gitignored, non-commercial),
+- Fonts: VCR OSD Mono (UI/HUD), Press Start 2P (OFL; titles via `addTitle` with gradients, drawn at 0.6× the design size),
   Orions Objects (picture glyphs). Loaded before the game starts (`main.ts`). All HP bars are red.
 - Endings: win a Play vs CPU match → `scenes/Ending.ts`, content in `apps/client/src/data/endings.json`
   (image path, title, caption pages). Missing image = home stage + portrait placeholder.

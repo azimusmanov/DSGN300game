@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { FONT, TITLE_FONT } from '../config';
+import { FONT, TITLE_FONT, TITLE_SCALE } from '../config';
 
 /** Crisp text helper: renders at device-pixel resolution so it stays sharp when the canvas scales. */
 export function addText(
@@ -29,7 +29,8 @@ export const GRADIENTS = {
 } as const;
 
 /**
- * A big arcade title: Velodrome, vertical color gradient, dark outline and a drop shadow.
+ * A big arcade title: Press Start 2P, vertical color gradient, dark outline and a drop shadow.
+ * `size` is the design size; the pixel font is drawn at size × TITLE_SCALE (it's much wider).
  * Re-applies the gradient whenever the text changes size.
  */
 export function addTitle(
@@ -41,6 +42,7 @@ export function addTitle(
   colors: readonly string[] = GRADIENTS.gold,
   style: Phaser.Types.GameObjects.Text.TextStyle = {},
 ): Phaser.GameObjects.Text {
+  size = Math.round(size * TITLE_SCALE);
   const t = addText(scene, x, y, text, {
     fontFamily: TITLE_FONT,
     fontSize: `${size}px`,

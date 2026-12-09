@@ -14,8 +14,10 @@ export const DEV_STAGE = params.get('stage');
 
 /** UI / HUD text. */
 export const FONT = '"VCR OSD Mono", "Courier New", Courier, monospace';
-/** Big titles and announcer (falls back to VCR if the Velodrome file isn't there). */
-export const TITLE_FONT = '"Velodrome", "VCR OSD Mono", "Courier New", monospace';
+/** Big titles and announcer: Press Start 2P (OFL, pixel font). */
+export const TITLE_FONT = '"Press Start 2P", "VCR OSD Mono", "Courier New", monospace';
+/** Press Start 2P is about twice as wide as the old title font: title sizes are scaled by this. */
+export const TITLE_SCALE = 0.6;
 /** Picture font: each letter is an object (F = fish, X = xylophone...). Decorative only. */
 export const ICON_FONT = '"Orions Objects", sans-serif';
 
