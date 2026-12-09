@@ -397,11 +397,19 @@ export class FightScene extends Phaser.Scene {
     })
       .setOrigin(0.5)
       .setDepth(71);
-    const prompt = addText(this, cx, 325, 'ENTER: REMATCH     ESC: MENU', {
-      fontSize: '18px',
-      fontStyle: 'bold',
-      color: '#ffd23f',
-    })
+    // Beat the CPU in a real match: your life's ending plays (data/endings.json).
+    const ending = vsCpu && w === 0 && !this.cfg.dev;
+    const prompt = addText(
+      this,
+      cx,
+      325,
+      ending ? 'ENTER: SEE YOUR ENDING     ESC: MENU' : 'ENTER: REMATCH     ESC: MENU',
+      {
+        fontSize: '18px',
+        fontStyle: 'bold',
+        color: '#ffd23f',
+      },
+    )
       .setOrigin(0.5)
       .setDepth(71);
     for (const o of [panel, title, sub, line, prompt]) {
@@ -417,6 +425,13 @@ export class FightScene extends Phaser.Scene {
       delay: 400,
     });
 
-    this.input.keyboard?.once('keydown-ENTER', () => this.scene.restart(this.cfg));
+    this.input.keyboard?.once('keydown-ENTER', () => {
+      if (ending) {
+        this.cameras.main.fadeOut(500, 0, 0, 0);
+        this.cameras.main.once('camerafadeoutcomplete', () =>
+          this.scene.start('Ending', { player: this.cfg.player }),
+        );
+      } else this.scene.restart(this.cfg);
+    });
   }
 }
