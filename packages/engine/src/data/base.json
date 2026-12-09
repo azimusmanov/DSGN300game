@@ -4,12 +4,13 @@
   "movement": {
     "walkSpeed": 4.5,
     "airSpeed": 4.2,
-    "jumpVelocity": 17,
-    "doubleJumpVelocity": 14,
+    "jumpVelocity": 11.8,
+    "doubleJumpVelocity": 11.8,
     "gravity": 0.9,
     "maxFallSpeed": 16,
     "maxJumps": 2,
-    "dropThroughTicks": 10
+    "dropThroughTicks": 10,
+    "_doc": "jumpVelocity 11.8 with gravity 0.9 = ~83px, about one body height (84). Double jump adds about one more."
   },
   "body": {
     "width": 44,

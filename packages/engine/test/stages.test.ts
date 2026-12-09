@@ -38,11 +38,11 @@ describe('stages', () => {
         for (let i = 0; i < 120 && !(i > 0 && s.fighters[0].grounded); i++)
           s = step(s, [NONE, NONE]);
         expect(s.fighters[0].y).toBe(p.y);
-        // ...and reachable: from ground or a lower platform within double-jump height (~270px).
+        // ...and reachable: from ground or a lower platform within single + double jump (~160px).
         const below = [s.stage.groundY, ...getStage(id).platforms.map((q) => q.y)].filter(
           (y) => y > p.y,
         );
-        expect(Math.min(...below.map((y) => y - p.y))).toBeLessThan(250);
+        expect(Math.min(...below.map((y) => y - p.y))).toBeLessThan(145);
       }
     }
   });

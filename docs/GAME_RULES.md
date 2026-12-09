@@ -44,7 +44,8 @@ Data: `rules.json` (`roundsToWin`, `maxRounds`, `roundSeconds`, `introTicks`, `r
   `apps/client/src/render/stages/<id>.ts` (drawn in code). An optional 960×540 PNG at
   `apps/client/public/assets/stages/<id>.png` replaces the drawn scenery; platforms are still
   drawn on top.
-- Every platform must be reachable: within ~250 px above the ground or a lower platform (tested).
+- Every platform must be reachable: within ~145 px above the ground or a lower platform (tested).
+  Single jump ≈ 83 px (one body height), single + double ≈ 160 px.
 
 One player. Both hands work.
 

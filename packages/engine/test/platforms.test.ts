@@ -11,7 +11,7 @@ describe('one-way platforms', () => {
     let s = step(soloMatch(leftMid), [inp({ up: true }), NONE]);
     let passedAbove = false;
     for (let i = 0; i < 200 && !s.fighters[0].grounded; i++) {
-      s = step(s, [NONE, NONE]);
+      s = step(s, [inp({ up: i === 11 }), NONE]); // double jump near the apex
       if (s.fighters[0].y < left.y) passedAbove = true;
     }
     expect(passedAbove).toBe(true); // was not blocked from below
@@ -56,13 +56,27 @@ describe('one-way platforms', () => {
     expect(s.fighters[0].y).toBe(stage.groundY);
   });
 
-  it('can reach the top platform with a double jump', () => {
+  it('can climb from a side platform to the top platform', () => {
     const top = stage.platforms[2];
-    let s = soloMatch(top.x + top.w / 2);
-    s = step(s, [inp({ up: true }), NONE]);
-    s = run(s, 12);
-    s = step(s, [inp({ up: true }), NONE]);
-    s = runUntilGrounded(s);
+    // Stand at the right edge of the left platform, jump toward the center.
+    let s = soloMatch(left.x + left.w - 10, left.y);
+    s = step(s, [inp({ up: true, right: true }), NONE]);
+    for (let i = 0; i < 120 && !s.fighters[0].grounded; i++) {
+      s = step(s, [inp({ up: i === 11, right: s.fighters[0].x < top.x + 40 }), NONE]);
+    }
     expect(s.fighters[0].y).toBe(top.y);
+  });
+
+  it('a single + double jump from the ground reaches about two body heights', () => {
+    let s = soloMatch(80); // no platform above x=80
+    s = step(s, [inp({ up: true }), NONE]);
+    let peak = s.fighters[0].y;
+    for (let i = 0; i < 200 && !(i > 0 && s.fighters[0].grounded); i++) {
+      s = step(s, [inp({ up: i === 12 }), NONE]);
+      peak = Math.min(peak, s.fighters[0].y);
+    }
+    const height = stage.groundY - peak;
+    expect(height).toBeGreaterThan(150);
+    expect(height).toBeLessThan(172);
   });
 });

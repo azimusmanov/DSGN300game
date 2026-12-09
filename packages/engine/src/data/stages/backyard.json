@@ -1,21 +1,24 @@
 {
-  "_units": "Platform x is the left edge, y is the top surface (feet stand at y). The world is 960x540; y grows downward. Single jump reaches ~165px above where you stand; double jump ~270px.",
+  "_units": "Platform x is the left edge, y is the top surface (feet stand at y). The world is 960x540; y grows downward. Single jump reaches ~83px (one body height) above where you stand; single + double jump ~160px.",
   "_layout": "Standard variant: low center deck, two higher side platforms.",
   "id": "backyard",
   "name": "The Backyard",
   "width": 960,
   "height": 540,
   "groundY": 470,
-  "spawnX": [240, 720],
+  "spawnX": [
+    240,
+    720
+  ],
   "platforms": [
     {
       "x": 95,
-      "y": 318,
+      "y": 335,
       "w": 175
     },
     {
       "x": 690,
-      "y": 318,
+      "y": 335,
       "w": 175
     },
     {

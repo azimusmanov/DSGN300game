@@ -72,7 +72,9 @@ describe('jumping', () => {
     }
     expect(s.fighters[0].grounded).toBe(true);
     expect(s.fighters[0].y).toBe(s.stage.groundY);
-    expect(s.stage.groundY - peak).toBeGreaterThan(120); // a real jump, not a hop
+    // One jump is about one body height.
+    expect(s.stage.groundY - peak).toBeGreaterThan(base.body.height - 6);
+    expect(s.stage.groundY - peak).toBeLessThan(base.body.height + 6);
   });
 
   it('holding jump does not re-jump after landing (press, not hold)', () => {
