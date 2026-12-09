@@ -302,6 +302,7 @@ export class FightScene extends Phaser.Scene {
         this.views[ev.attacker === 0 ? 1 : 0].flash();
         if (ev.combo >= 2) this.effects.comboText(ev.x, ev.y, ev.combo);
         audio.sfx(this, heavy ? 'kick' : 'punch');
+        audio.hitYell(this, ev.knockdown);
         break;
       }
       case 'block':

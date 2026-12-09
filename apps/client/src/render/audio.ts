@@ -60,6 +60,10 @@ export const SFX = [
   'cash',
   'beep',
   'pickup',
+  'grunt1',
+  'grunt2',
+  'grunt3',
+  'wilhelm',
 ] as const;
 /** Per-power-up activation sounds (assets/audio/pu-<id>.mp3) plus pu-spawn for a drop landing. */
 export const POWERUP_SFX = [
@@ -267,6 +271,21 @@ class AudioDirector {
     this.ducked = on;
     const m = this.current.music?.sound as Snd | undefined;
     if (m) ramp(m, VOLUME.music * (on ? 0.35 : 1), 500);
+  }
+
+  /**
+   * Hit reactions: a grunt on some hits (not every one), and a rare Wilhelm-style scream,
+   * more likely on a knockdown. Random pitch so it never sounds copy-pasted.
+   */
+  hitYell(scene: Phaser.Scene, heavy: boolean): void {
+    const r = Math.random();
+    if (r < (heavy ? 0.05 : 0.02)) this.sfx(scene, 'wilhelm', 0.9);
+    else if (r < (heavy ? 0.55 : 0.3))
+      this.sfx(
+        scene,
+        (['grunt1', 'grunt2', 'grunt3'] as const)[Math.floor(Math.random() * 3)],
+        0.7,
+      );
   }
 
   sfx(scene: Phaser.Scene, name: SfxName, volume = 1): void {
