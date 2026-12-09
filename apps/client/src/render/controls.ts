@@ -192,6 +192,8 @@ export function addControlsOverlay(
   opts: {
     title?: string;
     button?: boolean;
+    /** Keep CONNECT PHONE but hide the small CONTROLS button (title screen). */
+    hideControlsButton?: boolean;
     onToggle?: (open: boolean) => void;
     /** Pause menu: options under the controls (Resume, Restart, Quit...); ESC opens it too. */
     menu?: () => PauseMenuItem[];
@@ -287,7 +289,7 @@ export function addControlsOverlay(
           padHost.showOverlay();
         },
       );
-    const bx = GAME_WIDTH - 118;
+    const bx = opts.hideControlsButton ? -9999 : GAME_WIDTH - 118;
     const by = GAME_HEIGHT - 34;
     const bg = scene.add.graphics().setDepth(DEPTH - 10);
     bg.fillStyle(0x0d0620, 0.8).fillRoundedRect(bx - 8, by - 4, 120, 28, 6);

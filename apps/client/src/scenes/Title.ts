@@ -11,6 +11,7 @@ import { fadeIn, fadeTo } from '../render/transition';
 import { addControlsOverlay } from '../render/controls';
 import { displayName, loadSettings } from '../settings';
 import { padHost } from '../net/pad';
+import { qrCanvas } from '../net/qr';
 
 /** "PRESS START" screen: logo + the three lives standing side by side. */
 export class TitleScene extends Phaser.Scene {
@@ -22,7 +23,7 @@ export class TitleScene extends Phaser.Scene {
 
   create(): void {
     fadeIn(this);
-    addControlsOverlay(this);
+    addControlsOverlay(this, { hideControlsButton: true });
     const cx = GAME_WIDTH / 2;
     audio.lobbyMusic(this);
     audio.ambience(this, null);
@@ -88,17 +89,13 @@ export class TitleScene extends Phaser.Scene {
             ? fadeTo(this, 'CharSelect')
             : fadeTo(this, 'NameEntry', { next: 'CharSelect' }),
       },
-      { label: 'OPTIONS', go: () => fadeTo(this, 'Options') },
       { label: 'CONTROLS', go: () => fadeTo(this, 'Controls') },
       { label: 'PLAY ONLINE', go: () => fadeTo(this, 'Online') },
-      {
-        label: loadSettings().playerName.trim() ? `CHANGE NAME (${displayName()})` : 'SET NAME',
-        go: () => fadeTo(this, 'NameEntry', { next: 'Title' }),
-      },
+      { label: 'OPTIONS', go: () => fadeTo(this, 'Options') },
     ];
     let selected = 0;
     const texts = items.map((it, i) =>
-      addText(this, cx, 386 + i * 23, it.label, {
+      addText(this, cx, 392 + i * 24, it.label, {
         fontSize: i === 0 ? '26px' : '21px',
         fontStyle: 'bold',
         color: '#fff3d6',
@@ -128,7 +125,7 @@ export class TitleScene extends Phaser.Scene {
     highlight();
     let chosen = false;
     const choose = () => {
-      if (chosen || padHost.isOverlayOpen()) return;
+      if (chosen || padHost.isOverlayOpen() || joinOpen()) return;
       const it = items[selected] as { go: () => void; stay?: boolean };
       if (!it.stay) chosen = true;
       it.go();
@@ -155,20 +152,122 @@ export class TitleScene extends Phaser.Scene {
       });
     });
 
-    addText(
-      this,
-      cx,
-      GAME_HEIGHT - 12,
-      'DSGN 300 · Designing Your Life · three Odyssey Plans, one fight',
-      {
-        fontSize: '13px',
-        color: '#fff6dc',
-        stroke: '#4e2a84',
-        strokeThickness: 3,
-      },
-    )
+    addText(this, cx, GAME_HEIGHT - 12, '3 lives, 1 fight, no odyssey', {
+      fontSize: '13px',
+      color: '#fff6dc',
+      stroke: '#4e2a84',
+      strokeThickness: 3,
+    })
       .setOrigin(0.5, 1)
       .setDepth(50);
+
+    // The player's name floats under the tagline; click it or press N to change it.
+    const hasName = !!loadSettings().playerName.trim();
+    const nameTag = addText(this, cx, 172, hasName ? `${displayName()}  ✎ [N]` : 'SET NAME  [N]', {
+      fontSize: '18px',
+      color: '#9fe0ff',
+      stroke: '#2a1550',
+      strokeThickness: 5,
+    })
+      .setOrigin(0.5)
+      .setDepth(55)
+      .setInteractive({ useHandCursor: true });
+    this.tweens.add({
+      targets: nameTag,
+      y: 178,
+      duration: 1300,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+    const editName = () => {
+      if (chosen || padHost.isOverlayOpen() || joinOpen()) return;
+      chosen = true;
+      fadeTo(this, 'NameEntry', { next: 'Title' });
+    };
+    nameTag.on('pointerdown', editName);
+    kb?.on('keydown-N', editName);
+
+    // JOIN GAME: a big QR for the live game so people can play on their own device.
+    const JOIN_URL = 'https://three-lives-dsgn300.fly.dev/';
+    let joinEl: HTMLDivElement | null = null;
+    const joinOpen = () => !!joinEl;
+    const closeJoin = () => {
+      joinEl?.remove();
+      joinEl = null;
+    };
+    const openJoin = () => {
+      if (joinEl || padHost.isOverlayOpen()) return;
+      const el = document.createElement('div');
+      Object.assign(el.style, {
+        position: 'fixed',
+        inset: '0',
+        background: 'rgba(7,4,15,0.88)',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '14px',
+        zIndex: '1000',
+        font: '22px "VCR OSD Mono", monospace',
+        color: '#fff3d6',
+        cursor: 'pointer',
+      });
+      const h = document.createElement('div');
+      h.textContent = 'PLAY ON YOUR OWN DEVICE';
+      h.style.color = '#9fe0ff';
+      const qr = qrCanvas(JOIN_URL, 10);
+      Object.assign(qr.style, {
+        width: 'min(62vh, 80vw)',
+        height: 'min(62vh, 80vw)',
+        imageRendering: 'pixelated',
+        background: '#fff',
+        borderRadius: '10px',
+      });
+      const link = document.createElement('div');
+      link.textContent = JOIN_URL.replace('https://', '');
+      link.style.fontSize = '26px';
+      const hint = document.createElement('div');
+      hint.textContent = 'scan with your phone camera  ·  click / ESC to close';
+      Object.assign(hint.style, { fontSize: '14px', color: '#cbb8ff' });
+      el.append(h, qr, link, hint);
+      el.addEventListener('click', closeJoin);
+      document.body.appendChild(el);
+      joinEl = el;
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (joinEl && (e.key === 'Escape' || e.key === 'Enter')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        closeJoin();
+      }
+    };
+    window.addEventListener('keydown', onEsc, true);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      window.removeEventListener('keydown', onEsc, true);
+      closeJoin();
+    });
+    // Side button (left) + J key.
+    const jx = 14;
+    const jy = GAME_HEIGHT - 96;
+    const jbg = this.add.graphics().setDepth(55);
+    jbg.fillStyle(0x1e6f8a, 0.95).fillRoundedRect(jx, jy, 190, 46, 10);
+    jbg.lineStyle(3, 0x9fe0ff, 1).strokeRoundedRect(jx, jy, 190, 46, 10);
+    addText(this, jx + 95, jy + 23, 'JOIN GAME [J]', {
+      fontSize: '15px',
+      color: '#ffffff',
+      stroke: '#0b2a36',
+      strokeThickness: 3,
+    })
+      .setOrigin(0.5)
+      .setDepth(56);
+    this.add
+      .zone(jx, jy, 190, 46)
+      .setOrigin(0)
+      .setDepth(57)
+      .setInteractive({ useHandCursor: true })
+      .on('pointerdown', openJoin);
+    kb?.on('keydown-J', openJoin);
 
     listenForDevCode(this, () => fadeTo(this, 'DevMenu'));
   }
