@@ -36,6 +36,10 @@ const GRID_TOP = 140;
 const COL_GAP = 150;
 const ROW_GAP = 122;
 const RANDOM = STAGE_IDS.length; // index of the "?" card
+/** Grid slot of a card: albums fill the 3x3 grid around the centre; RANDOM sits in the middle. */
+const CENTER = 4;
+const slotOf = (i: number) => (i === RANDOM ? CENTER : i < CENTER ? i : i + 1);
+const cardAt = (slot: number) => (slot === CENTER ? RANDOM : slot < CENTER ? slot : slot - 1);
 const ROULETTE_MS = 3000;
 
 interface Card {
@@ -125,8 +129,9 @@ export class StageSelectScene extends Phaser.Scene {
     // Cards
     const ids = [...STAGE_IDS, 'random'];
     ids.forEach((id, i) => {
-      const x = cx + ((i % COLS) - (COLS - 1) / 2) * COL_GAP;
-      const CARD_Y = GRID_TOP + Math.floor(i / COLS) * ROW_GAP + THUMB_H / 2;
+      const slot = slotOf(i);
+      const x = cx + ((slot % COLS) - (COLS - 1) / 2) * COL_GAP;
+      const CARD_Y = GRID_TOP + Math.floor(slot / COLS) * ROW_GAP + THUMB_H / 2;
       const frame = this.add
         .rectangle(x, CARD_Y, THUMB_W + 8, THUMB_H + 8, 0x000000, 1)
         .setStrokeStyle(3, 0x555566)
@@ -176,7 +181,8 @@ export class StageSelectScene extends Phaser.Scene {
     const kb = this.input.keyboard;
     const move = (d: number) => {
       if (this.locked) return;
-      this.select((this.choice + d + this.cards.length) % this.cards.length);
+      const n = this.cards.length;
+      this.select(cardAt((slotOf(this.choice) + d + n) % n));
     };
     kb?.on('keydown-LEFT', () => move(-1));
     kb?.on('keydown-A', () => move(-1));

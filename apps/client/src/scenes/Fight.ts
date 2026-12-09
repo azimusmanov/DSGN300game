@@ -823,17 +823,19 @@ export class FightScene extends Phaser.Scene {
       .setDepth(71);
     title.setScale(Math.min(1, (GAME_WIDTH - 40) / title.width));
     const py = 478;
-    const panel = this.add
-      .rectangle(cx, py, 390, 78, 0x07040f, 0.82)
-      .setStrokeStyle(2, lost ? 0xff4f64 : 0xffd23f)
-      .setDepth(70);
+    // No box: the lines float as plain text with a dark outline so the items stay visible.
+    const ink = {
+      stroke: '#07040f',
+      strokeThickness: 5,
+      shadow: { offsetX: 0, offsetY: 2, color: '#000000', blur: 4, fill: true, stroke: true },
+    };
     const vsCpu = (this.cfg.mode ?? 'vsCpu') === 'vsCpu';
     const sub = addText(
       this,
       cx,
       py - 24,
       winner && vsCpu && w !== 0 ? 'The CPU picked this life for you.' : '',
-      { fontSize: '11px', color: '#cfcfe6' },
+      { fontSize: '13px', color: '#e8e0ff', ...ink },
     )
       .setOrigin(0.5)
       .setDepth(71);
@@ -843,11 +845,12 @@ export class FightScene extends Phaser.Scene {
       sub.text ? py - 5 : py - 10,
       `"${look ? look.winLine : DRAW_LINE}"`,
       {
-        fontSize: '14px',
+        fontSize: '17px',
         fontStyle: 'italic',
         color: '#ffffff',
-        wordWrap: { width: 370 },
+        wordWrap: { width: 520 },
         align: 'center',
+        ...ink,
       },
     )
       .setOrigin(0.5)
@@ -864,14 +867,15 @@ export class FightScene extends Phaser.Scene {
           ? 'ENTER: BACK TO LOBBY     ESC: MENU'
           : 'ENTER: REMATCH     ESC: MENU',
       {
-        fontSize: '12px',
+        fontSize: '14px',
         fontStyle: 'bold',
         color: '#ffd23f',
+        ...ink,
       },
     )
       .setOrigin(0.5)
       .setDepth(71);
-    for (const o of [panel, title, sub, line, prompt]) {
+    for (const o of [title, sub, line, prompt]) {
       o.setAlpha(0);
       this.tweens.add({ targets: o, alpha: 1, duration: 400 });
     }
