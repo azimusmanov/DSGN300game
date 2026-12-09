@@ -1,16 +1,26 @@
 import type { StageDef } from './types';
 import odyssey from './data/stages/odyssey.json';
-import backyard from './data/stages/backyard.json';
 import show from './data/stages/show.json';
 import office from './data/stages/office.json';
 import suburb from './data/stages/suburb.json';
 import subway from './data/stages/subway.json';
+import stoop from './data/stages/stoop.json';
+import deathrace from './data/stages/deathrace.json';
 
 /**
  * Stage registry. Each stage is pure data (collision only); how it looks lives
  * in the client. Order here is the order on the stage-select screen.
  */
-export const STAGE_IDS = ['suburb', 'backyard', 'show', 'office', 'subway', 'odyssey'] as const;
+/** Album-cover stages first (show, odyssey, office, stoop, deathrace), then the originals. */
+export const STAGE_IDS = [
+  'show',
+  'odyssey',
+  'office',
+  'stoop',
+  'deathrace',
+  'suburb',
+  'subway',
+] as const;
 export type StageId = (typeof STAGE_IDS)[number];
 
 interface RawStage {
@@ -37,11 +47,12 @@ function toStage(raw: RawStage): StageDef {
 
 const STAGES: Record<StageId, StageDef> = {
   odyssey: toStage(odyssey),
-  backyard: toStage(backyard),
   show: toStage(show),
   office: toStage(office),
   suburb: toStage(suburb),
   subway: toStage(subway),
+  stoop: toStage(stoop),
+  deathrace: toStage(deathrace),
 };
 
 export const DEFAULT_STAGE_ID: StageId = 'odyssey';

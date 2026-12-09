@@ -13,10 +13,11 @@ describe('stages', () => {
     }
   });
 
-  it('layouts differ: office has none, suburbs 2, show 4, the rest 3', () => {
+  it('layouts differ per stage', () => {
     expect(getStage('office').platforms).toHaveLength(0);
     expect(getStage('show').platforms).toHaveLength(4);
-    expect(getStage('backyard').platforms).toHaveLength(3);
+    expect(getStage('stoop').platforms).toHaveLength(2);
+    expect(getStage('deathrace').platforms).toHaveLength(3);
     expect(getStage('odyssey').platforms).toHaveLength(3);
     expect(getStage('suburb').platforms).toHaveLength(2);
     expect(getStage('subway').platforms).toHaveLength(3);

@@ -166,53 +166,48 @@ export class ShowBackdrop extends Backdrop {
    * Over the painted arena: sweeping spotlight beams and pulsing pyro glow at the flame
    * cannons. Tweens only (no per-frame drawing or allocation).
    */
+  /**
+   * Over the painted Luv Is Rage arena: two soft, slow-drifting light washes (pink and blue)
+   * and gentle rain. Calm for the demo: no flashing, tweens only.
+   */
   protected decorateImage(): void {
     const sc = this.scene;
-    const beams: [number, number][] = [
-      [0xb04bff, -18],
-      [0x2fe6ff, 0],
-      [0xff3fa4, 18],
+    const washes: [number, number, number][] = [
+      [0xff3fa4, 260, 0],
+      [0x3f6bff, 700, 1],
     ];
-    beams.forEach(([color, base], i) => {
-      const b = this.track(
+    washes.forEach(([color, x, i]) => {
+      const w = this.track(
         sc.add
-          .triangle(480 + (i - 1) * 170, 40, 0, 0, -70, 430, 70, 430, color, 0.13)
-          .setOrigin(0.5, 0)
+          .ellipse(x, 220, 520, 300, color, 0.1)
           .setBlendMode(Phaser.BlendModes.ADD)
-          .setDepth(DEPTH.near)
-          .setAngle(base),
+          .setDepth(DEPTH.near),
       );
       sc.tweens.add({
-        targets: b,
-        angle: base + (i === 1 ? 14 : -base * 1.6),
-        duration: 2600 + i * 500,
+        targets: w,
+        x: x + (i ? -120 : 120),
+        alpha: 0.16,
+        duration: 7000 + i * 1500,
         yoyo: true,
         repeat: -1,
         ease: 'Sine.easeInOut',
       });
     });
-    const flames: [number, number][] = [
-      [40, 70],
-      [920, 70],
-      [28, 250],
-      [932, 250],
-    ];
-    flames.forEach(([x, y], i) => {
-      const glow = this.track(
-        sc.add
-          .circle(x, y, 46, 0xff7a1a, 0.28)
-          .setBlendMode(Phaser.BlendModes.ADD)
-          .setDepth(DEPTH.near),
+    // Rain: a few thin streaks falling slowly (pooled once, looped by tweens).
+    for (let k = 0; k < 26; k++) {
+      const x = (k * 37) % 960;
+      const drop = this.track(
+        sc.add.rectangle(x, -20, 1, 18, 0xdfe6ff, 0.22).setDepth(DEPTH.near + 1),
       );
       sc.tweens.add({
-        targets: glow,
-        alpha: 0.06,
-        scale: 1.35,
-        duration: 140 + (i % 2) * 70,
-        yoyo: true,
+        targets: drop,
+        y: 470,
+        x: x - 40,
+        duration: 1600 + (k % 5) * 220,
+        delay: (k * 130) % 1600,
         repeat: -1,
       });
-    });
+    }
   }
 
   protected drawPlatform(p: PlatformDef): void {

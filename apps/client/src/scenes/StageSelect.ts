@@ -15,10 +15,10 @@ import { addText, addTitle, GRADIENTS } from '../render/text';
 import type { MatchSetup } from './CharSelect';
 import type { FightConfig } from './Fight';
 
-const THUMB_W = 118;
-const THUMB_H = 66;
-const CARD_Y = 440;
-const CARD_GAP = 132;
+const THUMB_W = 94;
+const THUMB_H = 94;
+const CARD_Y = 428;
+const CARD_GAP = 112;
 const RANDOM = STAGE_IDS.length; // index of the "?" card
 const ROULETTE_MS = 3000;
 

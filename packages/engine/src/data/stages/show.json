@@ -2,7 +2,7 @@
   "_units": "Platform x is the left edge, y is the top surface (feet stand at y). The world is 960x540; y grows downward. Single jump reaches ~83px (one body height) above where you stand; single + double jump ~160px.",
   "_layout": "4 platforms: two high balconies, two low speaker stacks.",
   "id": "show",
-  "name": "The Show",
+  "name": "Luv Is Rage",
   "width": 960,
   "height": 540,
   "groundY": 470,

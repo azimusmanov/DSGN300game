@@ -20,13 +20,20 @@ const existing = new Set(assetFiles);
 export const VOLUME = { music: 0.42, ambience: 0.22, sfx: 0.55, voice: 0.85 };
 
 /** Background music per stage: assets/music/<name>.m4a (one is picked per match). */
+/**
+ * Music slot per stage: put album instrumentals in assets/music/<name>.m4a (gitignored) and
+ * list them here; one is picked per match. Current entries are placeholders until the album
+ * instrumentals arrive.
+ */
 export const STAGE_MUSIC: Record<string, string[]> = {
+  show: ['xo-tour'], // Luv Is Rage (Uzi) — placeholder: XO Tour Llif3
+  odyssey: ['hear-me-out'], // Lucy Bedroque — placeholder
+  office: ['double-see'], // I AM MUSIC (Carti) — placeholder
+  stoop: ['twenty-min'], // The Marshall Mathers LP — placeholder
+  deathrace: ['mclaren-drive'], // Death Race for Love (Juice WRLD) — placeholder
   suburb: ['gave-her-everything'],
-  backyard: ['mclaren-drive'],
-  show: ['xo-tour', 'double-see'],
-  office: ['twenty-min'],
   subway: ['werewolf'],
-  odyssey: ['hear-me-out'],
+  backyard: ['mclaren-drive'],
 };
 export const TITLE_MUSIC = 'music/gave-her-everything';
 export const MENU_MUSIC = 'audio/menu';
@@ -34,6 +41,8 @@ export const STAGE_AMBIENCE: Record<string, string> = {
   suburb: 'audio/amb-suburb',
   backyard: 'audio/amb-beach',
   subway: 'audio/amb-subway',
+  stoop: 'audio/amb-subway',
+  deathrace: 'audio/amb-odyssey',
   show: 'audio/amb-show',
   office: 'audio/amb-office',
   odyssey: 'audio/amb-odyssey',

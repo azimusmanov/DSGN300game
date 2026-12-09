@@ -19,13 +19,18 @@ export interface StageLook {
 }
 
 export const STAGE_LOOKS: Record<string, StageLook> = {
+  show: { name: 'LUV IS RAGE', owner: 'sidequest', blurb: 'Rainy neon concert (Lil Uzi Vert)' },
+  odyssey: { name: 'THE CASTLE', owner: null, blurb: 'Gothic red manor (Lucy Bedroque)' },
+  office: { name: 'I AM MUSIC', owner: 'pioneer', blurb: 'Stark white gallery (Playboi Carti)' },
+  stoop: { name: 'THE STOOP', owner: null, blurb: 'Detroit rowhouse, door 21 (Eminem)' },
+  deathrace: { name: 'DEATH RACE', owner: null, blurb: 'Wasteland highway (Juice WRLD)' },
   suburb: { name: 'THE SUBURBS', owner: 'standard', blurb: 'A calm colonial in Westchester' },
+  subway: { name: 'CITY HALL', owner: null, blurb: 'The lost subway station, 6 train' },
   backyard: { name: 'BEACH HOUSE', owner: null, blurb: 'Sunny mansion on the beach' },
-  show: { name: 'THE SHOW', owner: 'sidequest', blurb: 'Sold-out arena, pyro and lasers' },
-  office: { name: 'THE OFFICE', owner: 'pioneer', blurb: 'High above Manhattan' },
-  subway: { name: 'CITY HALL', owner: null, blurb: 'The lost subway station' },
-  odyssey: { name: 'THE ODYSSEY', owner: null, blurb: 'Where all three lives meet' },
 };
+
+/** Album cover art for the stage-select card (assets/covers/<id>.jpg, local only). */
+export const coverKey = (id: string) => `cover:${id}`;
 
 /** `drawn: true` keeps the code-drawn scenery even when a stage PNG exists (menus). */
 export function createBackdrop(
@@ -52,6 +57,20 @@ function makeBackdrop(scene: Phaser.Scene, stage: StageDef): Backdrop {
         stage,
         { sky: 0x8fc8f0, floor: 0x7bb565 },
         { top: 0xffffff, body: 0xe9e4d8, shadow: 0xb9b2a2, post: 0xd8d2c2 },
+      );
+    case 'stoop':
+      return new ImageBackdrop(
+        scene,
+        stage,
+        { sky: 0x5b554c, floor: 0x8a857c },
+        { top: 0xbdb5a5, body: 0x6e665a, shadow: 0x4a443b, post: 0x3c372f },
+      );
+    case 'deathrace':
+      return new ImageBackdrop(
+        scene,
+        stage,
+        { sky: 0x5a2a5e, floor: 0x2c2a2e },
+        { top: 0xb08a5a, body: 0x5a4636, shadow: 0x3a2c22, post: 0x2a201a },
       );
     case 'subway':
       return new ImageBackdrop(
@@ -82,11 +101,25 @@ export function ensureStageThumbs(scene: Phaser.Scene, w: number, h: number): vo
     const stage = getStage(id);
     const sx = w / stage.width;
     const sy = h / stage.height;
+    if (scene.textures.exists(coverKey(id))) {
+      // The album cover, as-is (square card).
+      const cover = scene.textures.get(coverKey(id)).getSourceImage() as CanvasImageSource;
+      ctx.drawImage(cover, 0, 0, w, h);
+      tex.refresh();
+      continue;
+    }
     const img = scene.textures.exists(stageImageKey(id))
-      ? (scene.textures.get(stageImageKey(id)).getSourceImage() as CanvasImageSource)
+      ? (scene.textures.get(stageImageKey(id)).getSourceImage() as HTMLImageElement)
       : null;
-    if (img) ctx.drawImage(img, 0, 0, w, h);
-    else paintThumb(ctx, id, w, h, stage.groundY * sy);
+    if (img) {
+      // Center-crop the 16:9 painting to the card's shape.
+      const scale = Math.max(w / img.width, h / img.height);
+      const cw = w / scale;
+      const ch = h / scale;
+      ctx.drawImage(img, (img.width - cw) / 2, (img.height - ch) / 2, cw, ch, 0, 0, w, h);
+      tex.refresh();
+      continue;
+    } else paintThumb(ctx, id, w, h, stage.groundY * sy);
     // Platforms from the real stage data
     for (const p of stage.platforms) {
       ctx.fillStyle =

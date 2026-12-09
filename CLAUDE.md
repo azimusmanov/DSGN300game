@@ -52,9 +52,11 @@ Character concepts/moves from Azim: [docs/character_info.txt](docs/character_inf
 - Hold **down = crouching block** (also the "crouch"). **Down+kick = sweep** (knockdown). Down+jump = drop through.
 - Combos: hits that connect can be chain-cancelled; the 3rd hit in a row always knocks down (max 3-hit combos).
 - Specials (planned): one special button, ↓+special = alt; templates + cooldowns; per-use damage roll via seeded RNG.
-- Screens: Title → CharSelect → StageSelect → Fight. Stages: suburb (2 platforms), backyard = Beach House (3), show (4),
-  office (0), subway = City Hall station (3), odyssey (3), plus Random roulette. All six use painted PNGs in
-  `public/assets/stages/` (menus keep the code-drawn Odyssey via `createBackdrop(..., { drawn: true })`). Engine data `data/stages/*.json`; visuals `render/stages/*.ts` (code-drawn,
+- Screens: Title → CharSelect → StageSelect → Fight. Stages (album-cover based): show = Luv Is Rage (Uzi), odyssey = The Castle (Lucy Bedroque),
+  office = I Am Music (Carti), stoop = The Stoop (MMLP), deathrace = Death Race (DRFL); plus suburb and subway
+  (City Hall, R142A). Beach House (backyard) is out of the roster. Covers in `public/assets/covers/<id>.jpg` (gitignored)
+  show on stage-select cards; music slots per stage in `render/audio.ts` `STAGE_MUSIC` (placeholders until album
+  instrumentals arrive). Menus keep the code-drawn Odyssey via `createBackdrop(..., { drawn: true })`. Engine data `data/stages/*.json`; visuals `render/stages/*.ts` (code-drawn,
   optional PNG override in `public/assets/stages/<id>.png`). Only files that exist are loaded: the
   `virtual:asset-index` Vite plugin (`apps/client/asset-index.plugin.mjs`) lists public/assets, so missing
   optional art never logs a load error. Backdrops track their objects so they can be swapped live.

@@ -1,0 +1,13 @@
+{
+  "_layout": "The Marshall Mathers LP: a Detroit rowhouse stoop. Low stoop steps on the left, a window ledge on the right.",
+  "id": "stoop",
+  "name": "The Stoop",
+  "width": 960,
+  "height": 540,
+  "groundY": 470,
+  "spawnX": [240, 720],
+  "platforms": [
+    { "x": 120, "y": 372, "w": 170 },
+    { "x": 660, "y": 340, "w": 190 }
+  ]
+}

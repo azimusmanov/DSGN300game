@@ -1,0 +1,14 @@
+{
+  "_layout": "Death Race for Love: a wasteland highway. Two wrecked-car roofs and a high billboard catwalk.",
+  "id": "deathrace",
+  "name": "Death Race",
+  "width": 960,
+  "height": 540,
+  "groundY": 470,
+  "spawnX": [240, 720],
+  "platforms": [
+    { "x": 70, "y": 380, "w": 180 },
+    { "x": 710, "y": 380, "w": 180 },
+    { "x": 390, "y": 290, "w": 180 }
+  ]
+}

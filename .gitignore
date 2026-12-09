@@ -7,3 +7,4 @@ dist/
 coverage/
 apps/client/public/assets/music/
 apps/client/public/fonts/velodrome.ttf
+apps/client/public/assets/covers/*.jpg

@@ -56,6 +56,11 @@ export function queueSpriteLoads(scene: Phaser.Scene): void {
     const path = `${stagePath}${id}.png`;
     if (!scene.textures.exists(key) && exists(path)) scene.load.image(key, path);
   }
+  for (const id of STAGE_IDS) {
+    const path = `assets/covers/${id}.jpg`;
+    if (!scene.textures.exists(`cover:${id}`) && exists(path))
+      scene.load.image(`cover:${id}`, path);
+  }
   for (const kind of Object.keys(POWERUP_ITEMS)) {
     const path = `assets/pickups/${kind}.png`;
     const key = `pickup:${kind}`;
