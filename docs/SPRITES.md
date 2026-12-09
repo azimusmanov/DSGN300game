@@ -21,6 +21,13 @@ one pose at a time.
 `sprite-template.png` (in this folder) is a transparent 4-frame strip with the guides drawn on it.
 Use it as a reference layer in Aseprite, Piskel, or Photopea.
 
+## 1b. Portraits (title screen)
+
+`apps/client/public/assets/portraits/<standard|sidequest|pioneer>.png`: **192 × 256 px**,
+transparent, front-facing, full body, feet at bottom-center. Use the packer's **Portrait 192×256**
+preset. A missing portrait shows the colored box. Prompt: `prompt.txt → PORTRAITS`.
+Full checklist: [ASSETS.md](ASSETS.md).
+
 ## 2. Where files go
 
 ```

@@ -13,7 +13,8 @@ Character concepts/moves from Azim: [docs/character_info.txt](docs/character_inf
 - `pnpm test`: engine tests (Vitest)
 - `pnpm lint` / `pnpm format`
 - URL flags: `?debug=1` (hurtboxes, hitboxes, states, FPS), `?scene=Fight` (skip straight to a scene)
-- Sprite tooling: `docs/SPRITES.md` (format + AI prompting guide), packer at http://localhost:5173/tools/sprite-packer.html
+- Sprite tooling: `docs/SPRITES.md` (format + AI prompting guide), `docs/ASSETS.md` (art checklist), `docs/prompt.txt`,
+  packer at http://localhost:5173/tools/sprite-packer.html (presets: sprite 96×96, portrait 192×256)
 
 ## Layout
 

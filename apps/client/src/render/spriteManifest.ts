@@ -22,14 +22,25 @@ interface Manifest {
   frameWidth: number;
   frameHeight: number;
   characters: Record<string, CharacterSprites>;
+  portraits?: { width: number; height: number; path: string };
 }
 
 const manifest = manifestJson as unknown as Manifest;
 
 export const spriteKey = (characterId: string, anim: string) => `sprite:${characterId}:${anim}`;
 
+export const portraitKey = (characterId: string) => `portrait:${characterId}`;
+
+/** Portrait height in px (for laying out the title screen). */
+export const PORTRAIT_HEIGHT = manifest.portraits?.height ?? 256;
+
 export function queueSpriteLoads(scene: Phaser.Scene): void {
   const { frameWidth, frameHeight } = manifest;
+  const portraitPath = manifest.portraits?.path ?? 'assets/portraits/';
+  for (const charId of Object.keys(manifest.characters ?? {})) {
+    const key = portraitKey(charId);
+    if (!scene.textures.exists(key)) scene.load.image(key, `${portraitPath}${charId}.png`);
+  }
   for (const [charId, spec] of Object.entries(manifest.characters ?? {})) {
     for (const [anim, a] of Object.entries(spec.animations ?? {})) {
       const key = spriteKey(charId, anim);
@@ -46,7 +57,7 @@ export function queueSpriteLoads(scene: Phaser.Scene): void {
 export function applyPixelFiltering(scene: Phaser.Scene): number {
   let loaded = 0;
   for (const key of scene.textures.getTextureKeys()) {
-    if (!key.startsWith('sprite:')) continue;
+    if (!key.startsWith('sprite:') && !key.startsWith('portrait:')) continue;
     scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
     loaded++;
   }

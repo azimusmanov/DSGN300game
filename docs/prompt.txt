@@ -35,3 +35,36 @@ Replace "wearing exactly the same outfit as in the photo" in BATCH 1 with one of
 - Standard Plan: wearing a red basketball jersey with "USMANOV #1", grey dress slacks, holding a brown briefcase
 - Side Quest: wearing a puffy cyan Arctic parka, big over-ear headphones around the neck, snow boots
 - Career Pioneer: wearing a black turtleneck, slim blue jeans, white sneakers, holding a glowing open laptop
+
+
+===== PORTRAITS (title screen) =====
+Attach your reference photo(s) AND your best in-game sprite sheet (for style). One generation gives all three.
+Packer: click "Portrait 192×256", keep "split sheets" on, key out green (tolerance ~90),
+pose names: standard,sidequest,pioneer → "Download each pose as its own PNG"
+→ save to apps/client/public/assets/portraits/  (standard.png, sidequest.png, pioneer.png)
+
+Use the attached reference photo for the face, hair, skin tone and body build, and match the pixel art style of the attached sprite sheet. All three characters are the same person living three different lives.
+
+Make ONE wide image with 3 full-body characters standing side by side, evenly spaced with lots of empty space between them, all the same height, feet on the same baseline, each FACING THE CAMERA (front view) in a calm, relaxed stance:
+1. Left, THE STANDARD PLAN: standing relaxed, arms at his sides, friendly neutral expression. Outfit: white hoodie with the hood down, grey cargo pants, white low-top sneakers.
+2. Middle, THE SIDE QUEST: casually holding a microphone near his chest, chill confident look. Outfit: black clothes, black basketball jersey with patches, white skull-style face paint.
+3. Right, THE CAREER PIONEER: holding a fan of cash in one hand, the other hand in his pocket, grimacing like he's too rich for this. Outfit: tailored dark suit, shiny gold watch, polished dress shoes.
+
+Style: 16-bit arcade fighting game character art, chunky visible pixels, 1-pixel dark outline, about 24 colors, simple two-tone shading, crisp readable silhouettes. Each character fits a tall 3:4 box, full body head to toe, small empty margin above the head.
+
+Plain solid bright green (#00FF00) background. No shadows, no text, no labels, no scenery.
+
+
+===== BATCH 3 (stretch) =====  (packer pose names: punch2,getup,ko,special1,special2)
+
+Same character, same outfit, same style, same size, same green background. One image, 5 poses in a single row, evenly spaced with lots of empty space between them, all facing right, feet on the same baseline:
+1. straight punch with the OTHER arm (the back arm) fully extended
+2. getting up off the floor, pushing up with one hand
+3. knocked out, lying flat on his back, cartoon stars circling his head, comedic face
+4. {SPECIAL 1}
+5. {SPECIAL 2}
+
+Specials per life (paste into 4 and 5):
+- Standard Plan: 4 = calm "out of office" stance, one palm raised, unbothered / 5 = lifting both arms overhead mid-slam, strongman pose
+- Side Quest: 4 = back turned to the camera, one hand raised high to detonate / 5 = strumming an electric guitar hard, leaning back
+- Career Pioneer: 4 = thrusting one arm forward, palm open, glowing green / 5 = pointing up at the sky, smug smirk

@@ -4,6 +4,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import type { BotDifficulty } from '../input/bot';
 import { StageBackdrop } from '../render/backdrop';
 import { lookFor } from '../render/characterLook';
+import { PORTRAIT_HEIGHT, portraitKey } from '../render/spriteManifest';
 import { addText } from '../render/text';
 import type { FightConfig } from './Fight';
 
@@ -17,7 +18,12 @@ const DIFFICULTIES: BotDifficulty[] = ['easy', 'normal'];
 export class TitleScene extends Phaser.Scene {
   private choice = 0;
   private difficulty = 1;
-  private cards: { box: Phaser.GameObjects.Rectangle; name: Phaser.GameObjects.Text }[] = [];
+  private cards: {
+    box: Phaser.GameObjects.Rectangle | Phaser.GameObjects.Image;
+    name: Phaser.GameObjects.Text;
+    /** Scale when selected; unselected cards are drawn smaller. */
+    baseScale: number;
+  }[] = [];
   private tagline!: Phaser.GameObjects.Text;
   private diffText!: Phaser.GameObjects.Text;
   private backdrop!: StageBackdrop;
@@ -38,7 +44,7 @@ export class TitleScene extends Phaser.Scene {
       platforms: [],
     });
 
-    const title = addText(this, cx, 92, 'THREE LIVES', {
+    const title = addText(this, cx, 78, 'THREE LIVES', {
       fontSize: '92px',
       fontStyle: 'bold',
       color: '#ffd23f',
@@ -49,14 +55,14 @@ export class TitleScene extends Phaser.Scene {
       .setDepth(50);
     this.tweens.add({
       targets: title,
-      y: 98,
+      y: 84,
       duration: 1400,
       yoyo: true,
       repeat: -1,
       ease: 'Sine.easeInOut',
     });
 
-    addText(this, cx, 158, 'THREE POSSIBLE FUTURES.  ONE WINNER.', {
+    addText(this, cx, 140, 'THREE POSSIBLE FUTURES.  CHOOSE YOUR LIFE.', {
       fontSize: '22px',
       fontStyle: 'bold',
       stroke: '#000000',
@@ -65,19 +71,25 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(50);
 
-    addText(this, cx, 205, 'CHOOSE YOUR LIFE', { fontSize: '16px', color: '#ffd23f' })
-      .setOrigin(0.5)
-      .setDepth(50);
-
     CHARACTER_IDS.forEach((id, i) => {
       const look = lookFor(id);
       const x = cx + (i - 1) * 210;
-      const box = this.add
-        .rectangle(x, 330, 60, 100, look.fill)
-        .setOrigin(0.5, 1)
-        .setStrokeStyle(3, look.stroke)
-        .setDepth(50);
-      const name = addText(this, x, 342, look.name, {
+      // Portrait art if it exists (assets/portraits/<id>.png), else a placeholder box.
+      const CARD_BOTTOM = 380;
+      let box: Phaser.GameObjects.Rectangle | Phaser.GameObjects.Image;
+      let baseScale: number;
+      if (this.textures.exists(portraitKey(id))) {
+        baseScale = 205 / PORTRAIT_HEIGHT;
+        box = this.add.image(x, CARD_BOTTOM, portraitKey(id)).setOrigin(0.5, 1).setDepth(50);
+      } else {
+        baseScale = 1.2;
+        box = this.add
+          .rectangle(x, CARD_BOTTOM, 60, 100, look.fill)
+          .setOrigin(0.5, 1)
+          .setStrokeStyle(3, look.stroke)
+          .setDepth(50);
+      }
+      const name = addText(this, x, CARD_BOTTOM + 8, look.name, {
         fontSize: '15px',
         fontStyle: 'bold',
         stroke: '#000000',
@@ -85,10 +97,10 @@ export class TitleScene extends Phaser.Scene {
       })
         .setOrigin(0.5, 0)
         .setDepth(50);
-      this.cards.push({ box, name });
+      this.cards.push({ box, name, baseScale });
     });
 
-    this.tagline = addText(this, cx, 378, '', {
+    this.tagline = addText(this, cx, 412, '', {
       fontSize: '15px',
       color: '#e9dcff',
       stroke: '#000000',
@@ -97,7 +109,7 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5, 0)
       .setDepth(50);
 
-    this.diffText = addText(this, cx, 412, '', {
+    this.diffText = addText(this, cx, 438, '', {
       fontSize: '18px',
       fontStyle: 'bold',
       stroke: '#000000',
@@ -106,7 +118,7 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5, 0)
       .setDepth(50);
 
-    const prompt = addText(this, cx, 452, 'PRESS ENTER TO FIGHT', {
+    const prompt = addText(this, cx, 480, 'PRESS ENTER TO FIGHT', {
       fontSize: '26px',
       fontStyle: 'bold',
       color: '#ffffff',
@@ -161,7 +173,9 @@ export class TitleScene extends Phaser.Scene {
   private refresh(): void {
     this.cards.forEach((c, i) => {
       const on = i === this.choice;
-      c.box.setScale(on ? 1.2 : 0.9).setAlpha(on ? 1 : 0.5);
+      c.box.setScale(on ? c.baseScale : c.baseScale * 0.8);
+      if (c.box instanceof Phaser.GameObjects.Image) c.box.setTint(on ? 0xffffff : 0x5a5a6a);
+      else c.box.setAlpha(on ? 1 : 0.5);
       c.name.setAlpha(on ? 1 : 0.5).setColor(on ? '#ffd23f' : '#ffffff');
     });
     this.tagline.setText(lookFor(CHARACTER_IDS[this.choice]).tagline);

@@ -18,6 +18,7 @@ const FALLBACKS: Record<string, string[]> = {
   fall: ['jump', 'idle'],
   block: ['idle'],
   punch: ['kick', 'idle'],
+  punch2: ['punch', 'kick', 'idle'],
   kick: ['punch', 'idle'],
   sweep: ['kick', 'punch', 'idle'],
   special1: ['punch', 'idle'],
@@ -63,6 +64,9 @@ export class FighterSprite {
   private tag: Phaser.GameObjects.Text;
   private shadow: Phaser.GameObjects.Ellipse;
   private flashTicks = 0;
+  /** Alternate punch / punch2 strips on consecutive punches (cosmetic only). */
+  private punchFlip = false;
+  private lastPunchTick = -1;
   private wasGrounded = true;
 
   constructor(
@@ -166,6 +170,16 @@ export class FighterSprite {
     const sprite = this.sprite!;
     const set = this.sprites!;
     let name = animForState(f);
+    if (name === 'punch') {
+      // A new punch starts at stateFrame 0: switch arms each time.
+      if (f.stateFrame === 0 && this.lastPunchTick !== -2) {
+        this.punchFlip = !this.punchFlip;
+        this.lastPunchTick = -2;
+      } else if (f.stateFrame > 0) {
+        this.lastPunchTick = f.stateFrame;
+      }
+      if (this.punchFlip && set.anims.has('punch2')) name = 'punch2';
+    }
     if (!set.anims.has(name))
       name = (FALLBACKS[name] ?? []).find((n) => set.anims.has(n)) ?? 'idle';
     const anim = set.anims.get(name)!;

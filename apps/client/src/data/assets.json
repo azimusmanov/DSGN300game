@@ -7,64 +7,217 @@
       "basePath": "assets/sprites/standard/",
       "scale": 1,
       "animations": {
-        "idle": { "fps": 8, "loop": true },
-        "walk": { "fps": 10, "loop": true },
-        "jump": { "fps": 10, "loop": false },
-        "fall": { "fps": 8, "loop": true },
-        "block": { "fps": 8, "loop": false },
-        "punch": { "fps": 0, "loop": false },
-        "kick": { "fps": 0, "loop": false },
-        "sweep": { "fps": 0, "loop": false },
-        "special1": { "fps": 0, "loop": false },
-        "special2": { "fps": 0, "loop": false },
-        "hit": { "fps": 12, "loop": false },
-        "knockdown": { "fps": 10, "loop": false },
-        "getup": { "fps": 10, "loop": false },
-        "ko": { "fps": 8, "loop": false },
-        "victory": { "fps": 8, "loop": true }
+        "idle": {
+          "fps": 8,
+          "loop": true
+        },
+        "walk": {
+          "fps": 10,
+          "loop": true
+        },
+        "jump": {
+          "fps": 10,
+          "loop": false
+        },
+        "fall": {
+          "fps": 8,
+          "loop": true
+        },
+        "block": {
+          "fps": 8,
+          "loop": false
+        },
+        "punch": {
+          "fps": 0,
+          "loop": false
+        },
+        "punch2": {
+          "fps": 0,
+          "loop": false
+        },
+        "kick": {
+          "fps": 0,
+          "loop": false
+        },
+        "sweep": {
+          "fps": 0,
+          "loop": false
+        },
+        "special1": {
+          "fps": 0,
+          "loop": false
+        },
+        "special2": {
+          "fps": 0,
+          "loop": false
+        },
+        "hit": {
+          "fps": 12,
+          "loop": false
+        },
+        "knockdown": {
+          "fps": 10,
+          "loop": false
+        },
+        "getup": {
+          "fps": 10,
+          "loop": false
+        },
+        "ko": {
+          "fps": 8,
+          "loop": false
+        },
+        "victory": {
+          "fps": 8,
+          "loop": true
+        }
       }
     },
     "sidequest": {
       "basePath": "assets/sprites/sidequest/",
       "scale": 1,
       "animations": {
-        "idle": { "fps": 8, "loop": true },
-        "walk": { "fps": 10, "loop": true },
-        "jump": { "fps": 10, "loop": false },
-        "fall": { "fps": 8, "loop": true },
-        "block": { "fps": 8, "loop": false },
-        "punch": { "fps": 0, "loop": false },
-        "kick": { "fps": 0, "loop": false },
-        "sweep": { "fps": 0, "loop": false },
-        "special1": { "fps": 0, "loop": false },
-        "special2": { "fps": 0, "loop": false },
-        "hit": { "fps": 12, "loop": false },
-        "knockdown": { "fps": 10, "loop": false },
-        "getup": { "fps": 10, "loop": false },
-        "ko": { "fps": 8, "loop": false },
-        "victory": { "fps": 8, "loop": true }
+        "idle": {
+          "fps": 8,
+          "loop": true
+        },
+        "walk": {
+          "fps": 10,
+          "loop": true
+        },
+        "jump": {
+          "fps": 10,
+          "loop": false
+        },
+        "fall": {
+          "fps": 8,
+          "loop": true
+        },
+        "block": {
+          "fps": 8,
+          "loop": false
+        },
+        "punch": {
+          "fps": 0,
+          "loop": false
+        },
+        "punch2": {
+          "fps": 0,
+          "loop": false
+        },
+        "kick": {
+          "fps": 0,
+          "loop": false
+        },
+        "sweep": {
+          "fps": 0,
+          "loop": false
+        },
+        "special1": {
+          "fps": 0,
+          "loop": false
+        },
+        "special2": {
+          "fps": 0,
+          "loop": false
+        },
+        "hit": {
+          "fps": 12,
+          "loop": false
+        },
+        "knockdown": {
+          "fps": 10,
+          "loop": false
+        },
+        "getup": {
+          "fps": 10,
+          "loop": false
+        },
+        "ko": {
+          "fps": 8,
+          "loop": false
+        },
+        "victory": {
+          "fps": 8,
+          "loop": true
+        }
       }
     },
     "pioneer": {
       "basePath": "assets/sprites/pioneer/",
       "scale": 1,
       "animations": {
-        "idle": { "fps": 8, "loop": true },
-        "walk": { "fps": 10, "loop": true },
-        "jump": { "fps": 10, "loop": false },
-        "fall": { "fps": 8, "loop": true },
-        "block": { "fps": 8, "loop": false },
-        "punch": { "fps": 0, "loop": false },
-        "kick": { "fps": 0, "loop": false },
-        "sweep": { "fps": 0, "loop": false },
-        "special1": { "fps": 0, "loop": false },
-        "special2": { "fps": 0, "loop": false },
-        "hit": { "fps": 12, "loop": false },
-        "knockdown": { "fps": 10, "loop": false },
-        "getup": { "fps": 10, "loop": false },
-        "ko": { "fps": 8, "loop": false },
-        "victory": { "fps": 8, "loop": true }
+        "idle": {
+          "fps": 8,
+          "loop": true
+        },
+        "walk": {
+          "fps": 10,
+          "loop": true
+        },
+        "jump": {
+          "fps": 10,
+          "loop": false
+        },
+        "fall": {
+          "fps": 8,
+          "loop": true
+        },
+        "block": {
+          "fps": 8,
+          "loop": false
+        },
+        "punch": {
+          "fps": 0,
+          "loop": false
+        },
+        "punch2": {
+          "fps": 0,
+          "loop": false
+        },
+        "kick": {
+          "fps": 0,
+          "loop": false
+        },
+        "sweep": {
+          "fps": 0,
+          "loop": false
+        },
+        "special1": {
+          "fps": 0,
+          "loop": false
+        },
+        "special2": {
+          "fps": 0,
+          "loop": false
+        },
+        "hit": {
+          "fps": 12,
+          "loop": false
+        },
+        "knockdown": {
+          "fps": 10,
+          "loop": false
+        },
+        "getup": {
+          "fps": 10,
+          "loop": false
+        },
+        "ko": {
+          "fps": 8,
+          "loop": false
+        },
+        "victory": {
+          "fps": 8,
+          "loop": true
+        }
       }
     }
+  },
+  "portraits": {
+    "_doc": "Title-screen portraits: 192x256 PNG, transparent, front-facing, full body, feet at bottom-center. Missing = colored rectangle.",
+    "width": 192,
+    "height": 256,
+    "path": "assets/portraits/"
   }
 }
