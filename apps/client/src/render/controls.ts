@@ -161,13 +161,10 @@ export function drawControlsPanel(
     .setOrigin(1, 0)
     .setDepth(depth + 0.3)
     .setInteractive({ useHandCursor: true })
-    .on(
-      'pointerdown',
-      (_p: unknown, _x: unknown, _y: unknown, e: Phaser.Types.Input.EventData) => {
-        e?.stopPropagation?.();
-        padHost.showOverlay();
-      },
-    );
+    .on('pointerdown', (_p: unknown, _x: unknown, _y: unknown, e: Phaser.Types.Input.EventData) => {
+      e?.stopPropagation?.();
+      padHost.showOverlay();
+    });
   objs.push(phone);
   if (footer)
     objs.push(

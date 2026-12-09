@@ -39,7 +39,16 @@ export function createPadHub(send) {
         sess.pad = ws;
         ws.padJoin = s;
         send(ws, { t: 'pad-ok', s });
+        if (sess.info) send(ws, { t: 'pad-info', ...sess.info });
         send(sess.host, { t: 'pad-status', connected: true });
+        return true;
+      }
+      case 'pad-info': {
+        // Game -> phone: which life / move names to show on the buttons.
+        const sess = ws.padHost ? sessions.get(ws.padHost) : null;
+        if (!sess || sess.host !== ws) return true;
+        sess.info = { s1: String(m.s1 ?? ''), s2: String(m.s2 ?? ''), name: String(m.name ?? '') };
+        if (sess.pad) send(sess.pad, { t: 'pad-info', ...sess.info });
         return true;
       }
       case 'pad-input': {

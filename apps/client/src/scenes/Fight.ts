@@ -152,6 +152,9 @@ export class FightScene extends Phaser.Scene {
       new FighterSprite(this, this.state.fighters[0], this.effects, tags[0]),
       new FighterSprite(this, this.state.fighters[1], this.effects, tags[1]),
     ];
+    padHost.setCharacter(
+      mode === 'online' && online.start ? online.start.chars[online.start.you] : this.cfg.player,
+    );
     this.hud = new Hud(this, this.state, this.names, this.localSlot());
     // C / TAB: pause the fight and show the controls (the sim stops while it's open).
     addControlsOverlay(this, {
@@ -834,13 +837,19 @@ export class FightScene extends Phaser.Scene {
     )
       .setOrigin(0.5)
       .setDepth(71);
-    const line = addText(this, cx, sub.text ? py - 5 : py - 10, `"${look ? look.winLine : DRAW_LINE}"`, {
-      fontSize: '14px',
-      fontStyle: 'italic',
-      color: '#ffffff',
-      wordWrap: { width: 370 },
-      align: 'center',
-    })
+    const line = addText(
+      this,
+      cx,
+      sub.text ? py - 5 : py - 10,
+      `"${look ? look.winLine : DRAW_LINE}"`,
+      {
+        fontSize: '14px',
+        fontStyle: 'italic',
+        color: '#ffffff',
+        wordWrap: { width: 370 },
+        align: 'center',
+      },
+    )
       .setOrigin(0.5)
       .setDepth(71);
     // Beat the CPU in a real match: your life's ending plays (data/endings.json).

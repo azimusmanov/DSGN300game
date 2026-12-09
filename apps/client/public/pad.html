@@ -41,12 +41,33 @@
         padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
           max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
       }
-      .dpad {
-        display: grid;
-        grid-template-columns: repeat(3, min(17vh, 17vw, 110px));
-        grid-template-rows: repeat(3, min(17vh, 17vw, 110px));
-        gap: 8px;
+      .stick {
+        position: relative;
+        width: min(62vh, 34vw, 300px);
+        height: min(62vh, 34vw, 300px);
+        border-radius: 50%;
+        background: radial-gradient(circle, #241450 0%, #140a2c 70%);
+        border: 3px solid #4e2a84;
+        box-shadow: inset 0 0 24px #07040f;
         justify-self: start;
+      }
+      .stick .tick {
+        position: absolute;
+        color: #4e2a84;
+        font-size: 14px;
+      }
+      .knob {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 40%;
+        height: 40%;
+        margin: -20% 0 0 -20%;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #9b6bff, #4e2a84 70%);
+        border: 3px solid #cbb8ff;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+        pointer-events: none;
       }
       .btns {
         display: grid;
@@ -76,12 +97,24 @@
         transform: translateY(4px);
         box-shadow: 0 1px 0 #2a1550;
       }
-      .b.punch { border-color: #ff4f64; }
-      .b.kick { border-color: #ffd23f; }
-      .b.s1 { border-color: #39ff88; }
-      .b.s2 { border-color: #9fe0ff; }
-      .b.jump { border-color: #cbb8ff; }
-      .b.block { border-color: #9a8cc0; }
+      .b.punch {
+        border-color: #ff4f64;
+      }
+      .b.kick {
+        border-color: #ffd23f;
+      }
+      .b.s1 {
+        border-color: #39ff88;
+      }
+      .b.s2 {
+        border-color: #9fe0ff;
+      }
+      .b.jump {
+        border-color: #cbb8ff;
+      }
+      .b.block {
+        border-color: #9a8cc0;
+      }
       .mid {
         display: flex;
         flex-direction: column;
@@ -140,16 +173,10 @@
   </head>
   <body>
     <div id="app">
-      <div class="dpad">
-        <div></div>
-        <div class="b" data-k="up">▲</div>
-        <div></div>
-        <div class="b" data-k="left">◀</div>
-        <div></div>
-        <div class="b" data-k="right">▶</div>
-        <div></div>
-        <div class="b" data-k="down">▼</div>
-        <div></div>
+      <div class="stick" id="stick">
+        <div class="tick" style="left: 50%; top: 6px; transform: translateX(-50%)">JUMP</div>
+        <div class="tick" style="left: 50%; bottom: 6px; transform: translateX(-50%)">BLOCK</div>
+        <div class="knob" id="knob"></div>
       </div>
       <div class="mid">
         <h1>THREE LIVES</h1>
@@ -161,15 +188,30 @@
         <div class="b round punch" data-k="punch">PUNCH</div>
         <div class="b round kick" data-k="kick">KICK</div>
         <div class="b round block" data-k="down">BLOCK</div>
-        <div class="b round s1" data-k="special1">SPECIAL</div>
-        <div class="b round s2" data-k="special2">SPECIAL 2</div>
+        <div class="b round s1" data-k="special1" id="s1">SPECIAL</div>
+        <div class="b round s2" data-k="special2" id="s2">SPECIAL 2</div>
       </div>
     </div>
     <div id="rotate">Turn your phone sideways<br />to use the controller</div>
-    <div id="ended"><div id="endedMsg">SESSION DISCONNECTED</div><div style="font-size:14px;color:#9a8cc0">Another phone took over. Scan the QR again to play.</div></div>
+    <div id="ended">
+      <div id="endedMsg">SESSION DISCONNECTED</div>
+      <div style="font-size: 14px; color: #9a8cc0">
+        Another phone took over. Scan the QR again to play.
+      </div>
+    </div>
     <script>
       // Bits in the game's INPUT_KEYS order, then pause (see apps/client/src/net/pad.ts).
-      const BITS = { left: 1, right: 2, up: 4, down: 8, punch: 16, kick: 32, special1: 64, special2: 128, pause: 256 };
+      const BITS = {
+        left: 1,
+        right: 2,
+        up: 4,
+        down: 8,
+        punch: 16,
+        kick: 32,
+        special1: 64,
+        special2: 128,
+        pause: 256,
+      };
       const params = new URLSearchParams(location.search);
       const code = (params.get('s') || '').toUpperCase();
       const statusEl = document.getElementById('status');
@@ -199,12 +241,30 @@
         ws.onopen = () => send({ t: 'pad-join', s: code });
         ws.onmessage = (ev) => {
           let m;
-          try { m = JSON.parse(ev.data); } catch { return; }
+          try {
+            m = JSON.parse(ev.data);
+          } catch {
+            return;
+          }
           if (m.t === 'pad-ok') {
             bound = true;
             setStatus('CONNECTED · ' + code, '#7fffd4');
             if (navigator.vibrate) navigator.vibrate(40);
             send({ t: 'pad-input', b: bits });
+          } else if (m.t === 'pad-info') {
+            // The game says which life this player picked: label the specials with its moves.
+            const fit = (el, t) => {
+              el.textContent = t;
+              el.style.fontSize =
+                t.length > 9
+                  ? 'min(2.3vh, 2vw, 12px)'
+                  : t.length > 6
+                    ? 'min(2.8vh, 2.5vw, 16px)'
+                    : '';
+            };
+            if (m.s1) fit(document.getElementById('s1'), m.s1);
+            fit(document.getElementById('s2'), m.s2 || m.s1 || 'SPECIAL 2');
+            if (m.name) h1.textContent = m.name;
           } else if (m.t === 'pad-kicked') {
             end('SESSION DISCONNECTED');
           } else if (m.t === 'pad-error') {
@@ -231,16 +291,49 @@
       // Every active touch is hit-tested each time, so sliding a thumb across the d-pad works
       // and several buttons can be held at once.
       const touches = new Map();
+      const h1 = document.querySelector('h1');
+      // Virtual joystick: the first touch that lands on it drives it (drag to move).
+      const stick = document.getElementById('stick');
+      const knob = document.getElementById('knob');
+      let stickId = null;
+      function stickBits(p) {
+        const r = stick.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const R = r.width / 2;
+        let dx = (p.x - cx) / R;
+        let dy = (p.y - cy) / R;
+        const len = Math.hypot(dx, dy);
+        if (len > 1) {
+          dx /= len;
+          dy /= len;
+        }
+        knob.style.transform = `translate(${dx * R * 0.6}px, ${dy * R * 0.6}px)`;
+        if (len < 0.3) return 0;
+        const a = (Math.atan2(-dy, dx) * 180) / Math.PI; // 0 = right, 90 = up
+        let b = 0;
+        if (a > -67 && a < 67) b |= BITS.right;
+        if (a > 113 || a < -113) b |= BITS.left;
+        if (a > 30 && a < 150) b |= BITS.up;
+        if (a < -30 && a > -150) b |= BITS.down;
+        return b;
+      }
       function recompute() {
         let b = 0;
-        for (const [, p] of touches) {
+        if (stickId !== null && touches.has(stickId)) b |= stickBits(touches.get(stickId));
+        else {
+          stickId = null;
+          knob.style.transform = '';
+        }
+        for (const [id, p] of touches) {
+          if (id === stickId) continue;
           const el = document.elementFromPoint(p.x, p.y);
           const btn = el && el.closest && el.closest('[data-k]');
           if (btn) b |= BITS[btn.dataset.k];
         }
-        document.querySelectorAll('[data-k]').forEach((el) =>
-          el.classList.toggle('on', (b & BITS[el.dataset.k]) !== 0),
-        );
+        document
+          .querySelectorAll('[data-k]')
+          .forEach((el) => el.classList.toggle('on', (b & BITS[el.dataset.k]) !== 0));
         if (b !== bits) {
           const pressed = b & ~bits;
           bits = b;
@@ -253,6 +346,10 @@
         e.preventDefault();
         touches.clear();
         for (const t of e.touches) touches.set(t.identifier, { x: t.clientX, y: t.clientY });
+        if (e.type === 'touchstart')
+          for (const t of e.changedTouches)
+            if (stickId === null && stick.contains(document.elementFromPoint(t.clientX, t.clientY)))
+              stickId = t.identifier;
         recompute();
       }
       ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach((t) =>
@@ -262,6 +359,7 @@
       let mouseDown = false;
       document.addEventListener('mousedown', (e) => {
         mouseDown = true;
+        if (stick.contains(e.target)) stickId = 'm';
         touches.set('m', { x: e.clientX, y: e.clientY });
         recompute();
       });

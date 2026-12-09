@@ -179,8 +179,6 @@ export function qrCanvas(text: string, px = 6): HTMLCanvasElement {
   g.fillStyle = '#ffffff';
   g.fillRect(0, 0, c.width, c.height);
   g.fillStyle = '#000000';
-  m.forEach((row, y) =>
-    row.forEach((d, x) => d && g.fillRect((x + 4) * px, (y + 4) * px, px, px)),
-  );
+  m.forEach((row, y) => row.forEach((d, x) => d && g.fillRect((x + 4) * px, (y + 4) * px, px, px)));
   return c;
 }

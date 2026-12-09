@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { padHost } from '../net/pad';
 import { audio } from '../render/audio';
 import { CHARACTER_IDS, getStage } from '@three-lives/engine';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
@@ -168,6 +169,7 @@ export class CharSelectScene extends Phaser.Scene {
   }
 
   private refresh(): void {
+    padHost.setCharacter(CHARACTER_IDS[this.choice]);
     this.cards.forEach((c, i) => {
       const on = i === this.choice;
       c.box.setScale(on ? c.baseScale : c.baseScale * 0.78);

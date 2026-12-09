@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { padHost } from '../net/pad';
 import { CHARACTER_IDS } from '@three-lives/engine';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { lookFor } from '../render/characterLook';
@@ -137,6 +138,8 @@ export class OnlineScene extends Phaser.Scene {
   }
 
   private render(): void {
+    const mine = this.myPlayer();
+    if (mine) padHost.setCharacter(mine.char);
     this.ui.forEach((o) => o.destroy());
     this.ui = [];
     const cx = GAME_WIDTH / 2;

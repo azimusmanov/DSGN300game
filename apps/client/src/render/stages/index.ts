@@ -22,7 +22,11 @@ export const STAGE_LOOKS: Record<string, StageLook> = {
   show: { name: 'LUV IS RAGE', owner: 'sidequest', blurb: 'Rainy neon concert (Lil Uzi Vert)' },
   odyssey: { name: 'c', owner: null, blurb: 'Gothic red manor (Lucy Bedroque)' },
   office: { name: 'I AM MUSIC', owner: 'pioneer', blurb: 'Stark white gallery (Playboi Carti)' },
-  stoop: { name: 'THE MARSHALL MATHERS LP', owner: null, blurb: 'Detroit rowhouse, door 21 (Eminem)' },
+  stoop: {
+    name: 'THE MARSHALL MATHERS LP',
+    owner: null,
+    blurb: 'Detroit rowhouse, door 21 (Eminem)',
+  },
   deathrace: { name: 'DEATH RACE FOR LOVE', owner: null, blurb: 'Wasteland highway (Juice WRLD)' },
   suburb: { name: 'THE SUBURBS', owner: 'standard', blurb: 'A calm colonial in Westchester' },
   subway: { name: 'CITY HALL', owner: null, blurb: 'The lost subway station, 6 train' },

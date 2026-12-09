@@ -1,5 +1,5 @@
 import type { InputFrame } from '@three-lives/engine';
-import { INPUT_KEYS } from '@three-lives/engine';
+import { getMove, INPUT_KEYS } from '@three-lives/engine';
 import { serverUrl } from './online';
 import { qrCanvas } from './qr';
 
@@ -65,6 +65,22 @@ class PadHost {
   private statusEl: HTMLDivElement | null = null;
 
   /** Open (or keep) the connection to the server and register this browser's code. */
+  private character: string | null = null;
+
+  /** Tell the phone which life this player uses, so its special buttons show the move names. */
+  setCharacter(id: string): void {
+    if (this.character === id) return;
+    this.character = id;
+    this.sendInfo();
+  }
+
+  private sendInfo(): void {
+    const id = this.character;
+    if (!id || this.ws?.readyState !== 1) return;
+    const n = (m: string) => (getMove(id, m)?.name ?? '').toUpperCase();
+    this.ws.send(JSON.stringify({ t: 'pad-info', s1: n('special1'), s2: n('special2'), name: '' }));
+  }
+
   start(): void {
     if (this.started) return;
     this.started = true;
@@ -80,7 +96,10 @@ class PadHost {
       return;
     }
     this.ws = ws;
-    ws.onopen = () => ws.send(JSON.stringify({ t: 'pad-host', s: this.code }));
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ t: 'pad-host', s: this.code }));
+      this.sendInfo();
+    };
     ws.onmessage = (ev) => {
       let m: { t: string; connected?: boolean; b?: number };
       try {

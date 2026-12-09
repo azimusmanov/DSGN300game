@@ -40,7 +40,12 @@ export const STAGE_MUSIC: Record<string, string[]> = {
  * One is picked at random each time lobby music starts; it keeps playing across menu screens.
  * Fights only ever play their stage's own song.
  */
-export const LOBBY_TRACKS = ['music/lobby', 'music/azaz-osamason', 'music/azaz-icansee', 'music/azaz-hyperpop'];
+export const LOBBY_TRACKS = [
+  'music/lobby',
+  'music/azaz-osamason',
+  'music/azaz-icansee',
+  'music/azaz-hyperpop',
+];
 /** Lobby music (title, menus, after a match, endings): Azim's "I need u" instrumental, whole song looped. */
 export const TITLE_MUSIC = 'music/lobby';
 export const MENU_MUSIC = 'music/lobby';
