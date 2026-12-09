@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>THREE LIVES · Sprite Packer</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        background: #141020;
+        color: #eee;
+        margin: 24px;
+        max-width: 1100px;
+      }
+      h1 {
+        color: #ffd23f;
+        margin: 0 0 4px;
+      }
+      p.small {
+        color: #aaa;
+        margin-top: 0;
+      }
+      fieldset {
+        border: 1px solid #443a66;
+        margin: 12px 0;
+        padding: 10px 14px;
+      }
+      label {
+        margin-right: 18px;
+      }
+      #preview {
+        image-rendering: pixelated;
+        background: repeating-conic-gradient(#2a2440 0% 25%, #1c1830 0% 50%) 0 0 / 24px 24px;
+        border: 1px solid #555;
+        margin-top: 10px;
+      }
+      button {
+        background: #ffd23f;
+        border: 0;
+        padding: 8px 16px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      code {
+        background: #2a2440;
+        padding: 1px 5px;
+      }
+      #log {
+        color: #9f9;
+        font-family: monospace;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Sprite Packer</h1>
+    <p class="small">
+      Turns separate pose images (e.g. AI-generated, any size) into one game-ready strip: 96×96
+      frames, background removed, same scale for every frame, feet at bottom-center. Everything runs
+      in this browser tab; nothing is uploaded.
+    </p>
+
+    <fieldset>
+      <legend>
+        1. Frames (one image per frame; sorted by file name, so name them 01.png, 02.png…)
+      </legend>
+      <input id="files" type="file" accept="image/*" multiple />
+    </fieldset>
+
+    <fieldset>
+      <legend>2. Background removal</legend>
+      <label><input type="radio" name="bg" value="key" checked /> Key out a color</label>
+      <input id="keyColor" type="color" value="#00ff00" />
+      <label
+        >tolerance <input id="tol" type="range" min="0" max="200" value="90" />
+        <span id="tolV">90</span></label
+      >
+      <label><input type="radio" name="bg" value="corner" /> Use top-left pixel's color</label>
+      <label><input type="radio" name="bg" value="alpha" /> Already transparent</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>3. Fit</legend>
+      <label
+        >character height in frame (px)
+        <input id="height" type="number" value="86" min="20" max="96"
+      /></label>
+      <br />
+      <label
+        ><input type="radio" name="fit" value="shared" checked /> same scale for every frame
+        (sources share zoom; crouches stay short)</label
+      >
+      <label
+        ><input type="radio" name="fit" value="each" /> fit each frame to the height (sources zoomed
+        differently; standing poses only)</label
+      >
+      <br />
+      <label
+        ><input id="smooth" type="checkbox" /> smooth downscale (use for painterly art; leave off
+        for pixel art)</label
+      >
+      <label><input id="flip" type="checkbox" /> flip (source faces LEFT)</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>4. Export</legend>
+      <label>file name <input id="name" value="idle.png" /></label>
+      <button id="download">Download strip</button>
+      <span class="small"
+        >→ save to
+        <code>apps/client/public/assets/sprites/&lt;character&gt;/&lt;name&gt;</code></span
+      >
+    </fieldset>
+
+    <canvas id="preview" width="96" height="96"></canvas>
+    <div id="log"></div>
+
+    <script>
+      const FRAME = 96;
+      const $ = (id) => document.getElementById(id);
+      let images = [];
+      let strip = null;
+
+      $('files').addEventListener('change', async (e) => {
+        const files = [...e.target.files].sort((a, b) =>
+          a.name.localeCompare(b.name, undefined, { numeric: true }),
+        );
+        images = await Promise.all(files.map(loadImage));
+        render();
+      });
+      for (const id of ['keyColor', 'tol', 'height', 'smooth', 'flip'])
+        $(id).addEventListener('input', render);
+      document
+        .querySelectorAll('input[name=bg], input[name=fit]')
+        .forEach((r) => r.addEventListener('change', render));
+      $('tol').addEventListener('input', () => ($('tolV').textContent = $('tol').value));
+      $('download').addEventListener('click', () => {
+        if (!strip) return alert('Load some frames first.');
+        const a = document.createElement('a');
+        a.download = $('name').value || 'sprite.png';
+        a.href = strip.toDataURL('image/png');
+        a.click();
+      });
+
+      function loadImage(file) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = URL.createObjectURL(file);
+        });
+      }
+
+      function hexToRgb(hex) {
+        const n = parseInt(hex.slice(1), 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+
+      /** Remove the background and return { canvas, bbox, footX } for one source image. */
+      function prepare(img) {
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth;
+        c.height = img.naturalHeight;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const data = ctx.getImageData(0, 0, c.width, c.height);
+        const px = data.data;
+        const mode = document.querySelector('input[name=bg]:checked').value;
+        const tol = Number($('tol').value);
+        let key = hexToRgb($('keyColor').value);
+        if (mode === 'corner') key = [px[0], px[1], px[2]];
+        if (mode !== 'alpha') {
+          for (let i = 0; i < px.length; i += 4) {
+            const d =
+              Math.abs(px[i] - key[0]) +
+              Math.abs(px[i + 1] - key[1]) +
+              Math.abs(px[i + 2] - key[2]);
+            if (d <= tol) px[i + 3] = 0;
+          }
+          ctx.putImageData(data, 0, 0);
+        }
+        // Bounding box of visible pixels
+        let minX = c.width,
+          minY = c.height,
+          maxX = -1,
+          maxY = -1;
+        for (let y = 0; y < c.height; y++) {
+          for (let x = 0; x < c.width; x++) {
+            if (px[(y * c.width + x) * 4 + 3] > 40) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        if (maxX < 0) return null;
+        // "Feet" = average x of visible pixels in the bottom 8% of the figure,
+        // so a punching arm doesn't shift the character sideways between frames.
+        const footRows = Math.max(2, Math.round((maxY - minY) * 0.08));
+        let sum = 0,
+          count = 0;
+        for (let y = maxY - footRows; y <= maxY; y++) {
+          for (let x = minX; x <= maxX; x++) {
+            if (px[(y * c.width + x) * 4 + 3] > 40) {
+              sum += x;
+              count++;
+            }
+          }
+        }
+        const footX = count ? sum / count : (minX + maxX) / 2;
+        return {
+          canvas: c,
+          bbox: { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 },
+          footX,
+        };
+      }
+
+      function render() {
+        const log = [];
+        const prepared = images.map(prepare).filter(Boolean);
+        if (!prepared.length) {
+          $('log').textContent = images.length
+            ? 'No visible pixels after background removal. Lower the tolerance?'
+            : '';
+          return;
+        }
+        // One scale for every frame, based on the tallest pose (usually idle), so size stays consistent.
+        const tallest = Math.max(...prepared.map((p) => p.bbox.h));
+        const target = Number($('height').value);
+        const perFrame = document.querySelector('input[name=fit]:checked').value === 'each';
+        const flip = $('flip').checked;
+
+        strip = document.createElement('canvas');
+        strip.width = FRAME * prepared.length;
+        strip.height = FRAME;
+        const sctx = strip.getContext('2d');
+        sctx.imageSmoothingEnabled = $('smooth').checked;
+        sctx.imageSmoothingQuality = 'high';
+
+        prepared.forEach((p, i) => {
+          const scale = target / (perFrame ? p.bbox.h : tallest);
+          const dw = p.bbox.w * scale;
+          const dh = p.bbox.h * scale;
+          const footOffset = (p.footX - p.bbox.x) * scale; // feet position inside the scaled figure
+          let dx = i * FRAME + FRAME / 2 - (flip ? dw - footOffset : footOffset);
+          const dy = FRAME - dh;
+          sctx.save();
+          if (flip) {
+            sctx.translate(dx + dw, 0);
+            sctx.scale(-1, 1);
+            dx = 0;
+          }
+          sctx.drawImage(
+            p.canvas,
+            p.bbox.x,
+            p.bbox.y,
+            p.bbox.w,
+            p.bbox.h,
+            Math.round(dx),
+            Math.round(dy),
+            Math.round(dw),
+            Math.round(dh),
+          );
+          sctx.restore();
+          if (dw > FRAME)
+            log.push(
+              `frame ${i + 1}: ${Math.round(dw)}px wide, clipped at the frame edges (that's OK for attacks).`,
+            );
+        });
+
+        const prev = $('preview');
+        prev.width = strip.width;
+        prev.height = strip.height;
+        prev.style.width = strip.width * 3 + 'px';
+        prev.style.height = strip.height * 3 + 'px';
+        const pctx = prev.getContext('2d');
+        pctx.clearRect(0, 0, prev.width, prev.height);
+        pctx.drawImage(strip, 0, 0);
+        // Guides: frame borders + feet anchor (not exported)
+        pctx.fillStyle = 'rgba(255,210,63,0.6)';
+        for (let i = 0; i < prepared.length; i++) {
+          pctx.fillRect(i * FRAME, 0, 1, FRAME);
+          pctx.fillRect(i * FRAME + FRAME / 2, FRAME - 3, 1, 3);
+        }
+        log.unshift(
+          `${prepared.length} frame(s) → ${strip.width}×${FRAME} strip. Yellow ticks = feet anchor (guides are not exported).`,
+        );
+        $('log').textContent = log.join('\n');
+      }
+    </script>
+  </body>
+</html>

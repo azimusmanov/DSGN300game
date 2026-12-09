@@ -8,7 +8,13 @@ export function rectsOverlap(a: Rect, b: Rect): boolean {
 /** The fighter's body (pushbox/hurtbox) in world space. */
 export function bodyRect(f: FighterState): Rect {
   const { body } = getCharacterStats(f.characterId);
-  const h = f.state === 'crouch' ? body.crouchHeight : body.height;
+  const low =
+    f.state === 'crouch' ||
+    f.state === 'block' ||
+    f.state === 'knockdown' ||
+    f.state === 'getup' ||
+    f.state === 'ko';
+  const h = low ? body.crouchHeight : body.height;
   return { x: f.x - body.width / 2, y: f.y - h, w: body.width, h };
 }
 

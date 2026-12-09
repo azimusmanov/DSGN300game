@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -26 404 160" width="1212" height="480" font-family="monospace">
+<rect x="-10" y="-26" width="404" height="160" fill="#141020"/>
+<text x="0" y="-14" font-size="8" fill="#ffd23f">punch.png  =  4 frames × 96×96  =  384×96 px, transparent, facing RIGHT</text>
+<rect x="0" y="0" width="96" height="96" fill="#221a36"/>
+<circle cx="48" cy="20" r="9" fill="#d7263d" stroke="#111" stroke-width="1"/>
+<rect x="38" y="29" width="20" height="32" fill="#d7263d" stroke="#111" stroke-width="1"/>
+<text x="48" y="47" font-size="7" text-anchor="middle" fill="#fff" font-family="monospace">#1</text>
+<rect x="37" y="61" width="9" height="35" fill="#333" stroke="#111" stroke-width="1"/>
+<rect x="50" y="61" width="9" height="35" fill="#333" stroke="#111" stroke-width="1"/>
+<rect x="54" y="32" width="10" height="7" fill="#d7263d" stroke="#111" stroke-width="1"/>
+<rect x="26" y="12" width="44" height="84" fill="none" stroke="#3dff9a" stroke-width="0.6" stroke-dasharray="2 2"/>
+<line x1="48" y1="0" x2="48" y2="96" stroke="#7ff9ff" stroke-width="0.5" stroke-dasharray="1 2"/>
+<rect x="0" y="0" width="96" height="96" fill="none" stroke="#ffd23f" stroke-width="0.8"/>
+<circle cx="48" cy="96" r="2" fill="#ff2e88"/>
+<text x="48" y="106" font-size="6.5" text-anchor="middle" fill="#ddd">1 · guard</text>
+<rect x="96" y="0" width="96" height="96" fill="#221a36"/>
+<circle cx="144" cy="20" r="9" fill="#d7263d" stroke="#111" stroke-width="1"/>
+<rect x="134" y="29" width="20" height="32" fill="#d7263d" stroke="#111" stroke-width="1"/>
+<text x="144" y="47" font-size="7" text-anchor="middle" fill="#fff" font-family="monospace">#1</text>
+<rect x="133" y="61" width="9" height="35" fill="#333" stroke="#111" stroke-width="1"/>
+<rect x="146" y="61" width="9" height="35" fill="#333" stroke="#111" stroke-width="1"/>
+<rect x="136" y="34" width="10" height="7" fill="#d7263d" stroke="#111" stroke-width="1"/>
+<rect x="122" y="12" width="44" height="84" fill="none" stroke="#3dff9a" stroke-width="0.6" stroke-dasharray="2 2"/>
+<line x1="144" y1="0" x2="144" y2="96" stroke="#7ff9ff" stroke-width="0.5" stroke-dasharray="1 2"/>
+<rect x="96" y="0" width="96" height="96" fill="none" stroke="#ffd23f" stroke-width="0.8"/>
+<circle cx="144" cy="96" r="2" fill="#ff2e88"/>
+<text x="144" y="106" font-size="6.5" text-anchor="middle" fill="#ddd">2 · wind-up</text>
+<rect x="192" y="0" width="96" height="96" fill="#221a36"/>
+<rect x="254" y="30" width="34" height="16" fill="#ff0044" fill-opacity="0.35" stroke="#ff0044" stroke-width="0.8"/>
+<circle cx="240" cy="20" r="9" fill="#d7263d" stroke="#111" stroke-width="1"/>
+<rect x="230" y="29" width="20" height="32" fill="#d7263d" stroke="#111" stroke-width="1"/>
+<text x="240" y="47" font-size="7" text-anchor="middle" fill="#fff" font-family="monospace">#1</text>
+<rect x="229" y="61" width="9" height="35" fill="#333" stroke="#111" stroke-width="1"/>
+<rect x="242" y="61" width="9" height="35" fill="#333" stroke="#111" stroke-width="1"/>
+<rect x="248" y="33" width="38" height="7" fill="#d7263d" stroke="#111" stroke-width="1"/>
+<rect x="218" y="12" width="44" height="84" fill="none" stroke="#3dff9a" stroke-width="0.6" stroke-dasharray="2 2"/>
+<line x1="240" y1="0" x2="240" y2="96" stroke="#7ff9ff" stroke-width="0.5" stroke-dasharray="1 2"/>
+<rect x="192" y="0" width="96" height="96" fill="none" stroke="#ffd23f" stroke-width="0.8"/>
+<circle cx="240" cy="96" r="2" fill="#ff2e88"/>
+<text x="240" y="106" font-size="6.5" text-anchor="middle" fill="#ddd">3 · HIT (active)</text>
+<rect x="288" y="0" width="96" height="96" fill="#221a36"/>
+<circle cx="336" cy="20" r="9" fill="#d7263d" stroke="#111" stroke-width="1"/>
+<rect x="326" y="29" width="20" height="32" fill="#d7263d" stroke="#111" stroke-width="1"/>
+<text x="336" y="47" font-size="7" text-anchor="middle" fill="#fff" font-family="monospace">#1</text>
+<rect x="325" y="61" width="9" height="35" fill="#333" stroke="#111" stroke-width="1"/>
+<rect x="338" y="61" width="9" height="35" fill="#333" stroke="#111" stroke-width="1"/>
+<rect x="344" y="33" width="20" height="7" fill="#d7263d" stroke="#111" stroke-width="1"/>
+<rect x="314" y="12" width="44" height="84" fill="none" stroke="#3dff9a" stroke-width="0.6" stroke-dasharray="2 2"/>
+<line x1="336" y1="0" x2="336" y2="96" stroke="#7ff9ff" stroke-width="0.5" stroke-dasharray="1 2"/>
+<rect x="288" y="0" width="96" height="96" fill="none" stroke="#ffd23f" stroke-width="0.8"/>
+<circle cx="336" cy="96" r="2" fill="#ff2e88"/>
+<text x="336" y="106" font-size="6.5" text-anchor="middle" fill="#ddd">4 · recover</text>
+<text x="0" y="118" font-size="6" fill="#3dff9a">green dashed = body/hurtbox 44×84 (engine)</text>
+<text x="168" y="118" font-size="6" fill="#7ff9ff">cyan = center line x=48</text>
+<text x="255" y="118" font-size="6" fill="#ff2e88">pink dot = feet anchor (48, 96)</text>
+<text x="0" y="127" font-size="6" fill="#ff6688">red = punch hitbox (base.json); fists can reach the frame edge, the hitbox goes a bit further</text>
+</svg>

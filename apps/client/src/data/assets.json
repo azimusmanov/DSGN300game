@@ -1,0 +1,70 @@
+{
+  "_doc": "Sprite manifest. Drop PNG strips at public/<basePath><animation>.png. Every frame is 96x96, facing RIGHT, transparent, feet at bottom-center. Frame count is read from the image width (width / 96). Missing files fall back to rectangles. See docs/SPRITES.md.",
+  "frameWidth": 96,
+  "frameHeight": 96,
+  "characters": {
+    "standard": {
+      "basePath": "assets/sprites/standard/",
+      "scale": 1,
+      "animations": {
+        "idle": { "fps": 8, "loop": true },
+        "walk": { "fps": 10, "loop": true },
+        "jump": { "fps": 10, "loop": false },
+        "fall": { "fps": 8, "loop": true },
+        "block": { "fps": 8, "loop": false },
+        "punch": { "fps": 0, "loop": false },
+        "kick": { "fps": 0, "loop": false },
+        "sweep": { "fps": 0, "loop": false },
+        "special1": { "fps": 0, "loop": false },
+        "special2": { "fps": 0, "loop": false },
+        "hit": { "fps": 12, "loop": false },
+        "knockdown": { "fps": 10, "loop": false },
+        "getup": { "fps": 10, "loop": false },
+        "ko": { "fps": 8, "loop": false },
+        "victory": { "fps": 8, "loop": true }
+      }
+    },
+    "sidequest": {
+      "basePath": "assets/sprites/sidequest/",
+      "scale": 1,
+      "animations": {
+        "idle": { "fps": 8, "loop": true },
+        "walk": { "fps": 10, "loop": true },
+        "jump": { "fps": 10, "loop": false },
+        "fall": { "fps": 8, "loop": true },
+        "block": { "fps": 8, "loop": false },
+        "punch": { "fps": 0, "loop": false },
+        "kick": { "fps": 0, "loop": false },
+        "sweep": { "fps": 0, "loop": false },
+        "special1": { "fps": 0, "loop": false },
+        "special2": { "fps": 0, "loop": false },
+        "hit": { "fps": 12, "loop": false },
+        "knockdown": { "fps": 10, "loop": false },
+        "getup": { "fps": 10, "loop": false },
+        "ko": { "fps": 8, "loop": false },
+        "victory": { "fps": 8, "loop": true }
+      }
+    },
+    "pioneer": {
+      "basePath": "assets/sprites/pioneer/",
+      "scale": 1,
+      "animations": {
+        "idle": { "fps": 8, "loop": true },
+        "walk": { "fps": 10, "loop": true },
+        "jump": { "fps": 10, "loop": false },
+        "fall": { "fps": 8, "loop": true },
+        "block": { "fps": 8, "loop": false },
+        "punch": { "fps": 0, "loop": false },
+        "kick": { "fps": 0, "loop": false },
+        "sweep": { "fps": 0, "loop": false },
+        "special1": { "fps": 0, "loop": false },
+        "special2": { "fps": 0, "loop": false },
+        "hit": { "fps": 12, "loop": false },
+        "knockdown": { "fps": 10, "loop": false },
+        "getup": { "fps": 10, "loop": false },
+        "ko": { "fps": 8, "loop": false },
+        "victory": { "fps": 8, "loop": true }
+      }
+    }
+  }
+}

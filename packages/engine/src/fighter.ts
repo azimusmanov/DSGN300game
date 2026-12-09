@@ -1,9 +1,23 @@
-import { getCharacterStats } from './characters';
+import { getCharacterStats, getMove, moveTotalTicks } from './characters';
 import { clampToWalls, findLanding, hasSupport, platformUnder } from './collision';
-import type { FighterState, FighterStateName, InputFrame, StageDef } from './types';
+import type { FighterState, FighterStateName, InputFrame, Slot, StageDef } from './types';
 import { INPUT_KEYS, NEUTRAL_INPUT } from './types';
 
-export function createFighter(slot: 0 | 1, characterId: string, stage: StageDef): FighterState {
+/** States where the player is in control (can move, jump, block, start attacks). */
+const CONTROLLABLE: ReadonlySet<FighterStateName> = new Set([
+  'idle',
+  'walk',
+  'jump',
+  'fall',
+  'crouch',
+  'block',
+]);
+
+export function isControllable(f: FighterState): boolean {
+  return CONTROLLABLE.has(f.state) && !(f.state === 'block' && f.stun > 0);
+}
+
+export function createFighter(slot: Slot, characterId: string, stage: StageDef): FighterState {
   const stats = getCharacterStats(characterId);
   return {
     slot,
@@ -20,6 +34,10 @@ export function createFighter(slot: 0 | 1, characterId: string, stage: StageDef)
     dropThrough: 0,
     hp: stats.maxHp,
     maxHp: stats.maxHp,
+    move: null,
+    moveHit: false,
+    stun: 0,
+    invuln: 0,
     prevInput: { ...NEUTRAL_INPUT },
   };
 }
@@ -39,69 +57,152 @@ export function sanitizeInput(raw: unknown): InputFrame {
   return out;
 }
 
-function setState(f: FighterState, s: FighterStateName): void {
+export function setState(f: FighterState, s: FighterStateName): void {
   if (f.state !== s) {
     f.state = s;
     f.stateFrame = 0;
   }
 }
 
+/** Enter a state and restart its frame counter even if we're already in it. */
+function enterState(f: FighterState, s: FighterStateName): void {
+  f.state = s;
+  f.stateFrame = 0;
+}
+
 /**
- * Advance one fighter's movement by one tick. Mutates `f` (the caller passes a
- * fresh copy, so step() stays pure from the outside).
+ * Advance one fighter by one tick. Mutates `f` (step() passes a fresh copy, so
+ * step stays pure from the outside).
  *
- * Order: read input → choose velocity/state → apply gravity → integrate →
- * resolve landing / walking off edges → walls → animation frame counter.
+ * `canAct` is false outside the fight phase (intro, round end): the fighter
+ * still falls and slides, but ignores buttons.
+ *
+ * Order: timers → state logic (input or stun) → gravity → integrate →
+ * landing / walking off edges → walls → frame counter.
  */
-export function updateFighterMovement(f: FighterState, input: InputFrame, stage: StageDef): void {
-  const { movement: m } = getCharacterStats(f.characterId);
-  const prevState = f.state;
-  let restartAnim = false;
+export function updateFighter(
+  f: FighterState,
+  rawInput: InputFrame,
+  stage: StageDef,
+  canAct: boolean,
+): void {
+  const stats = getCharacterStats(f.characterId);
+  const m = stats.movement;
+  const c = stats.combat;
+  const input = canAct ? rawInput : NEUTRAL_INPUT;
+  const pressed = (k: keyof InputFrame) => input[k] && !f.prevInput[k];
   const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-  const jumpPressed = input.up && !f.prevInput.up;
+
+  const stateBefore = f.state;
+  let frameRestarted = false;
+  let skipGravity = false;
 
   if (f.dropThrough > 0) f.dropThrough--;
+  if (f.invuln > 0) f.invuln--;
 
-  if (f.grounded) {
-    const onPlatform = platformUnder(stage, f.x, f.y) !== null;
-    if (jumpPressed && input.down && onPlatform) {
-      // Down + jump on a platform: drop through it.
-      f.grounded = false;
-      f.dropThrough = m.dropThroughTicks;
-      f.jumpsUsed = 1;
-      f.vy = 1;
-      f.vx = dir * m.airSpeed;
-      setState(f, 'fall');
-    } else if (jumpPressed) {
-      f.grounded = false;
-      f.jumpsUsed = 1;
-      f.vy = -m.jumpVelocity;
-      f.vx = dir * m.airSpeed;
-      setState(f, 'jump');
-    } else if (input.down) {
-      f.vx = 0;
-      setState(f, 'crouch');
-    } else if (dir !== 0) {
-      f.vx = dir * m.walkSpeed;
-      setState(f, 'walk');
-    } else {
-      f.vx = 0;
-      setState(f, 'idle');
+  const startAttack = (moveId: string) => {
+    if (!getMove(f.characterId, moveId)) return false;
+    enterState(f, 'attack');
+    frameRestarted = true;
+    f.move = moveId;
+    f.moveHit = false;
+    if (f.grounded) f.vx = 0;
+    return true;
+  };
+
+  if (isControllable(f)) {
+    // ---- Player in control ----
+    const attacked =
+      (pressed('kick') && input.down && f.grounded && startAttack('sweep')) ||
+      (pressed('punch') && startAttack('punch')) ||
+      (pressed('kick') && startAttack('kick'));
+
+    if (!attacked) {
+      const jumpPressed = pressed('up');
+      if (f.grounded) {
+        if (jumpPressed && input.down && platformUnder(stage, f.x, f.y)) {
+          // Down + jump on a platform: drop through it.
+          f.grounded = false;
+          f.dropThrough = m.dropThroughTicks;
+          f.jumpsUsed = 1;
+          f.vy = 1;
+          f.vx = dir * m.airSpeed;
+          setState(f, 'fall');
+        } else if (jumpPressed) {
+          f.grounded = false;
+          f.jumpsUsed = 1;
+          f.vy = -m.jumpVelocity;
+          f.vx = dir * m.airSpeed;
+          skipGravity = true;
+          setState(f, 'jump');
+        } else if (input.down) {
+          // Holding down = crouching guard.
+          f.vx = 0;
+          setState(f, 'block');
+        } else if (dir !== 0) {
+          f.vx = dir * m.walkSpeed;
+          setState(f, 'walk');
+        } else {
+          f.vx = 0;
+          setState(f, 'idle');
+        }
+      } else {
+        if (jumpPressed && f.jumpsUsed < m.maxJumps) {
+          f.jumpsUsed++;
+          f.vy = -m.doubleJumpVelocity;
+          skipGravity = true;
+          enterState(f, 'jump');
+          frameRestarted = true;
+        }
+        f.vx = dir * m.airSpeed;
+      }
     }
   } else {
-    if (jumpPressed && f.jumpsUsed < m.maxJumps) {
-      f.jumpsUsed++;
-      f.vy = -m.doubleJumpVelocity;
-      f.state = 'jump';
-      f.stateFrame = 0; // restart the jump animation for the double jump
-      restartAnim = true;
-    } else {
-      f.vy = Math.min(f.vy + m.gravity, m.maxFallSpeed);
+    // ---- Not in control: attacks play out, stun counts down ----
+    if (f.grounded) f.vx *= c.groundFriction;
+    switch (f.state) {
+      case 'attack': {
+        const move = getMove(f.characterId, f.move);
+        if (!move || f.stateFrame >= moveTotalTicks(move) - 1) {
+          f.move = null;
+          setState(f, f.grounded ? 'idle' : 'fall');
+        }
+        break;
+      }
+      case 'block': // in blockstun
+      case 'hitstun':
+        f.stun--;
+        if (f.stun <= 0) {
+          f.stun = 0;
+          setState(f, f.grounded ? 'idle' : 'fall');
+        }
+        break;
+      case 'knockdown':
+        if (f.grounded) f.stun--;
+        if (f.grounded && f.stun <= 0) {
+          setState(f, 'getup');
+          f.stun = c.getupTicks;
+          f.invuln = c.getupTicks + c.getupInvulnTicks;
+          f.vx = 0;
+        }
+        break;
+      case 'getup':
+        f.stun--;
+        if (f.stun <= 0) {
+          f.stun = 0;
+          setState(f, 'idle');
+        }
+        break;
+      case 'ko':
+      case 'victory':
+      default:
+        break;
     }
-    f.vx = dir * m.airSpeed;
   }
 
-  // Integrate.
+  // ---- Physics ----
+  if (!f.grounded && !skipGravity) f.vy = Math.min(f.vy + m.gravity, m.maxFallSpeed);
+
   const prevY = f.y;
   f.x += f.vx;
   f.y += f.vy;
@@ -115,18 +216,24 @@ export function updateFighterMovement(f: FighterState, input: InputFrame, stage:
         f.grounded = true;
         f.jumpsUsed = 0;
         f.dropThrough = 0;
-        setState(f, dir !== 0 ? 'walk' : 'idle');
-      } else {
+        if (f.state === 'jump' || f.state === 'fall') {
+          setState(f, dir !== 0 ? 'walk' : 'idle');
+          if (dir === 0) f.vx = 0;
+        } else if (f.state === 'attack') {
+          // Landing cancels an air attack.
+          f.move = null;
+          f.vx = 0;
+          setState(f, 'idle');
+        }
+      } else if (f.state === 'jump') {
         setState(f, 'fall');
       }
-    } else if (f.state !== 'jump') {
-      setState(f, 'jump');
     }
   } else if (!hasSupport(stage, f.x, f.y)) {
-    // Walked off a platform edge: you get one air jump left.
+    // Walked (or got knocked) off a platform edge: you get one air jump left.
     f.grounded = false;
     f.jumpsUsed = Math.max(f.jumpsUsed, 1);
-    setState(f, 'fall');
+    if (isControllable(f)) setState(f, 'fall');
   }
 
   // Safety net: never sink below the floor.
@@ -139,13 +246,13 @@ export function updateFighterMovement(f: FighterState, input: InputFrame, stage:
 
   clampToWalls(f, stage);
 
-  if (f.state === prevState && !restartAnim) f.stateFrame++;
-  f.prevInput = { ...input };
+  if (f.state === stateBefore && !frameRestarted) f.stateFrame++;
+  f.prevInput = { ...rawInput };
 }
 
-/** Grounded fighters turn to face their opponent; in the air you keep your facing. */
+/** Grounded fighters in control turn to face their opponent; otherwise facing is kept. */
 export function updateFacing(f: FighterState, opponentX: number): void {
-  if (!f.grounded) return;
+  if (!f.grounded || !isControllable(f)) return;
   if (opponentX > f.x) f.facing = 1;
   else if (opponentX < f.x) f.facing = -1;
 }

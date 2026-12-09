@@ -10,7 +10,8 @@ new Phaser.Game({
   width: GAME_WIDTH,
   height: GAME_HEIGHT,
   backgroundColor: '#07070c',
-  pixelArt: true,
+  // Smooth text and shapes; sprite sheets get nearest-neighbor filtering individually.
+  antialias: true,
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,

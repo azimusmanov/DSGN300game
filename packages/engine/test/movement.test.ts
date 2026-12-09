@@ -10,7 +10,7 @@ const m = base.movement;
 
 describe('standing and walking', () => {
   it('spawns both fighters on the ground, facing each other', () => {
-    const s = createMatch({ p1: 'standard', p2: 'sidequest' });
+    const s = createMatch({ p1: 'standard', p2: 'sidequest', skipIntro: true });
     const [a, b] = s.fighters;
     expect(a.y).toBe(s.stage.groundY);
     expect(b.y).toBe(s.stage.groundY);
@@ -43,9 +43,9 @@ describe('standing and walking', () => {
     expect(right.fighters[0].x).toBe(s.stage.width - base.body.width / 2);
   });
 
-  it('crouches in place when holding down', () => {
+  it('holding down is a crouching guard: no movement, shorter body', () => {
     const s = run(soloMatch(300), 5, inp({ down: true, right: true }));
-    expect(s.fighters[0].state).toBe('crouch');
+    expect(s.fighters[0].state).toBe('block');
     expect(s.fighters[0].x).toBe(300);
     expect(bodyRect(s.fighters[0]).h).toBe(base.body.crouchHeight);
   });
@@ -110,7 +110,7 @@ describe('jumping', () => {
 
 describe('fighter vs fighter', () => {
   it('fighters cannot walk through each other', () => {
-    const s = createMatch({ p1: 'standard', p2: 'pioneer' });
+    const s = createMatch({ p1: 'standard', p2: 'pioneer', skipIntro: true });
     let cur = s;
     for (let i = 0; i < 200; i++) {
       cur = step(cur, [inp({ right: true }), inp({ left: true })]);
@@ -121,7 +121,7 @@ describe('fighter vs fighter', () => {
   });
 
   it('a fighter pinned on the wall pushes the other out, not into the wall', () => {
-    const s = createMatch({ p1: 'standard', p2: 'pioneer' });
+    const s = createMatch({ p1: 'standard', p2: 'pioneer', skipIntro: true });
     s.fighters[0].x = 22;
     s.fighters[1].x = 40;
     const next = step(s, [NONE, NONE]);
@@ -132,7 +132,7 @@ describe('fighter vs fighter', () => {
 
 describe('engine guarantees', () => {
   it('step() is pure: it does not mutate the input state', () => {
-    const s = createMatch({ p1: 'standard', p2: 'pioneer' });
+    const s = createMatch({ p1: 'standard', p2: 'pioneer', skipIntro: true });
     const snapshot = JSON.stringify(s);
     step(s, [inp({ right: true, up: true }), inp({ left: true })]);
     expect(JSON.stringify(s)).toBe(snapshot);
@@ -145,7 +145,10 @@ describe('engine guarantees', () => {
       inp({ [keys[(i * 3) % 4]]: true, up: i % 17 === 0 }),
     ]) as [ReturnType<typeof inp>, ReturnType<typeof inp>][];
     const play = () =>
-      script.reduce((s, ins) => step(s, ins), createMatch({ p1: 'standard', p2: 'sidequest' }));
+      script.reduce(
+        (s, ins) => step(s, ins),
+        createMatch({ p1: 'standard', p2: 'sidequest', skipIntro: true }),
+      );
     expect(JSON.stringify(play())).toBe(JSON.stringify(play()));
   });
 
@@ -154,13 +157,13 @@ describe('engine guarantees', () => {
     expect(sanitizeInput('lol')).toEqual(NEUTRAL_INPUT);
     expect(sanitizeInput({ punch: 1, kick: true })).toEqual({ ...NEUTRAL_INPUT, kick: true });
     expect(sanitizeInput({ left: true, right: true })).toEqual(NEUTRAL_INPUT);
-    const s = createMatch({ p1: 'standard', p2: 'pioneer' });
+    const s = createMatch({ p1: 'standard', p2: 'pioneer', skipIntro: true });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     expect(() => step(s, [null as any, { up: 'yes' } as any])).not.toThrow();
   });
 
   it('unknown character ids fall back to base stats', () => {
-    const s = createMatch({ p1: 'nonsense', p2: 'pioneer' });
+    const s = createMatch({ p1: 'nonsense', p2: 'pioneer', skipIntro: true });
     expect(s.fighters[0].hp).toBe(base.maxHp);
     expect(() => run(s, 10, inp({ right: true }))).not.toThrow();
   });

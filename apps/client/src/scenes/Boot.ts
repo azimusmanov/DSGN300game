@@ -1,23 +1,33 @@
 import Phaser from 'phaser';
 import { START_SCENE } from '../config';
+import { applyPixelFiltering, queueSpriteLoads } from '../render/spriteManifest';
 
 /**
- * Loads assets. Nothing to load yet: fighters are colored rectangles until step 8
- * adds the asset manifest. Missing files must never block the game, so load errors
- * are logged and the renderer falls back to rectangles.
+ * Loads sprite sheets listed in data/assets.json. Missing files must never
+ * block the game: they're counted, reported once, and the renderer draws
+ * colored rectangles instead.
  */
 export class BootScene extends Phaser.Scene {
+  private missing: string[] = [];
+
   constructor() {
     super('Boot');
   }
 
   preload(): void {
     this.load.on('loaderror', (file: Phaser.Loader.File) => {
-      console.warn(`[boot] missing asset, using fallback: ${file.key} (${file.src})`);
+      this.missing.push(String(file.src));
     });
+    queueSpriteLoads(this);
   }
 
   create(): void {
+    const loaded = applyPixelFiltering(this);
+    if (this.missing.length) {
+      console.info(
+        `[boot] ${loaded} sprite sheets loaded, ${this.missing.length} not found (using rectangles for those).`,
+      );
+    }
     const known = this.scene.manager.keys as Record<string, unknown>;
     const target =
       START_SCENE && START_SCENE !== 'Boot' && known[START_SCENE] ? START_SCENE : 'Title';

@@ -1,0 +1,75 @@
+import Phaser from 'phaser';
+import manifestJson from '../data/assets.json';
+
+/**
+ * Reads data/assets.json and queues every sprite strip for loading.
+ * Files that don't exist yet are simply skipped (rectangles are drawn instead).
+ */
+
+export interface AnimSpec {
+  fps: number;
+  loop: boolean;
+  file?: string;
+}
+
+interface CharacterSprites {
+  basePath: string;
+  scale: number;
+  animations: Record<string, AnimSpec>;
+}
+
+interface Manifest {
+  frameWidth: number;
+  frameHeight: number;
+  characters: Record<string, CharacterSprites>;
+}
+
+const manifest = manifestJson as unknown as Manifest;
+
+export const spriteKey = (characterId: string, anim: string) => `sprite:${characterId}:${anim}`;
+
+export function queueSpriteLoads(scene: Phaser.Scene): void {
+  const { frameWidth, frameHeight } = manifest;
+  for (const [charId, spec] of Object.entries(manifest.characters ?? {})) {
+    for (const [anim, a] of Object.entries(spec.animations ?? {})) {
+      const key = spriteKey(charId, anim);
+      if (scene.textures.exists(key)) continue;
+      scene.load.spritesheet(key, `${spec.basePath}${a.file ?? `${anim}.png`}`, {
+        frameWidth,
+        frameHeight,
+      });
+    }
+  }
+}
+
+/** Pixel art should stay crunchy when scaled: nearest-neighbor filtering. */
+export function applyPixelFiltering(scene: Phaser.Scene): number {
+  let loaded = 0;
+  for (const key of scene.textures.getTextureKeys()) {
+    if (!key.startsWith('sprite:')) continue;
+    scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    loaded++;
+  }
+  return loaded;
+}
+
+export interface SpriteSet {
+  scale: number;
+  anims: Map<string, { key: string; frames: number; spec: AnimSpec }>;
+}
+
+/** The animations actually loaded for a character, or null if it has no idle sprite (use rectangles). */
+export function spriteSetFor(scene: Phaser.Scene, characterId: string): SpriteSet | null {
+  const spec = manifest.characters?.[characterId];
+  if (!spec) return null;
+  const anims = new Map<string, { key: string; frames: number; spec: AnimSpec }>();
+  for (const [anim, a] of Object.entries(spec.animations ?? {})) {
+    const key = spriteKey(characterId, anim);
+    if (!scene.textures.exists(key)) continue;
+    // frameTotal includes Phaser's internal __BASE frame.
+    const frames = Math.max(1, scene.textures.get(key).frameTotal - 1);
+    anims.set(anim, { key, frames, spec: a });
+  }
+  if (!anims.has('idle')) return null;
+  return { scale: spec.scale ?? 1, anims };
+}

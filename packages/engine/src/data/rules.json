@@ -1,0 +1,8 @@
+{
+  "_doc": "Match rules. Times in ticks unless named Seconds (60 ticks = 1s).",
+  "roundsToWin": 2,
+  "maxRounds": 5,
+  "roundSeconds": 99,
+  "introTicks": 100,
+  "roundEndTicks": 150
+}

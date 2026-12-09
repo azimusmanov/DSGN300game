@@ -10,7 +10,8 @@ Live class demo: **Wed Dec 9, 2026, 2pm**. Stability beats features. Full requir
 - `pnpm build`: typecheck engine + typecheck and build client (`apps/client/dist`)
 - `pnpm test`: engine tests (Vitest)
 - `pnpm lint` / `pnpm format`
-- URL flags: `?debug=1` (bodies, states, FPS), `?scene=Fight` (skip straight to a scene)
+- URL flags: `?debug=1` (hurtboxes, hitboxes, states, FPS), `?scene=Fight` (skip straight to a scene)
+- Sprite tooling: `docs/SPRITES.md` (format + AI prompting guide), packer at http://localhost:5173/tools/sprite-packer.html
 
 ## Layout
 
@@ -39,6 +40,15 @@ Live class demo: **Wed Dec 9, 2026, 2pm**. Stability beats features. Full requir
 7. **Asset manifest** `apps/client/src/data/assets.json` maps character → animation → sheet path + frame count + fps.
    Missing assets must fall back to rectangles, never crash.
 
+## Product decisions
+
+- **Single player vs CPU only** (Azim, Dec 8). No 2P local for now. One control set: WASD+F/G/H/R or
+  arrows+J/K/L/; (both work). The engine stays 2-slot, so 2P/online can return later.
+- Bot = rule-based state machine in `apps/client/src/input/bot.ts` (no ML). Easy/Normal profiles.
+- Hold **down = crouching block** (also the "crouch"). **Down+kick = sweep** (knockdown). Down+jump = drop through.
+- Default arena "The Odyssey" (`render/backdrop.ts`): procedural synthwave night showing all three lives
+  on the horizon. Per-character arenas are still a step-7 item.
+
 ## Engine conventions
 
 - Units: px, px/tick, px/tick², ticks. y grows downward. Fighter `x,y` = feet (bottom-center).
@@ -46,6 +56,10 @@ Live class demo: **Wed Dec 9, 2026, 2pm**. Stability beats features. Full requir
 - Stage edges are walls. Fighters push each other apart (deterministic tie-break by slot).
 - Grounded fighters auto-face the opponent; airborne fighters keep facing.
 - Client runs the engine with an accumulator (max 4 ticks/frame) and wraps `step` in try/catch to keep the demo alive.
+- Match flow lives in the engine (`match.ts`): intro → fight → roundEnd → matchEnd; rules in `data/rules.json`.
+- Hit-pause is engine state (`hitstop`), so animations freeze with it. `events` on each state are for the
+  renderer only (sparks, shake, sound) and must never be read by the sim.
+- Sprite frames are chosen from `stateFrame` (not wall-clock), attacks stretch their strip over the move's duration.
 
 ## Working agreements
 
@@ -60,11 +74,11 @@ Live class demo: **Wed Dec 9, 2026, 2pm**. Stability beats features. Full requir
 
 - [x] 1. Monorepo scaffold, title screen, CLAUDE.md
 - [x] 2. Engine: movement, gravity, double jump, one-way platforms, walls, facing, pushboxes, tests
-- [ ] 3. Punch/kick/block, hit/hurtboxes, damage, hitstun, knockback, HP, KO, timer, best of 3
+- [x] 3. Punch/kick/sweep/block, hit/hurtboxes, damage, hitstun, knockback, knockdown/getup, HP, KO, timer, best of 3, hit-pause
 - [ ] 4. Character data and specials
-- [ ] 5. Menu flow
-- [ ] 6. Bot AI
-- [ ] 7. Juice, sound, arenas
-- [ ] 8. Asset manifest and sprite renderer
+- [~] 5. Menu flow: title doubles as life + difficulty picker; win overlay with life message + rematch. No name entry yet.
+- [x] 6. Bot AI (Easy/Normal)
+- [~] 7. Juice done (sparks, shake, flash, dust, damage trail); backdrop done; **no sound yet**; per-character arenas not done
+- [x] 8. Asset manifest + sprite renderer + sprite packer tool
 - [ ] 9. Deploy
 - [ ] 10. Stretch: online, admin, debug overlay

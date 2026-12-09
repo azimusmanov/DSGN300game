@@ -7,27 +7,20 @@ const K = Phaser.Input.Keyboard.KeyCodes;
 /** Every action can have several keys (e.g. Numpad 1 OR J for P2 punch). */
 export type KeyBindings = Record<keyof InputFrame, number[]>;
 
-export const P1_KEYS: KeyBindings = {
-  left: [K.A],
-  right: [K.D],
-  up: [K.W],
-  down: [K.S],
-  punch: [K.F],
-  kick: [K.G],
-  special1: [K.H],
-  special2: [K.R],
-};
-
-export const P2_KEYS: KeyBindings = {
-  left: [K.LEFT],
-  right: [K.RIGHT],
-  up: [K.UP],
-  down: [K.DOWN],
-  // Numpad, plus J/K/L/; as a fallback for laptops without a numpad.
-  punch: [K.NUMPAD_ONE, K.J],
-  kick: [K.NUMPAD_TWO, K.K],
-  special1: [K.NUMPAD_THREE, K.L],
-  special2: [K.NUMPAD_ZERO, K.SEMICOLON, K.SEMICOLON_FIREFOX],
+/**
+ * One human player (vs the bot). Both hands work: WASD + F/G/H/R, or
+ * arrows + J/K/L/; (and numpad 1/2/3/0). Two-player local can come back by
+ * splitting these into two binding sets; the engine already supports it.
+ */
+export const PLAYER_KEYS: KeyBindings = {
+  left: [K.A, K.LEFT],
+  right: [K.D, K.RIGHT],
+  up: [K.W, K.UP, K.SPACE],
+  down: [K.S, K.DOWN],
+  punch: [K.F, K.J, K.NUMPAD_ONE],
+  kick: [K.G, K.K, K.NUMPAD_TWO],
+  special1: [K.H, K.L, K.NUMPAD_THREE],
+  special2: [K.R, K.SEMICOLON, K.SEMICOLON_FIREFOX, K.NUMPAD_ZERO],
 };
 
 /**

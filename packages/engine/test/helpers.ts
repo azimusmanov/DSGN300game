@@ -22,7 +22,7 @@ export function run(
 
 /** A match with P2 parked far right so it doesn't interfere, and P1 placed at (x, y). */
 export function soloMatch(x = 240, y?: number): MatchState {
-  const s = createMatch({ p1: 'standard', p2: 'pioneer' });
+  const s = createMatch({ p1: 'standard', p2: 'pioneer', skipIntro: true });
   s.fighters[0].x = x;
   if (y !== undefined) s.fighters[0].y = y;
   s.fighters[1].x = s.stage.width - 30;
