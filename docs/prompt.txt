@@ -1,0 +1,37 @@
+THREE LIVES · sprite prompts
+Attach your reference photo, paste BATCH 1. When you like the result, paste BATCH 2 in the same chat.
+Then drop each sheet into the sprite packer (localhost:5173/tools/sprite-packer.html) with
+"split sheets" on, type the pose names in order, and download each pose.
+
+
+===== BATCH 1 =====  (packer pose names: idle,punch,kick,block,victory)
+
+Turn the person in this photo into a pixel art fighting game character, wearing exactly the same outfit as in the photo.
+
+Make ONE image with 5 poses of the same character in a single row, evenly spaced with lots of empty space between them, all the same size, all facing right, full body with feet on the same baseline:
+1. fighting stance, fists up
+2. straight punch, arm fully extended
+3. side kick, leg straight out at waist height
+4. crouching low, forearms up to block
+5. victory pose, celebrating
+
+Style: 16-bit arcade fighting game sprite, chunky visible pixels, 1-pixel dark outline, about 16 colors, simple two-tone shading. Keep his face, hair and skin tone recognizable from the photo.
+
+Plain solid bright green (#00FF00) background. No shadows, no text, no labels, no scenery.
+
+
+===== BATCH 2 =====  (packer pose names: hit,knockdown,jump,walk,sweep)
+
+Same character, same outfit, same style, same size, same green background. One image, 5 poses in a single row, evenly spaced with lots of empty space between them, all facing right, feet on the same baseline:
+1. getting hit, recoiling backward, eyes squeezed shut, comedic expression
+2. knocked down, lying flat on his back on the floor, dazed
+3. jumping, knees tucked up
+4. walking forward in a fighting stance, mid-stride
+5. low leg sweep: crouched on one hand, one leg sweeping along the floor
+
+
+===== OPTIONAL: different outfit per life =====
+Replace "wearing exactly the same outfit as in the photo" in BATCH 1 with one of these:
+- Standard Plan: wearing a red basketball jersey with "USMANOV #1", grey dress slacks, holding a brown briefcase
+- Side Quest: wearing a puffy cyan Arctic parka, big over-ear headphones around the neck, snow boots
+- Career Pioneer: wearing a black turtleneck, slim blue jeans, white sneakers, holding a glowing open laptop

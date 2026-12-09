@@ -7,6 +7,8 @@ import { spriteSetFor, type SpriteSet } from './spriteManifest';
 import { addText } from './text';
 
 const SLOT_COLORS = ['#ffd23f', '#ff6b6b'];
+/** Outline glow per player so dark outfits stay readable on the night stage. */
+const SLOT_GLOW = [0xffd23f, 0xff6b6b];
 const SLOT_TAGS = ['YOU', 'CPU'];
 
 /** Which animation to show for each engine state (with fallbacks if a sheet is missing). */
@@ -107,6 +109,13 @@ export class FighterSprite {
         .setScale(this.sprites.scale)
         .setDepth(11);
       for (const o of [this.body, this.limb, this.eye, this.label]) o.setVisible(false);
+      try {
+        // WebGL-only effect; on the Canvas renderer preFX is null and we just skip it.
+        this.sprite.preFX?.setPadding(4);
+        this.sprite.preFX?.addGlow(SLOT_GLOW[fighter.slot] ?? 0xffffff, 1.6, 0, false, 0.1, 6);
+      } catch {
+        /* cosmetic only */
+      }
     }
   }
 

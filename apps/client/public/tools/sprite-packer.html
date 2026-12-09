@@ -64,6 +64,11 @@
         1. Frames (one image per frame; sorted by file name, so name them 01.png, 02.png…)
       </legend>
       <input id="files" type="file" accept="image/*" multiple />
+      <br />
+      <label
+        ><input id="split" type="checkbox" checked /> <b>split sheets</b>: an image with several
+        poses side by side (separated by background) becomes one frame per pose</label
+      >
     </fieldset>
 
     <fieldset>
@@ -76,6 +81,11 @@
       >
       <label><input type="radio" name="bg" value="corner" /> Use top-left pixel's color</label>
       <label><input type="radio" name="bg" value="alpha" /> Already transparent</label>
+      <br />
+      <label
+        ><input id="despill" type="checkbox" checked /> remove green fringe (turn off if the
+        character wears green)</label
+      >
     </fieldset>
 
     <fieldset>
@@ -105,6 +115,13 @@
       <legend>4. Export</legend>
       <label>file name <input id="name" value="idle.png" /></label>
       <button id="download">Download strip</button>
+      <br /><br />
+      <label
+        >pose names, left to right
+        <input id="names" size="60" value="idle,punch,kick,block,victory"
+      /></label>
+      <button id="downloadEach">Download each pose as its own PNG</button>
+      <span class="small">(one 96×96 file per pose, e.g. idle.png, punch.png…)</span>
       <span class="small"
         >→ save to
         <code>apps/client/public/assets/sprites/&lt;character&gt;/&lt;name&gt;</code></span
@@ -119,6 +136,7 @@
       const $ = (id) => document.getElementById(id);
       let images = [];
       let strip = null;
+      let frames = [];
 
       $('files').addEventListener('change', async (e) => {
         const files = [...e.target.files].sort((a, b) =>
@@ -127,7 +145,7 @@
         images = await Promise.all(files.map(loadImage));
         render();
       });
-      for (const id of ['keyColor', 'tol', 'height', 'smooth', 'flip'])
+      for (const id of ['keyColor', 'tol', 'height', 'smooth', 'flip', 'split', 'despill'])
         $(id).addEventListener('input', render);
       document
         .querySelectorAll('input[name=bg], input[name=fit]')
@@ -139,6 +157,22 @@
         a.download = $('name').value || 'sprite.png';
         a.href = strip.toDataURL('image/png');
         a.click();
+      });
+
+      $('downloadEach').addEventListener('click', async () => {
+        if (!frames.length) return alert('Load some frames first.');
+        const names = $('names')
+          .value.split(',')
+          .map((n) => n.trim())
+          .filter(Boolean);
+        for (let i = 0; i < frames.length; i++) {
+          const a = document.createElement('a');
+          const name = names[i] || `pose${i + 1}`;
+          a.download = name.endsWith('.png') ? name : `${name}.png`;
+          a.href = frames[i].toDataURL('image/png');
+          a.click();
+          await new Promise((r) => setTimeout(r, 250)); // browsers drop rapid-fire downloads
+        }
       });
 
       function loadImage(file) {
@@ -155,11 +189,11 @@
         return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
       }
 
-      /** Remove the background and return { canvas, bbox, footX } for one source image. */
-      function prepare(img) {
+      /** Draw an image to a canvas with the background removed. */
+      function keyed(img) {
         const c = document.createElement('canvas');
-        c.width = img.naturalWidth;
-        c.height = img.naturalHeight;
+        c.width = img.naturalWidth || img.width;
+        c.height = img.naturalHeight || img.height;
         const ctx = c.getContext('2d');
         ctx.drawImage(img, 0, 0);
         const data = ctx.getImageData(0, 0, c.width, c.height);
@@ -176,8 +210,70 @@
               Math.abs(px[i + 2] - key[2]);
             if (d <= tol) px[i + 3] = 0;
           }
-          ctx.putImageData(data, 0, 0);
         }
+        if ($('despill').checked) {
+          // Edge pixels blended with the green screen: clamp green to the brighter of red/blue,
+          // and drop pixels that are still mostly green.
+          for (let i = 0; i < px.length; i += 4) {
+            if (px[i + 3] === 0) continue;
+            const r = px[i],
+              g = px[i + 1],
+              b = px[i + 2];
+            const limit = Math.max(r, b);
+            if (g > limit) {
+              if (g - limit > 80 && g > 120) px[i + 3] = 0;
+              else px[i + 1] = limit;
+            }
+          }
+        }
+        ctx.putImageData(data, 0, 0);
+        return c;
+      }
+
+      /**
+       * Split a keyed sheet into one canvas per pose: columns with no visible pixels
+       * (wider than a small gap) separate poses. Specks and stray pixels are ignored.
+       */
+      function splitSheet(c) {
+        const px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+        const minPerColumn = Math.max(2, Math.round(c.height * 0.004));
+        const minGap = Math.max(6, Math.round(c.width * 0.006));
+        const occupied = [];
+        for (let x = 0; x < c.width; x++) {
+          let n = 0;
+          for (let y = 0; y < c.height; y++) if (px[(y * c.width + x) * 4 + 3] > 40) n++;
+          occupied.push(n >= minPerColumn);
+        }
+        const runs = [];
+        let start = -1,
+          lastOn = -1;
+        for (let x = 0; x <= c.width; x++) {
+          const on = x < c.width && occupied[x];
+          if (on) {
+            if (start < 0) start = x;
+            lastOn = x;
+          } else if (start >= 0 && x - lastOn > minGap) {
+            runs.push([start, lastOn]);
+            start = -1;
+          }
+        }
+        if (start >= 0) runs.push([start, lastOn]);
+        return runs
+          .filter(([a, b]) => b - a > c.width * 0.02)
+          .map(([a, b]) => {
+            const piece = document.createElement('canvas');
+            piece.width = b - a + 1;
+            piece.height = c.height;
+            piece
+              .getContext('2d')
+              .drawImage(c, a, 0, piece.width, c.height, 0, 0, piece.width, c.height);
+            return piece;
+          });
+      }
+
+      /** Return { canvas, bbox, footX } for one already-keyed pose canvas. */
+      function prepare(c) {
+        const px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
         // Bounding box of visible pixels
         let minX = c.width,
           minY = c.height,
@@ -217,7 +313,9 @@
 
       function render() {
         const log = [];
-        const prepared = images.map(prepare).filter(Boolean);
+        const keyedImages = images.map(keyed);
+        const poses = $('split').checked ? keyedImages.flatMap(splitSheet) : keyedImages;
+        const prepared = poses.map(prepare).filter(Boolean);
         if (!prepared.length) {
           $('log').textContent = images.length
             ? 'No visible pixels after background removal. Lower the tolerance?'
@@ -230,6 +328,7 @@
         const perFrame = document.querySelector('input[name=fit]:checked').value === 'each';
         const flip = $('flip').checked;
 
+        frames = [];
         strip = document.createElement('canvas');
         strip.width = FRAME * prepared.length;
         strip.height = FRAME;
@@ -262,6 +361,11 @@
             Math.round(dh),
           );
           sctx.restore();
+          const single = document.createElement('canvas');
+          single.width = FRAME;
+          single.height = FRAME;
+          single.getContext('2d').drawImage(strip, i * FRAME, 0, FRAME, FRAME, 0, 0, FRAME, FRAME);
+          frames[i] = single;
           if (dw > FRAME)
             log.push(
               `frame ${i + 1}: ${Math.round(dw)}px wide, clipped at the frame edges (that's OK for attacks).`,
