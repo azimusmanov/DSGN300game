@@ -32,9 +32,9 @@ Same character, same outfit, same style, same size, same green background. One i
 
 ===== OPTIONAL: different outfit per life =====
 Replace "wearing exactly the same outfit as in the photo" in BATCH 1 with one of these:
-- Standard Plan: wearing a red basketball jersey with "USMANOV #1", grey dress slacks, holding a brown briefcase
-- Side Quest: wearing a puffy cyan Arctic parka, big over-ear headphones around the neck, snow boots
-- Career Pioneer: wearing a black turtleneck, slim blue jeans, white sneakers, holding a glowing open laptop
+- Standard Plan: wearing a white hoodie with the hood down, grey cargo pants, white low-top sneakers
+- Side Quest: wearing black clothes, a black basketball jersey with patches, white skull-style face paint
+- Career Pioneer: wearing a tailored dark suit, a shiny gold watch, polished dress shoes
 
 
 ===== PORTRAITS (title screen) =====
