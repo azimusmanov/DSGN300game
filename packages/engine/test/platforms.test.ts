@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { step } from '../src/step';
-import stage from '../src/data/stage.json';
+import stage from '../src/data/stages/odyssey.json';
 import { inp, NONE, run, runUntilGrounded, soloMatch } from './helpers';
 
 const left = stage.platforms[0];

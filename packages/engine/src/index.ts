@@ -1,6 +1,7 @@
 export * from './types';
 export * from './rng';
 export * from './characters';
+export * from './stages';
 export { bodyRect, rectsOverlap, platformUnder } from './collision';
 export { activeHitbox, hitboxRect } from './combat';
 export { createFighter, sanitizeInput, isControllable } from './fighter';

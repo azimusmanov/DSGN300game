@@ -219,5 +219,9 @@
     "width": 192,
     "height": 256,
     "path": "assets/portraits/"
+  },
+  "stages": {
+    "_doc": "Optional stage backgrounds: 960x540 PNG per stage id (backyard, show, office, odyssey). Replaces the code-drawn scenery; platforms are still drawn on top.",
+    "path": "assets/stages/"
   }
 }

@@ -75,6 +75,7 @@ export interface PlatformDef {
 
 export interface StageDef {
   id: string;
+  name?: string;
   width: number;
   height: number;
   groundY: number;

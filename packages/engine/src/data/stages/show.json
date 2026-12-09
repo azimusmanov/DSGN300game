@@ -1,0 +1,32 @@
+{
+  "_units": "Platform x is the left edge, y is the top surface (feet stand at y). The world is 960x540; y grows downward. Single jump reaches ~165px above where you stand; double jump ~270px.",
+  "_layout": "4 platforms: two high balconies, two low speaker stacks.",
+  "id": "show",
+  "name": "The Show",
+  "width": 960,
+  "height": 540,
+  "groundY": 470,
+  "spawnX": [240, 720],
+  "platforms": [
+    {
+      "x": 30,
+      "y": 245,
+      "w": 190
+    },
+    {
+      "x": 740,
+      "y": 245,
+      "w": 190
+    },
+    {
+      "x": 255,
+      "y": 362,
+      "w": 120
+    },
+    {
+      "x": 585,
+      "y": 362,
+      "w": 120
+    }
+  ]
+}

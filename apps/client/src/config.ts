@@ -9,5 +9,7 @@ export const DEBUG = params.get('debug') === '1';
 
 /** `?scene=Fight` jumps straight to a scene (dev shortcut). */
 export const START_SCENE = params.get('scene');
+/** `?stage=office` picks the stage when jumping straight to the fight (dev shortcut). */
+export const DEV_STAGE = params.get('stage');
 
 export const FONT = '"Courier New", Courier, monospace';

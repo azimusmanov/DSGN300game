@@ -67,6 +67,12 @@ Small pose choices make the three lives feel different even with the same moves:
 | Victory  | thumbs up, tired smile               | mic drop / arms out                | adjusting cufflinks, unimpressed |
 | Hit face | "ow, my back"                        | shocked                            | offended                         |
 
+### Stage backgrounds (optional)
+
+Stages are drawn in code, so these are pure upgrades: a 960×540 PNG at
+`apps/client/public/assets/stages/<backyard|show|office|odyssey>.png` replaces the drawn scenery
+(ground line at y=470). Platforms are still drawn on top, so keep those areas uncluttered.
+
 ## Order of work
 
 1. Tier 1 for **all three** lives (21 images). Stop here if time runs out: the demo looks complete.

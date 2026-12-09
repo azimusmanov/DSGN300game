@@ -23,7 +23,28 @@ Status markers: ✅ built · 🛠 planned (agreed, not built yet) · 💡 propos
 
 Data: `rules.json` (`roundsToWin`, `maxRounds`, `roundSeconds`, `introTicks`, `roundEndTicks`).
 
-## 2. Controls ✅
+## 1b. Screens and stages ✅
+
+**Flow:** Title ("PRESS ENTER") → **Character select** (life + CPU difficulty) → **Stage select**
+→ Fight → result (ENTER = rematch on the same stage, ESC = title). ESC on a select screen goes back one screen.
+
+**Stages:** one home stage per life, a neutral one, and Random. Each has a different layout.
+
+| Stage        | Home of        | Look                                                                                      | Layout                                                          |
+| ------------ | -------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| The Backyard | Standard Plan  | cloudy suburb, main house, beach and ocean behind                                         | 3 (low center deck, two higher sides)                           |
+| The Show     | Side Quest     | ornate ballroom concert (inspired by Chicago's Aragon Ballroom): strobes, curtains, crowd | **4** (two balconies, two speaker stacks)                       |
+| The Office   | Career Pioneer | sleek skyscraper hallway above Manhattan: glass doors, rug, couch                         | **0** (flat)                                                    |
+| The Odyssey  | nobody         | synthwave night, all three lives on the horizon                                           | 3 (two sides, one high center)                                  |
+| ? Random     |                |                                                                                           | ENTER spins a 3 s roulette that slows down and lands on a stage |
+
+- On stage select, the background is a **live preview** of the highlighted stage. The cards show
+  a mini painting plus the real platform layout.
+- Collision data: `packages/engine/src/data/stages/<id>.json`. Visuals:
+  `apps/client/src/render/stages/<id>.ts` (drawn in code). An optional 960×540 PNG at
+  `apps/client/public/assets/stages/<id>.png` replaces the drawn scenery; platforms are still
+  drawn on top.
+- Every platform must be reachable: within ~250 px above the ground or a lower platform (tested).
 
 One player. Both hands work.
 
@@ -199,4 +220,4 @@ player swings).
 ## 10. Not planned (to keep the demo stable)
 
 Supers or meter, motion inputs, throws other than Dad Strength, air dashes, ring-outs, items,
-2-player local (the engine supports it; the UI doesn't), online play (stretch goal).
+2-player local (the engine supports it; the UI doesn't), online play (stretch goal), stage hazards.

@@ -1,0 +1,11 @@
+{
+  "_units": "Platform x is the left edge, y is the top surface (feet stand at y). The world is 960x540; y grows downward. Single jump reaches ~165px above where you stand; double jump ~270px.",
+  "_layout": "No platforms: a flat ground fight.",
+  "id": "office",
+  "name": "The Office",
+  "width": 960,
+  "height": 540,
+  "groundY": 470,
+  "spawnX": [240, 720],
+  "platforms": []
+}

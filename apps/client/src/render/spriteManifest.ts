@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
+import { STAGE_IDS } from '@three-lives/engine';
 import manifestJson from '../data/assets.json';
+import { stageImageKey } from './stages/base';
 
 /**
  * Reads data/assets.json and queues every sprite strip for loading.
@@ -23,6 +25,7 @@ interface Manifest {
   frameHeight: number;
   characters: Record<string, CharacterSprites>;
   portraits?: { width: number; height: number; path: string };
+  stages?: { path: string };
 }
 
 const manifest = manifestJson as unknown as Manifest;
@@ -37,6 +40,11 @@ export const PORTRAIT_HEIGHT = manifest.portraits?.height ?? 256;
 export function queueSpriteLoads(scene: Phaser.Scene): void {
   const { frameWidth, frameHeight } = manifest;
   const portraitPath = manifest.portraits?.path ?? 'assets/portraits/';
+  const stagePath = manifest.stages?.path ?? 'assets/stages/';
+  for (const id of STAGE_IDS) {
+    const key = stageImageKey(id);
+    if (!scene.textures.exists(key)) scene.load.image(key, `${stagePath}${id}.png`);
+  }
   for (const charId of Object.keys(manifest.characters ?? {})) {
     const key = portraitKey(charId);
     if (!scene.textures.exists(key)) scene.load.image(key, `${portraitPath}${charId}.png`);

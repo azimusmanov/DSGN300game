@@ -8,10 +8,10 @@ import {
   step,
   TICK_MS,
 } from '@three-lives/engine';
-import { DEBUG, GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { DEBUG, DEV_STAGE, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { BotInput, type BotDifficulty } from '../input/bot';
 import { KeyboardInput, PLAYER_KEYS } from '../input/keyboard';
-import { StageBackdrop } from '../render/backdrop';
+import { addScreenOverlays, createBackdrop, type Backdrop } from '../render/stages';
 import { DRAW_LINE, lookFor } from '../render/characterLook';
 import { Effects } from '../render/effects';
 import { FighterSprite } from '../render/fighterSprite';
@@ -25,9 +25,15 @@ export interface FightConfig {
   player: string;
   bot: string;
   difficulty: BotDifficulty;
+  stage: string;
 }
 
-const DEFAULT_CONFIG: FightConfig = { player: 'standard', bot: 'pioneer', difficulty: 'normal' };
+const DEFAULT_CONFIG: FightConfig = {
+  player: 'sidequest',
+  bot: 'pioneer',
+  difficulty: 'normal',
+  stage: DEV_STAGE ?? 'odyssey',
+};
 
 /**
  * You vs the CPU.
@@ -43,7 +49,7 @@ export class FightScene extends Phaser.Scene {
   private keyboard!: KeyboardInput;
   private bot!: BotInput;
   private views!: [FighterSprite, FighterSprite];
-  private backdrop!: StageBackdrop;
+  private backdrop!: Backdrop;
   private effects!: Effects;
   private hud!: Hud;
   private names: [string, string] = ['YOU', 'CPU'];
@@ -62,12 +68,13 @@ export class FightScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.state = createMatch({ p1: this.cfg.player, p2: this.cfg.bot });
+    this.state = createMatch({ p1: this.cfg.player, p2: this.cfg.bot, stageId: this.cfg.stage });
     this.accumulator = 0;
     this.resultShown = false;
     this.names = ['YOU', `CPU (${this.cfg.difficulty.toUpperCase()})`];
 
-    this.backdrop = new StageBackdrop(this, this.state.stage);
+    this.backdrop = createBackdrop(this, this.state.stage);
+    addScreenOverlays(this);
     this.effects = new Effects(this);
     this.keyboard = new KeyboardInput(this, PLAYER_KEYS);
     this.bot = new BotInput(1, this.cfg.difficulty);
@@ -84,12 +91,14 @@ export class FightScene extends Phaser.Scene {
       'MOVE A/D or ←/→ · JUMP W/↑ · BLOCK S/↓ · PUNCH F/J · KICK G/K · SWEEP ↓+KICK · ESC MENU',
       {
         fontSize: '12px',
-        color: '#cfcfe6',
+        color: '#ffffff',
+        stroke: '#000000',
+        strokeThickness: 3,
       },
     )
       .setOrigin(0.5, 1)
       .setDepth(60)
-      .setAlpha(0.8);
+      .setAlpha(0.85);
 
     if (DEBUG) {
       this.debugGfx = this.add.graphics().setDepth(100);

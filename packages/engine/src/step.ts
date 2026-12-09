@@ -2,21 +2,14 @@ import { resolveHits } from './combat';
 import { separateFighters } from './collision';
 import { createFighter, sanitizeInput, updateFacing, updateFighter } from './fighter';
 import { updateMatchFlow } from './match';
+import { DEFAULT_STAGE_ID, getStage } from './stages';
 import type { FighterState, InputFrame, MatchRules, MatchState, StageDef } from './types';
 import rulesData from './data/rules.json';
-import stageData from './data/stage.json';
 
 export const TICK_RATE = 60;
 export const TICK_MS = 1000 / TICK_RATE;
 
-export const DEFAULT_STAGE: StageDef = Object.freeze({
-  id: stageData.id,
-  width: stageData.width,
-  height: stageData.height,
-  groundY: stageData.groundY,
-  spawnX: [stageData.spawnX[0] ?? 240, stageData.spawnX[1] ?? 720],
-  platforms: stageData.platforms.map((p) => ({ x: p.x, y: p.y, w: p.w })),
-}) as StageDef;
+export const DEFAULT_STAGE: StageDef = getStage(DEFAULT_STAGE_ID);
 
 export const DEFAULT_RULES: MatchRules = Object.freeze({
   roundsToWin: rulesData.roundsToWin,
@@ -30,6 +23,8 @@ export interface CreateMatchOptions {
   p1: string;
   p2: string;
   stage?: StageDef;
+  /** Alternative to `stage`: look a stage up by id (unknown ids → default). */
+  stageId?: string;
   rules?: Partial<MatchRules>;
   seed?: number;
   /** Start in the 'fight' phase (tests and sandboxes). */
@@ -37,7 +32,7 @@ export interface CreateMatchOptions {
 }
 
 export function createMatch(opts: CreateMatchOptions): MatchState {
-  const stage = opts.stage ?? DEFAULT_STAGE;
+  const stage = opts.stage ?? (opts.stageId ? getStage(opts.stageId) : DEFAULT_STAGE);
   const rules = { ...DEFAULT_RULES, ...opts.rules };
   return {
     tick: 0,

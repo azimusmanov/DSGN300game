@@ -12,7 +12,7 @@ Character concepts/moves from Azim: [docs/character_info.txt](docs/character_inf
 - `pnpm build`: typecheck engine + typecheck and build client (`apps/client/dist`)
 - `pnpm test`: engine tests (Vitest)
 - `pnpm lint` / `pnpm format`
-- URL flags: `?debug=1` (hurtboxes, hitboxes, states, FPS), `?scene=Fight` (skip straight to a scene)
+- URL flags: `?debug=1` (hurtboxes, hitboxes, states, FPS), `?scene=Fight` (skip straight to a scene), `?stage=office` (stage when skipping to Fight)
 - Sprite tooling: `docs/SPRITES.md` (format + AI prompting guide), `docs/ASSETS.md` (art checklist), `docs/prompt.txt`,
   packer at http://localhost:5173/tools/sprite-packer.html (presets: sprite 96×96, portrait 192×256)
 
@@ -51,8 +51,9 @@ Character concepts/moves from Azim: [docs/character_info.txt](docs/character_inf
 - Hold **down = crouching block** (also the "crouch"). **Down+kick = sweep** (knockdown). Down+jump = drop through.
 - Combos: hits that connect can be chain-cancelled; the 3rd hit in a row always knocks down (max 3-hit combos).
 - Specials (planned): one special button, ↓+special = alt; templates + cooldowns; per-use damage roll via seeded RNG.
-- Default arena "The Odyssey" (`render/backdrop.ts`): procedural synthwave night showing all three lives
-  on the horizon. Per-character arenas are still a step-7 item.
+- Screens: Title → CharSelect → StageSelect → Fight. Stages: backyard (3 platforms), show (4), office (0),
+  odyssey (3), plus Random roulette. Engine data `data/stages/*.json`; visuals `render/stages/*.ts` (code-drawn,
+  optional PNG override in `public/assets/stages/<id>.png`). Backdrops track their objects so they can be swapped live.
 
 ## Engine conventions
 

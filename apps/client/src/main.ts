@@ -3,6 +3,8 @@ import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { BootScene } from './scenes/Boot';
 import { TitleScene } from './scenes/Title';
 import { FightScene } from './scenes/Fight';
+import { CharSelectScene } from './scenes/CharSelect';
+import { StageSelectScene } from './scenes/StageSelect';
 
 new Phaser.Game({
   type: Phaser.AUTO,
@@ -16,5 +18,5 @@ new Phaser.Game({
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [BootScene, TitleScene, FightScene],
+  scene: [BootScene, TitleScene, CharSelectScene, StageSelectScene, FightScene],
 });
