@@ -1,0 +1,97 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\definecolor{nu}{HTML}{4E2A84}
+\definecolor{lav}{HTML}{EDE6F7}
+\definecolor{sky}{HTML}{E4F2FB}
+\definecolor{sand}{HTML}{FBF3E2}
+\definecolor{mint}{HTML}{E5F6EC}
+\tikzset{
+  box/.style={draw=nu, line width=1pt, rounded corners=4pt, align=left, inner sep=6pt, font=\small},
+  hd/.style={font=\bfseries\normalsize, text=nu},
+  fn/.style={font=\ttfamily\footnotesize, align=left},
+  arr/.style={-{Stealth[length=7pt]}, line width=1.1pt, draw=nu},
+  lab/.style={font=\footnotesize\itshape, fill=white, inner sep=2pt, align=center},
+}
+\begin{document}
+\begin{tikzpicture}[node distance=10mm and 12mm]
+
+\node[hd] (title) {THREE LIVES \,--\, system architecture};
+
+% ---------------- Browser client ----------------
+\node[box, fill=sky, below=6mm of title, xshift=-58mm, text width=96mm] (client) {%
+{\bfseries\color{nu} Browser client} \hfill \texttt{apps/client} (Phaser 3 + Vite)\\[3pt]
+\textbf{Scenes:} Boot $\rightarrow$ Title $\rightarrow$ NameEntry $\rightarrow$ CharSelect $\rightarrow$ StageSelect $\rightarrow$ Fight $\rightarrow$ Ending\\
+\phantom{\textbf{Scenes:}} + Options, Controls, Online (lobby), DevMenu\\[3pt]
+\textbf{Input:} \texttt{KeyboardInput.read()} (keyboard)~\textbar~\texttt{BotInput.read()} (CPU)\\
+\phantom{\textbf{Input:}} \texttt{online.pushLocal()} / \texttt{online.inputsFor()} (network)\\[3pt]
+\textbf{Fight loop:} \texttt{update()} $\rightarrow$ \texttt{readInputs()} $\rightarrow$ \texttt{safeStep()} $\rightarrow$ \texttt{renderState()}\\
+\phantom{\textbf{Fight loop:}} online: \texttt{updateOnline()} (lockstep, 4-frame input delay)\\[3pt]
+\textbf{Render (reads state only):} \texttt{FighterSprite}, \texttt{Hud}, \texttt{ProjectileView},\\
+\texttt{PickupView}, \texttt{Effects} (pooled), \texttt{createBackdrop()}, \texttt{addControlsOverlay()}\\[3pt]
+\textbf{Audio:} \texttt{audio.music() / ambience() / sfx() / voice() / powerup() / hitYell()}\\[3pt]
+\textbf{Data:} \texttt{assets.json}, \texttt{endings.json}, \texttt{settings.ts} (localStorage)
+};
+
+% ---------------- Engine ----------------
+\node[box, fill=lav, right=26mm of client, text width=72mm] (engine) {%
+{\bfseries\color{nu} Game engine} \hfill \texttt{packages/engine}\\
+{\footnotesize pure TypeScript, deterministic, no Phaser}\\[3pt]
+\texttt{createMatch(opts)} \;$\rightarrow$\; \texttt{MatchState}\\
+\texttt{step(state, [in1, in2])} \;at 60 Hz:\\
+\quad \texttt{updateFacing}, \texttt{updateFighter}\\
+\quad \texttt{separateFighters}, \texttt{findLanding}\\
+\quad \texttt{spawnProjectiles}, \texttt{resolveHits}\\
+\quad \texttt{applyHitFrom}, \texttt{updateProjectiles}\\
+\quad \texttt{updatePickups}, \texttt{updateMatchFlow}\\[3pt]
+\texttt{nextRandom / nextInt} (seeded RNG in state)\\
+\texttt{sanitizeInput}, \texttt{getCharacterStats}, \texttt{getStage}\\[3pt]
+\textbf{Data:} \texttt{base.json}, \texttt{characters/*.json},\\
+\texttt{stages/*.json}, \texttt{powerups.json}\\
+\textbf{Tests:} 69 Vitest tests
+};
+
+% ---------------- Server ----------------
+\node[box, fill=sand, below=16mm of client, xshift=20mm, text width=82mm] (server) {%
+{\bfseries\color{nu} Online server} \hfill \texttt{apps/server/server.mjs}\\
+{\footnotesize Node + \texttt{ws}, Fly.io (Chicago, \texttt{ord})}\\[3pt]
+\textbf{Rooms:} \texttt{newCode()} (4-letter join code), \texttt{lobby()}, \texttt{leave()}\\
+\textbf{Messages:} \texttt{create}, \texttt{join}, \texttt{pick} (life / stage / ready),\\
+\phantom{\textbf{Messages:}} \texttt{start} (seed, chars, stage), \texttt{in} (relay), \texttt{back}, \texttt{ping}\\
+\textbf{Also serves} the built game (\texttt{apps/client/dist}) + \texttt{/health}
+};
+
+% ---------------- Player 2 ----------------
+\node[box, fill=sky, right=14mm of server, text width=44mm, align=center] (p2) {%
+{\bfseries\color{nu} Player 2's browser}\\
+same client + same engine\\
+(identical simulation)
+};
+
+% ---------------- Hosting note ----------------
+\node[box, fill=mint, below=8mm of server, text width=150mm, align=center] (host) {%
+\textbf{Hosting:} one Fly.io app = game files (HTTPS) + WebSocket (WSS) on the same address. \quad
+\textbf{Local dev:} Vite \texttt{:5173} + server \texttt{:8787}.\\
+Assets: sprites, stages, fx, audio in \texttt{public/assets}; music, covers and personal art stay local (gitignored).
+};
+
+% ---------------- Arrows ----------------
+\draw[arr] ([yshift=8mm]client.east) -- node[lab, above] {\texttt{InputFrame} $\times$2\\each tick} ([yshift=8mm]engine.west);
+\draw[arr] ([yshift=-8mm]engine.west) -- node[lab, below] {new \texttt{MatchState}\\+ \texttt{events}} ([yshift=-8mm]client.east);
+
+\coordinate (a1) at ($(client.south)+(-6mm,0)$);
+\coordinate (a2) at ($(client.south)+(22mm,0)$);
+\draw[arr] (a1) -- node[lab, left] {create / join / pick\\\texttt{in}: my input @ frame $f$} (a1 |- server.north);
+\draw[arr] (a2 |- server.north) -- node[lab, right] {lobby, \texttt{start}(seed)\\other's input @ $f$} (a2);
+
+\draw[arr] (server.east) -- node[lab, above] {relay \texttt{in}} (p2.west);
+\draw[arr] ([yshift=-6mm]p2.west) -- ([yshift=-6mm]server.east);
+
+\begin{scope}[on background layer]
+\node[fit=(title)(client)(engine)(server)(p2)(host), inner sep=6pt, fill=white] {};
+\end{scope}
+\end{tikzpicture}
+\end{document}
