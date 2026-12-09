@@ -9,6 +9,7 @@ import { addText, addTitle, GRADIENTS } from '../render/text';
 import { listenForDevCode } from '../dev';
 import { fadeIn, fadeTo } from '../render/transition';
 import { addControlsOverlay } from '../render/controls';
+import { displayName, loadSettings } from '../settings';
 
 /** "PRESS START" screen: logo + the three lives standing side by side. */
 export class TitleScene extends Phaser.Scene {
@@ -78,14 +79,25 @@ export class TitleScene extends Phaser.Scene {
 
     // Main menu: PLAY VS CPU (→ character select) and PLAY ONLINE (coming soon).
     const items = [
-      { label: 'PLAY VS CPU', go: () => fadeTo(this, 'NameEntry') },
+      // A saved name skips the name screen; CHANGE NAME is always there to edit it.
+      {
+        label: 'PLAY VS CPU',
+        go: () =>
+          loadSettings().playerName.trim()
+            ? fadeTo(this, 'CharSelect')
+            : fadeTo(this, 'NameEntry', { next: 'CharSelect' }),
+      },
       { label: 'OPTIONS', go: () => fadeTo(this, 'Options') },
       { label: 'CONTROLS', go: () => fadeTo(this, 'Controls') },
       { label: 'PLAY ONLINE', go: () => fadeTo(this, 'Online') },
+      {
+        label: loadSettings().playerName.trim() ? `CHANGE NAME (${displayName()})` : 'SET NAME',
+        go: () => fadeTo(this, 'NameEntry', { next: 'Title' }),
+      },
     ];
     let selected = 0;
     const texts = items.map((it, i) =>
-      addText(this, cx, 404 + i * 26, it.label, {
+      addText(this, cx, 396 + i * 25, it.label, {
         fontSize: i === 0 ? '30px' : '24px',
         fontStyle: 'bold',
         color: '#fff3d6',

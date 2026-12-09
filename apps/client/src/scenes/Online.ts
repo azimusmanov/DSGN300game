@@ -90,13 +90,14 @@ export class OnlineScene extends Phaser.Scene {
     const k = e.key;
     if (this.mode === 'menu') {
       if (k === 'ArrowUp' || k === 'ArrowDown')
-        this.menuIndex = (this.menuIndex + (k === 'ArrowUp' ? 2 : 1)) % 3;
+        this.menuIndex = (this.menuIndex + (k === 'ArrowUp' ? 3 : 1)) % 4;
       else if (k === 'Enter') {
         if (this.menuIndex === 0)
           this.connectThen(() =>
             online.send({ t: 'create', name: displayName(), char: 'standard' }),
           );
         else if (this.menuIndex === 1) this.mode = 'join';
+        else if (this.menuIndex === 2) fadeTo(this, 'NameEntry', { next: 'Online' });
         else fadeTo(this, 'Title');
       } else if (k === 'Escape') fadeTo(this, 'Title');
     } else if (this.mode === 'join') {
@@ -159,16 +160,16 @@ export class OnlineScene extends Phaser.Scene {
       );
 
     if (this.mode === 'menu') {
-      ['CREATE ROOM', 'JOIN ROOM', 'BACK'].forEach((s, i) =>
+      ['CREATE ROOM', 'JOIN ROOM', `CHANGE NAME (${displayName()})`, 'BACK'].forEach((s, i) =>
         txt(
           cx,
-          200 + i * 48,
+          180 + i * 44,
           (i === this.menuIndex ? '▶ ' : '  ') + s,
           i === this.menuIndex ? 28 : 24,
           i === this.menuIndex ? '#9fe0ff' : '#fff3d6',
         ),
       );
-      txt(cx, 380, `PLAYING AS ${displayName()}  ·  ↑/↓ CHOOSE  ·  ENTER`, 13, '#cbb8ff');
+      txt(cx, 390, `PLAYING AS ${displayName()}  ·  ↑/↓ CHOOSE  ·  ENTER`, 13, '#cbb8ff');
     } else if (this.mode === 'join') {
       txt(cx, 180, 'ENTER THE ROOM CODE', 22);
       txt(cx, 250, (this.code + '____').slice(0, 4).split('').join(' '), 48, '#7fffd4');

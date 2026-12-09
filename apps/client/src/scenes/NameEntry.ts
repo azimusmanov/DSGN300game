@@ -14,7 +14,10 @@ export class NameEntryScene extends Phaser.Scene {
     super('NameEntry');
   }
 
-  create(): void {
+  create(data?: { next?: string }): void {
+    // Where ENTER goes: character select (playing), back to the title, or the online lobby.
+    const next = data?.next ?? 'CharSelect';
+    const back = next === 'Online' ? 'Online' : 'Title';
     fadeIn(this);
     const cx = GAME_WIDTH / 2;
     this.backdrop = createMenuBackdrop(this);
@@ -46,8 +49,8 @@ export class NameEntryScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown', (e: KeyboardEvent) => {
       if (e.key === 'Enter') {
         saveSettings({ playerName: name.trim() });
-        fadeTo(this, 'CharSelect');
-      } else if (e.key === 'Escape') fadeTo(this, 'Title');
+        fadeTo(this, next);
+      } else if (e.key === 'Escape') fadeTo(this, back);
       else if (e.key === 'Backspace') name = name.slice(0, -1);
       else if (/^[a-z0-9 ]$/i.test(e.key) && name.length < NAME_MAX) name += e.key.toUpperCase();
       render();
