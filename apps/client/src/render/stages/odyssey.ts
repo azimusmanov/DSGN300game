@@ -198,6 +198,15 @@ export class OdysseyBackdrop extends Backdrop {
   }
 
   protected drawPlatform(p: PlatformDef): void {
+    if (this.usingImage) {
+      // The Castle: dark flagstone ledges with white etched edges (Lucy Bedroque linework).
+      const g = this.graphics(DEPTH.platforms);
+      g.fillStyle(0x140708, 0.95).fillRect(p.x, p.y, p.w, 14);
+      g.fillStyle(0x5a0f17, 0.9).fillRect(p.x, p.y + 10, p.w, 4);
+      g.lineStyle(1, 0xe8dcd8, 0.85).strokeRect(p.x + 0.5, p.y + 0.5, p.w - 1, 13);
+      for (let x = p.x + 18; x < p.x + p.w - 6; x += 26) g.lineBetween(x, p.y + 2, x - 4, p.y + 12);
+      return;
+    }
     const g = this.graphics(DEPTH.platforms);
     g.fillGradientStyle(0x7a3cff, 0x7a3cff, 0x7a3cff, 0x7a3cff, 0.35, 0.35, 0, 0);
     g.fillRect(p.x, p.y, p.w, 22);

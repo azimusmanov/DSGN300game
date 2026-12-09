@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { audio, MENU_MUSIC } from '../render/audio';
-import { getStage, STAGE_IDS } from '@three-lives/engine';
+import { getStage } from '@three-lives/engine';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { lookFor } from '../render/characterLook';
 import {
@@ -15,10 +15,15 @@ import { addText, addTitle, GRADIENTS } from '../render/text';
 import type { MatchSetup } from './CharSelect';
 import type { FightConfig } from './Fight';
 
-const THUMB_W = 94;
-const THUMB_H = 94;
-const CARD_Y = 428;
-const CARD_GAP = 112;
+/** Only the album-cover stages are selectable (Suburbs / City Hall stay in the engine). */
+const STAGE_IDS = ['show', 'odyssey', 'office', 'stoop', 'deathrace'] as const;
+/** Cover grid: 3 columns x 2 rows of square album covers; RANDOM is the 6th tile. */
+const THUMB_W = 112;
+const THUMB_H = 112;
+const COLS = 3;
+const GRID_TOP = 214;
+const COL_GAP = 150;
+const ROW_GAP = 150;
 const RANDOM = STAGE_IDS.length; // index of the "?" card
 const ROULETTE_MS = 3000;
 
@@ -69,7 +74,16 @@ export class StageSelectScene extends Phaser.Scene {
     // Readability bands
     this.add.rectangle(0, 0, GAME_WIDTH, 128, 0x000000, 0.55).setOrigin(0).setDepth(40);
     this.add
-      .rectangle(0, 374, GAME_WIDTH, GAME_HEIGHT - 374, 0x000000, 0.6)
+      .rectangle(
+        GAME_WIDTH / 2,
+        GRID_TOP + 125,
+        COLS * COL_GAP + 40,
+        2 * ROW_GAP + 24,
+        0x000000,
+        0.55,
+      )
+      .setOrigin(0.5)
+      .setDepth(45)
       .setOrigin(0)
       .setDepth(40);
 
@@ -98,7 +112,8 @@ export class StageSelectScene extends Phaser.Scene {
     // Cards
     const ids = [...STAGE_IDS, 'random'];
     ids.forEach((id, i) => {
-      const x = cx + (i - (ids.length - 1) / 2) * CARD_GAP;
+      const x = cx + ((i % COLS) - (COLS - 1) / 2) * COL_GAP;
+      const CARD_Y = GRID_TOP + Math.floor(i / COLS) * ROW_GAP + THUMB_H / 2;
       const frame = this.add
         .rectangle(x, CARD_Y, THUMB_W + 8, THUMB_H + 8, 0x000000, 1)
         .setStrokeStyle(3, 0x555566)
@@ -117,10 +132,10 @@ export class StageSelectScene extends Phaser.Scene {
       const label = addText(
         this,
         x,
-        CARD_Y + THUMB_H / 2 + 12,
+        CARD_Y + THUMB_H / 2 + 9,
         id === 'random' ? 'RANDOM' : STAGE_LOOKS[id].name,
         {
-          fontSize: '11px',
+          fontSize: '13px',
           fontStyle: 'bold',
           stroke: '#000000',
           strokeThickness: 3,
@@ -136,7 +151,7 @@ export class StageSelectScene extends Phaser.Scene {
       this.cards.push({ frame, art, label });
     });
 
-    addText(this, cx, GAME_HEIGHT - 10, '←/→ CHOOSE · ENTER FIGHT · ESC BACK', {
+    addText(this, cx, GAME_HEIGHT - 10, 'ARROWS CHOOSE · ENTER FIGHT · ESC BACK', {
       fontSize: '13px',
       color: '#cfcfe6',
     })
@@ -152,6 +167,10 @@ export class StageSelectScene extends Phaser.Scene {
     kb?.on('keydown-A', () => move(-1));
     kb?.on('keydown-RIGHT', () => move(1));
     kb?.on('keydown-D', () => move(1));
+    kb?.on('keydown-UP', () => move(-COLS));
+    kb?.on('keydown-W', () => move(-COLS));
+    kb?.on('keydown-DOWN', () => move(COLS));
+    kb?.on('keydown-S', () => move(COLS));
     kb?.on('keydown-ENTER', () => this.confirm());
     kb?.on('keydown-SPACE', () => this.confirm());
     kb?.on('keydown-ESC', () => {
@@ -177,7 +196,7 @@ export class StageSelectScene extends Phaser.Scene {
   private highlight(i: number, pulse = false): void {
     this.cards.forEach((c, k) => {
       const on = k === i;
-      const scale = on ? 1.12 : 0.92;
+      const scale = on ? 1.1 : 0.94;
       c.frame.setStrokeStyle(on ? 4 : 3, on ? 0xffd23f : 0x555566).setScale(scale);
       c.art.setScale(scale).setAlpha(on ? 1 : 0.55);
       c.label.setColor(on ? '#ffd23f' : '#ffffff').setAlpha(on ? 1 : 0.6);

@@ -214,6 +214,16 @@ export class ShowBackdrop extends Backdrop {
     const g = this.graphics(DEPTH.platforms);
     const G = this.stage.groundY;
     const gold = 0xc9a24a;
+    if (this.usingImage) {
+      // Luv Is Rage: dark stage-truss risers with a soft pink / blue neon edge.
+      const neon = p.x < 480 ? 0xff4fb0 : 0x4f7bff;
+      g.fillStyle(0x0d0716, 0.92).fillRect(p.x, p.y, p.w, 12);
+      g.fillStyle(neon, 0.9).fillRect(p.x, p.y, p.w, 2);
+      g.fillStyle(neon, 0.35).fillRect(p.x, p.y + 10, p.w, 2);
+      g.fillStyle(0x0d0716, 0.85);
+      for (const px of [p.x + 10, p.x + p.w - 16]) g.fillRect(px, p.y + 12, 6, G - p.y - 12);
+      return;
+    }
     if (p.y < 300) {
       // Balcony: slab, ornate railing above, arch support below
       g.fillStyle(0x3a1f2c, 1);

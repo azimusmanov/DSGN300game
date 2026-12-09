@@ -285,4 +285,11 @@ export class OfficeBackdrop extends Backdrop {
       this.scene.tweens.add({ targets: plane, alpha: 0.2, duration: 400, yoyo: true, repeat: 34 });
     }
   }
+
+  /** I AM MUSIC is almost all white: a soft floor shadow band keeps the fighters readable. */
+  protected decorateImage(): void {
+    const g = this.graphics(DEPTH.front);
+    g.fillStyle(0x000000, 0.12).fillRect(0, this.stage.groundY - 34, 960, 34);
+    g.fillStyle(0x000000, 0.22).fillRect(0, this.stage.groundY - 6, 960, 6);
+  }
 }
