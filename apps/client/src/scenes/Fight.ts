@@ -36,7 +36,7 @@ import { POWERUP_ITEMS } from '@three-lives/engine';
 import { Hud } from '../render/hud';
 import { addText, addTitle, GRADIENTS } from '../render/text';
 import { fadeIn, fadeTo } from '../render/transition';
-import { addControlsOverlay } from '../render/controls';
+import { addControlsOverlay, PHONE_OK } from '../render/controls';
 import { online } from '../net/online';
 import { addFightQr } from '../render/fightQr';
 import { touch } from '../input/touch';
@@ -198,7 +198,9 @@ export class FightScene extends Phaser.Scene {
         return [
           { label: 'RESUME', run: () => {} },
           { label: 'RESTART', run: () => this.scene.restart(this.cfg) },
-          { label: 'PHONE', run: () => padHost.showOverlay(), keepOpen: true },
+          ...(PHONE_OK
+            ? [{ label: 'PHONE', run: () => padHost.showOverlay(), keepOpen: true }]
+            : []),
           quit,
         ];
       },

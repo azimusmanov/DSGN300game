@@ -2,6 +2,10 @@ import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { addText, addTitle, GRADIENTS } from './text';
 import { padHost } from '../net/pad';
+import { isTouchDevice } from '../input/touch';
+
+/** On a phone/tablet the game is already in your hand: no CONNECT PHONE anywhere. */
+export const PHONE_OK = !isTouchDevice();
 
 /** Every input, in the order the controls screens list them. Keys are drawn as key caps. */
 export const CONTROL_ROWS: { action: string; keys: string[][] }[] = [
@@ -151,21 +155,26 @@ export function drawControlsPanel(
     });
   });
   // Phone controller: QR overlay (net/pad.ts).
-  const phone = addText(scene, cx + 312, top + 6, 'CONNECT PHONE', {
-    fontSize: '12px',
-    fontStyle: 'bold',
-    color: '#7fffd4',
-    backgroundColor: '#1a0f36',
-    padding: { x: 6, y: 4 },
-  })
-    .setOrigin(1, 0)
-    .setDepth(depth + 0.3)
-    .setInteractive({ useHandCursor: true })
-    .on('pointerdown', (_p: unknown, _x: unknown, _y: unknown, e: Phaser.Types.Input.EventData) => {
-      e?.stopPropagation?.();
-      padHost.showOverlay();
-    });
-  objs.push(phone);
+  if (PHONE_OK) {
+    const phone = addText(scene, cx + 312, top + 6, 'CONNECT PHONE', {
+      fontSize: '12px',
+      fontStyle: 'bold',
+      color: '#7fffd4',
+      backgroundColor: '#1a0f36',
+      padding: { x: 6, y: 4 },
+    })
+      .setOrigin(1, 0)
+      .setDepth(depth + 0.3)
+      .setInteractive({ useHandCursor: true })
+      .on(
+        'pointerdown',
+        (_p: unknown, _x: unknown, _y: unknown, e: Phaser.Types.Input.EventData) => {
+          e?.stopPropagation?.();
+          padHost.showOverlay();
+        },
+      );
+    objs.push(phone);
+  }
   if (footer)
     objs.push(
       addText(scene, cx, top + h - 26, footer, { fontSize: '13px', color: '#9fe0ff' })
@@ -258,37 +267,39 @@ export function addControlsOverlay(
     item.run();
   };
   if (opts.button !== false) {
-    // Big CONNECT PHONE button above the CONTROLS button (click, or press P): opens the QR.
-    const pw = 210;
-    const ph = 46;
-    const px = GAME_WIDTH - pw - 14;
-    const py = GAME_HEIGHT - 96;
-    const pbg = scene.add.graphics().setDepth(DEPTH - 10);
-    pbg.fillStyle(0x4e2a84, 0.95).fillRoundedRect(px, py, pw, ph, 10);
-    pbg.lineStyle(3, 0xcbb8ff, 1).strokeRoundedRect(px, py, pw, ph, 10);
-    const phoneIcon = scene.add.graphics().setDepth(DEPTH - 9);
-    phoneIcon.fillStyle(0xfff3d6, 1).fillRoundedRect(px + 14, py + 9, 18, 28, 3);
-    phoneIcon.fillStyle(0x4e2a84, 1).fillRect(px + 17, py + 13, 12, 18);
-    addText(scene, px + 42, py + ph / 2, 'CONNECT PHONE [P]', {
-      fontSize: '15px',
-      color: '#ffffff',
-      stroke: '#2a1550',
-      strokeThickness: 3,
-    })
-      .setOrigin(0, 0.5)
-      .setDepth(DEPTH - 9);
-    scene.add
-      .zone(px, py, pw, ph)
-      .setOrigin(0)
-      .setDepth(DEPTH - 8)
-      .setInteractive({ useHandCursor: true })
-      .on(
-        'pointerdown',
-        (_p: unknown, _x: unknown, _y: unknown, e: Phaser.Types.Input.EventData) => {
-          e?.stopPropagation?.();
-          padHost.showOverlay();
-        },
-      );
+    // Big CONNECT PHONE button below the CONTROLS button (click, or press P): opens the QR.
+    if (PHONE_OK) {
+      const pw = 210;
+      const ph = 46;
+      const px = GAME_WIDTH - pw - 14;
+      const py = GAME_HEIGHT - 96;
+      const pbg = scene.add.graphics().setDepth(DEPTH - 10);
+      pbg.fillStyle(0x4e2a84, 0.95).fillRoundedRect(px, py, pw, ph, 10);
+      pbg.lineStyle(3, 0xcbb8ff, 1).strokeRoundedRect(px, py, pw, ph, 10);
+      const phoneIcon = scene.add.graphics().setDepth(DEPTH - 9);
+      phoneIcon.fillStyle(0xfff3d6, 1).fillRoundedRect(px + 14, py + 9, 18, 28, 3);
+      phoneIcon.fillStyle(0x4e2a84, 1).fillRect(px + 17, py + 13, 12, 18);
+      addText(scene, px + 42, py + ph / 2, 'CONNECT PHONE [P]', {
+        fontSize: '15px',
+        color: '#ffffff',
+        stroke: '#2a1550',
+        strokeThickness: 3,
+      })
+        .setOrigin(0, 0.5)
+        .setDepth(DEPTH - 9);
+      scene.add
+        .zone(px, py, pw, ph)
+        .setOrigin(0)
+        .setDepth(DEPTH - 8)
+        .setInteractive({ useHandCursor: true })
+        .on(
+          'pointerdown',
+          (_p: unknown, _x: unknown, _y: unknown, e: Phaser.Types.Input.EventData) => {
+            e?.stopPropagation?.();
+            padHost.showOverlay();
+          },
+        );
+    }
     const bx = opts.hideControlsButton ? -9999 : GAME_WIDTH - 118;
     // Above CONNECT PHONE, clear of the bottom control-hint strip (y 507–533).
     const by = GAME_HEIGHT - 124;
@@ -317,7 +328,7 @@ export function addControlsOverlay(
   const onKey = (e: KeyboardEvent) => {
     if (!scene.sys.isActive() || padHost.isOverlayOpen()) return;
     const k = e.key.toLowerCase();
-    if (k === 'p' && opts.button !== false && !open) {
+    if (k === 'p' && PHONE_OK && opts.button !== false && !open) {
       e.preventDefault();
       e.stopImmediatePropagation();
       padHost.showOverlay();
