@@ -1,0 +1,13 @@
+{
+  "_layout": "Let Go: Manhattan street, two fire-escape landings on the buildings at the sides.",
+  "id": "letgo",
+  "name": "Let Go",
+  "width": 960,
+  "height": 540,
+  "groundY": 470,
+  "spawnX": [240, 720],
+  "platforms": [
+    { "x": 60, "y": 330, "w": 180 },
+    { "x": 720, "y": 330, "w": 180 }
+  ]
+}

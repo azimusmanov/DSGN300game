@@ -6,6 +6,9 @@ import suburb from './data/stages/suburb.json';
 import subway from './data/stages/subway.json';
 import stoop from './data/stages/stoop.json';
 import deathrace from './data/stages/deathrace.json';
+import eternalatake from './data/stages/eternalatake.json';
+import letgo from './data/stages/letgo.json';
+import believers from './data/stages/believers.json';
 
 /**
  * Stage registry. Each stage is pure data (collision only); how it looks lives
@@ -18,6 +21,9 @@ export const STAGE_IDS = [
   'office',
   'stoop',
   'deathrace',
+  'eternalatake',
+  'letgo',
+  'believers',
   'suburb',
   'subway',
 ] as const;
@@ -53,6 +59,9 @@ const STAGES: Record<StageId, StageDef> = {
   subway: toStage(subway),
   stoop: toStage(stoop),
   deathrace: toStage(deathrace),
+  eternalatake: toStage(eternalatake),
+  letgo: toStage(letgo),
+  believers: toStage(believers),
 };
 
 export const DEFAULT_STAGE_ID: StageId = 'odyssey';

@@ -1,0 +1,14 @@
+{
+  "_layout": "Eternal Atake: moon surface, three floating rock islands (low sides, high middle).",
+  "id": "eternalatake",
+  "name": "Eternal Atake",
+  "width": 960,
+  "height": 540,
+  "groundY": 470,
+  "spawnX": [240, 720],
+  "platforms": [
+    { "x": 90, "y": 360, "w": 170 },
+    { "x": 700, "y": 360, "w": 170 },
+    { "x": 395, "y": 265, "w": 170 }
+  ]
+}

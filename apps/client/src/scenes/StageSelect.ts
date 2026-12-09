@@ -18,14 +18,23 @@ import { fadeIn, fadeTo } from '../render/transition';
 import { addControlsOverlay } from '../render/controls';
 
 /** Only the album-cover stages are selectable (Suburbs / City Hall stay in the engine). */
-const STAGE_IDS = ['show', 'odyssey', 'office', 'stoop', 'deathrace'] as const;
+const STAGE_IDS = [
+  'show',
+  'odyssey',
+  'office',
+  'stoop',
+  'deathrace',
+  'eternalatake',
+  'letgo',
+  'believers',
+] as const;
 /** Cover grid: 3 columns x 2 rows of square album covers; RANDOM is the 6th tile. */
-const THUMB_W = 112;
-const THUMB_H = 112;
+const THUMB_W = 90;
+const THUMB_H = 90;
 const COLS = 3;
-const GRID_TOP = 214;
+const GRID_TOP = 140;
 const COL_GAP = 150;
-const ROW_GAP = 150;
+const ROW_GAP = 122;
 const RANDOM = STAGE_IDS.length; // index of the "?" card
 const ROULETTE_MS = 3000;
 
@@ -80,9 +89,9 @@ export class StageSelectScene extends Phaser.Scene {
     this.add
       .rectangle(
         GAME_WIDTH / 2,
-        GRID_TOP + 125,
+        GRID_TOP + (3 * ROW_GAP) / 2 - 6,
         COLS * COL_GAP + 40,
-        2 * ROW_GAP + 24,
+        3 * ROW_GAP + 10,
         0x000000,
         0.55,
       )
@@ -139,7 +148,7 @@ export class StageSelectScene extends Phaser.Scene {
         CARD_Y + THUMB_H / 2 + 9,
         id === 'random' ? 'RANDOM' : STAGE_LOOKS[id].name,
         {
-          fontSize: '13px',
+          fontSize: '10px',
           fontStyle: 'bold',
           stroke: '#000000',
           strokeThickness: 3,

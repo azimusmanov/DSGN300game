@@ -28,6 +28,13 @@ export const STAGE_LOOKS: Record<string, StageLook> = {
     blurb: 'Detroit rowhouse, door 21 (Eminem)',
   },
   deathrace: { name: 'DEATH RACE FOR LOVE', owner: null, blurb: 'Wasteland highway (Juice WRLD)' },
+  eternalatake: { name: 'ETERNAL ATAKE', owner: null, blurb: 'Out in space (Lil Uzi Vert)' },
+  letgo: { name: 'LET GO', owner: null, blurb: 'A Manhattan street (Avril Lavigne)' },
+  believers: {
+    name: 'BELIEVERS NEVER DIE',
+    owner: null,
+    blurb: 'A blue attic room (Fall Out Boy)',
+  },
   suburb: { name: 'THE SUBURBS', owner: 'standard', blurb: 'A calm colonial in Westchester' },
   subway: { name: 'CITY HALL', owner: null, blurb: 'The lost subway station, 6 train' },
   backyard: { name: 'BEACH HOUSE', owner: null, blurb: 'Sunny mansion on the beach' },
@@ -79,6 +86,27 @@ function makeBackdrop(scene: Phaser.Scene, stage: StageDef): Backdrop {
         stage,
         { sky: 0x8fc8f0, floor: 0x7bb565 },
         { top: 0xffffff, body: 0xe9e4d8, shadow: 0xb9b2a2, post: 0xd8d2c2 },
+      );
+    case 'eternalatake':
+      return new ImageBackdrop(
+        scene,
+        stage,
+        { sky: 0x120a3a, floor: 0x8a8a96 },
+        { top: 0xc8c8d8, body: 0x6c6c7c, shadow: 0x44444f, post: undefined },
+      );
+    case 'letgo':
+      return new ImageBackdrop(
+        scene,
+        stage,
+        { sky: 0xf0a060, floor: 0x55525a },
+        { top: 0x6a6a72, body: 0x2c2c33, shadow: 0x1a1a1f, post: 0x2c2c33 },
+      );
+    case 'believers':
+      return new ImageBackdrop(
+        scene,
+        stage,
+        { sky: 0x1a2a4a, floor: 0x2a3a5a },
+        { top: 0xc9d6ea, body: 0x3a4f72, shadow: 0x24324c, post: 0x2a3a5a },
       );
     case 'stoop':
       return new ImageBackdrop(
