@@ -4,9 +4,10 @@ import { CHARACTER_IDS, getStage } from '@three-lives/engine';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { lookFor } from '../render/characterLook';
 import { portraitKey } from '../render/spriteManifest';
-import { addScreenOverlays, createBackdrop, type Backdrop } from '../render/stages';
+import { addScreenOverlays, createMenuBackdrop, type Backdrop } from '../render/stages';
 import { addText, addTitle, GRADIENTS } from '../render/text';
 import { listenForDevCode } from '../dev';
+import { fadeIn, fadeTo } from '../render/transition';
 
 /** "PRESS START" screen: logo + the three lives standing side by side. */
 export class TitleScene extends Phaser.Scene {
@@ -17,15 +18,12 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create(): void {
+    fadeIn(this);
     const cx = GAME_WIDTH / 2;
     audio.music(this, TITLE_MUSIC);
     audio.ambience(this, null);
     // Menus use the Odyssey without platforms (they'd cut through the portraits).
-    this.backdrop = createBackdrop(
-      this,
-      { ...getStage('odyssey'), platforms: [] },
-      { drawn: true },
-    );
+    this.backdrop = createMenuBackdrop(this);
     addScreenOverlays(this);
 
     const title = addTitle(this, cx, 76, 'THREE LIVES', 82, GRADIENTS.fire, {})
@@ -77,9 +75,9 @@ export class TitleScene extends Phaser.Scene {
 
     // Main menu: PLAY VS CPU (→ character select) and PLAY ONLINE (coming soon).
     const items = [
-      { label: 'PLAY VS CPU', go: () => this.scene.start('NameEntry') },
-      { label: 'OPTIONS', go: () => this.scene.start('Options') },
-      { label: 'PLAY ONLINE', go: () => this.scene.start('Online') },
+      { label: 'PLAY VS CPU', go: () => fadeTo(this, 'NameEntry') },
+      { label: 'OPTIONS', go: () => fadeTo(this, 'Options') },
+      { label: 'PLAY ONLINE', go: () => fadeTo(this, 'Online') },
     ];
     let selected = 0;
     const texts = items.map((it, i) =>
@@ -154,7 +152,7 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5, 1)
       .setDepth(50);
 
-    listenForDevCode(this, () => this.scene.start('DevMenu'));
+    listenForDevCode(this, () => fadeTo(this, 'DevMenu'));
   }
 
   update(time: number, delta: number): void {

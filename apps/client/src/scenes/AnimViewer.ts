@@ -5,6 +5,7 @@ import { lookFor } from '../render/characterLook';
 import { FALLBACKS } from '../render/fighterSprite';
 import { animNamesFor, spriteSetFor } from '../render/spriteManifest';
 import { addText } from '../render/text';
+import { fadeIn, fadeTo } from '../render/transition';
 
 const COLS = 6;
 const CELL_W = 153;
@@ -35,6 +36,7 @@ export class AnimViewerScene extends Phaser.Scene {
   }
 
   create(): void {
+    fadeIn(this);
     this.cameras.main.setBackgroundColor('#101418');
     this.cells = [];
     this.elapsed = 0;
@@ -120,7 +122,7 @@ export class AnimViewerScene extends Phaser.Scene {
     };
     kb?.on('keydown-LEFT', () => go(-1));
     kb?.on('keydown-RIGHT', () => go(1));
-    kb?.on('keydown-ESC', () => this.scene.start('DevMenu'));
+    kb?.on('keydown-ESC', () => fadeTo(this, 'DevMenu'));
   }
 
   update(_time: number, delta: number): void {

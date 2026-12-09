@@ -8,7 +8,16 @@ import {
   step,
   TICK_MS,
 } from '@three-lives/engine';
-import { DEBUG, DEV_MODE, DEV_P1, DEV_P2, DEV_STAGE, GAME_HEIGHT, GAME_WIDTH } from '../config';
+import {
+  DEBUG,
+  DEV_MODE,
+  DEV_P1,
+  DEV_P2,
+  DEV_QUICK,
+  DEV_STAGE,
+  GAME_HEIGHT,
+  GAME_WIDTH,
+} from '../config';
 import { BotInput, type BotDifficulty } from '../input/bot';
 import { KeyboardInput, PLAYER_KEYS } from '../input/keyboard';
 import { ShowcaseDirector } from '../input/script';
@@ -23,6 +32,7 @@ import { displayName, loadSettings } from '../settings';
 import { POWERUP_ITEMS } from '@three-lives/engine';
 import { Hud } from '../render/hud';
 import { addText, addTitle, GRADIENTS } from '../render/text';
+import { fadeIn, fadeTo } from '../render/transition';
 
 /** Never run more than this many sim ticks in one render frame (e.g. after a tab switch). */
 const MAX_STEPS_PER_FRAME = 4;
@@ -92,6 +102,7 @@ export class FightScene extends Phaser.Scene {
   }
 
   create(): void {
+    fadeIn(this);
     const mode = this.cfg.mode ?? 'vsCpu';
     this.settings = loadSettings();
     this.state = this.newMatch();
@@ -157,14 +168,12 @@ export class FightScene extends Phaser.Scene {
     );
 
     if (this.cfg.dev) this.setupDevKeys();
-    this.input.keyboard?.on('keydown-ESC', () =>
-      this.scene.start(this.cfg.dev ? 'DevMenu' : 'Title'),
-    );
+    this.input.keyboard?.on('keydown-ESC', () => fadeTo(this, this.cfg.dev ? 'DevMenu' : 'Title'));
     this.renderState();
   }
 
   private newMatch(): MatchState {
-    return createMatch({
+    const m = createMatch({
       p1: this.cfg.player,
       p2: this.cfg.bot,
       stageId: this.cfg.stage,
@@ -173,6 +182,11 @@ export class FightScene extends Phaser.Scene {
       powerups: this.cfg.mode !== 'showcase' && this.settings.powerups,
       powerupFrequency: this.settings.frequency,
     });
+    if (DEV_QUICK) {
+      m.rules = { ...m.rules, roundsToWin: 1, maxRounds: 1 };
+      for (const f of m.fighters) f.hp = 12;
+    }
+    return m;
   }
 
   update(time: number, delta: number): void {
@@ -378,8 +392,82 @@ export class FightScene extends Phaser.Scene {
   }
 
   /** Match over: winner's life message, then rematch or menu. */
+  /**
+   * Match over: the stage fades to black and a glowing Northwestern-purple N, cap & gown
+   * and diploma fade in (Azim graduates, whichever life wins), then the result panel.
+   */
   private showResult(): void {
     this.resultShown = true;
+    const cx = GAME_WIDTH / 2;
+    const NU = 0x4e2a84;
+    const black = this.add
+      .rectangle(cx, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x000000, 1)
+      .setDepth(64)
+      .setAlpha(0);
+    this.tweens.add({ targets: black, alpha: 0.94, duration: 900, ease: 'Sine.easeInOut' });
+    const items: Phaser.GameObjects.GameObject[] = [];
+    ['nu-n', 'nu-gown', 'nu-diploma'].forEach((n, i) => {
+      const x = cx + (i - 1) * 190;
+      const y = 235;
+      const key = `ui:${n}`;
+      const has = this.textures.exists(key);
+      // Soft purple glow behind each piece, pulsing slowly.
+      const glow = this.add
+        .circle(x, y, 70, 0x9b6bff, 0.2)
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setDepth(65)
+        .setAlpha(0);
+      const art = has
+        ? this.add.image(x, y, key).setDepth(66).setAlpha(0).setScale(0.9)
+        : addTitle(this, x, y, ['N', '🎓', '📜'][i], 90, ['#d9c8ff', '#8a5cff', '#4e2a84'])
+            .setOrigin(0.5)
+            .setDepth(66)
+            .setAlpha(0);
+      if (has) (art as Phaser.GameObjects.Image).setTint(0xffffff);
+      items.push(glow, art);
+      this.tweens.add({
+        targets: art,
+        alpha: 1,
+        scale: has ? 1 : 1,
+        delay: 700 + i * 280,
+        duration: 700,
+        ease: 'Sine.easeOut',
+      });
+      this.tweens.add({ targets: glow, alpha: 1, delay: 700 + i * 280, duration: 900 });
+      this.tweens.add({
+        targets: glow,
+        scale: 1.18,
+        duration: 1400 + i * 200,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+    });
+    const cls = addText(this, cx, 345, 'NORTHWESTERN  ·  CLASS OF 2027', {
+      fontSize: '20px',
+      color: '#cbb8ff',
+      stroke: '#' + NU.toString(16).padStart(6, '0'),
+      strokeThickness: 5,
+    })
+      .setOrigin(0.5)
+      .setDepth(66)
+      .setAlpha(0);
+    this.tweens.add({ targets: cls, alpha: 1, delay: 1500, duration: 700 });
+    // Then the icons rise out of the way and the result panel comes in.
+    this.time.delayedCall(2800, () => {
+      this.tweens.add({
+        targets: [...items, cls],
+        y: '-=150',
+        scale: 0.62,
+        duration: 600,
+        ease: 'Sine.easeInOut',
+      });
+      this.tweens.add({ targets: cls, alpha: 0, duration: 400 });
+      this.showResultPanel();
+    });
+  }
+
+  private showResultPanel(): void {
     const w = this.state.matchWinner;
     const winner = w === 0 || w === 1 ? this.state.fighters[w] : null;
     const look = winner ? lookFor(winner.characterId) : null;

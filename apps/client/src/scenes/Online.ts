@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
 import { getStage } from '@three-lives/engine';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
-import { addScreenOverlays, createBackdrop, type Backdrop } from '../render/stages';
+import { addScreenOverlays, createMenuBackdrop, type Backdrop } from '../render/stages';
 import { addText, addTitle, GRADIENTS } from '../render/text';
+import { fadeIn, fadeTo } from '../render/transition';
 
 /** PLAY ONLINE placeholder: online 1v1 is a stretch goal (see SPEC.md). */
 export class OnlineScene extends Phaser.Scene {
@@ -13,12 +14,9 @@ export class OnlineScene extends Phaser.Scene {
   }
 
   create(): void {
+    fadeIn(this);
     const cx = GAME_WIDTH / 2;
-    this.backdrop = createBackdrop(
-      this,
-      { ...getStage('odyssey'), platforms: [] },
-      { drawn: true },
-    );
+    this.backdrop = createMenuBackdrop(this);
     addScreenOverlays(this);
     this.add.rectangle(cx, GAME_HEIGHT / 2, 620, 250, 0x0a0614, 0.82).setDepth(49);
     addTitle(this, cx, GAME_HEIGHT / 2 - 60, 'PLAY ONLINE', 40, GRADIENTS.neon, {})
@@ -56,7 +54,7 @@ export class OnlineScene extends Phaser.Scene {
     })
       .setOrigin(0.5)
       .setDepth(50);
-    const back = () => this.scene.start('Title');
+    const back = () => fadeTo(this, 'Title');
     this.input.keyboard?.once('keydown-ESC', back);
     this.input.keyboard?.once('keydown-ENTER', back);
     this.input.once('pointerdown', back);

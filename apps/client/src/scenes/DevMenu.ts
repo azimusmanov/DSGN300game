@@ -5,6 +5,7 @@ import { lookFor } from '../render/characterLook';
 import { STAGE_LOOKS } from '../render/stages';
 import { addText } from '../render/text';
 import type { FightConfig, FightMode } from './Fight';
+import { fadeIn, fadeTo } from '../render/transition';
 
 interface Row {
   label: string;
@@ -31,6 +32,7 @@ export class DevMenuScene extends Phaser.Scene {
   }
 
   create(): void {
+    fadeIn(this);
     this.rows = [
       { label: 'MODE', options: MODES, show: (v) => MODE_NAMES[v] ?? v },
       { label: 'P1', options: CHARACTER_IDS, show: (v) => lookFor(v).name },
@@ -76,7 +78,7 @@ export class DevMenuScene extends Phaser.Scene {
     kb?.on('keydown-LEFT', () => this.change(-1));
     kb?.on('keydown-RIGHT', () => this.change(1));
     kb?.on('keydown-ENTER', () => this.start());
-    kb?.on('keydown-ESC', () => this.scene.start('Title'));
+    kb?.on('keydown-ESC', () => fadeTo(this, 'Title'));
     this.refresh();
   }
 
@@ -107,7 +109,7 @@ export class DevMenuScene extends Phaser.Scene {
   private start(): void {
     const mode = this.value(0) as FightMode;
     if (mode === 'viewer') {
-      this.scene.start('AnimViewer', { character: this.value(1) });
+      fadeTo(this, 'AnimViewer', { character: this.value(1) });
       return;
     }
     const cfg: FightConfig = {
@@ -118,6 +120,6 @@ export class DevMenuScene extends Phaser.Scene {
       mode,
       dev: true,
     };
-    this.scene.start('Fight', cfg);
+    fadeTo(this, 'Fight', cfg);
   }
 }

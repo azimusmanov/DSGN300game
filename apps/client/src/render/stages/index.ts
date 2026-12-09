@@ -32,6 +32,24 @@ export const STAGE_LOOKS: Record<string, StageLook> = {
 /** Album cover art for the stage-select card (assets/covers/<id>.jpg, local only). */
 export const coverKey = (id: string) => `cover:${id}`;
 
+/**
+ * Menu background: Azim's house as a soft, chunky pixel painting (assets/stages/menu.png,
+ * local only). Falls back to the calm code-drawn Odyssey when the PNG isn't there.
+ */
+export function createMenuBackdrop(scene: Phaser.Scene): Backdrop {
+  const base = getStage('odyssey');
+  if (scene.textures.exists(stageImageKey('menu')))
+    return new ImageBackdrop(
+      scene,
+      { ...base, id: 'menu', platforms: [] },
+      { sky: 0x7fb2e8, floor: 0x6f8a5a },
+      { top: 0xffffff, body: 0x888888, shadow: 0x555555 },
+    ).build();
+  return makeBackdrop(scene, { ...base, platforms: [] })
+    .preferDrawn()
+    .build();
+}
+
 /** `drawn: true` keeps the code-drawn scenery even when a stage PNG exists (menus). */
 export function createBackdrop(
   scene: Phaser.Scene,

@@ -5,8 +5,9 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import type { BotDifficulty } from '../input/bot';
 import { lookFor } from '../render/characterLook';
 import { portraitKey } from '../render/spriteManifest';
-import { addScreenOverlays, createBackdrop, type Backdrop } from '../render/stages';
+import { addScreenOverlays, createMenuBackdrop, type Backdrop } from '../render/stages';
 import { addText, addTitle, GRADIENTS } from '../render/text';
+import { fadeIn, fadeTo } from '../render/transition';
 
 const DIFFICULTIES: BotDifficulty[] = ['easy', 'normal'];
 
@@ -46,16 +47,13 @@ export class CharSelectScene extends Phaser.Scene {
   }
 
   create(): void {
+    fadeIn(this);
     const cx = GAME_WIDTH / 2;
     audio.music(this, MENU_MUSIC);
     audio.ambience(this, null);
     this.cards = [];
     // Menus use the Odyssey without platforms (they'd cut through the portraits).
-    this.backdrop = createBackdrop(
-      this,
-      { ...getStage('odyssey'), platforms: [] },
-      { drawn: true },
-    );
+    this.backdrop = createMenuBackdrop(this);
     addScreenOverlays(this);
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.35).setOrigin(0).setDepth(40);
 
@@ -163,7 +161,7 @@ export class CharSelectScene extends Phaser.Scene {
     kb?.on('keydown-S', diff);
     kb?.once('keydown-ENTER', () => this.next());
     kb?.once('keydown-SPACE', () => this.next());
-    kb?.once('keydown-ESC', () => this.scene.start('Title'));
+    kb?.once('keydown-ESC', () => fadeTo(this, 'Title'));
     this.refresh();
   }
 
@@ -189,7 +187,7 @@ export class CharSelectScene extends Phaser.Scene {
       bot: others[Math.floor(Math.random() * others.length)],
       difficulty: DIFFICULTIES[this.difficulty],
     };
-    this.scene.start('StageSelect', setup);
+    fadeTo(this, 'StageSelect', setup);
   }
 
   update(time: number, delta: number): void {

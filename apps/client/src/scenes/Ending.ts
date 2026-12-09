@@ -6,6 +6,7 @@ import { lookFor } from '../render/characterLook';
 import { portraitKey } from '../render/spriteManifest';
 import { stageImageKey } from '../render/stages/base';
 import { addText, addTitle, GRADIENTS } from '../render/text';
+import { fadeIn, fadeTo } from '../render/transition';
 
 interface EndingData {
   image?: string;
@@ -46,6 +47,7 @@ export class EndingScene extends Phaser.Scene {
   }
 
   create(): void {
+    fadeIn(this);
     const data = ENDINGS[this.player] ?? {};
     const look = lookFor(this.player);
     const lines = data.lines?.length ? data.lines : ['[Placeholder] What happened next...'];
@@ -121,6 +123,6 @@ export class EndingScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-ENTER', next);
     this.input.keyboard?.on('keydown-SPACE', next);
     this.input.on('pointerdown', next);
-    this.input.keyboard?.once('keydown-ESC', () => this.scene.start('Title'));
+    this.input.keyboard?.once('keydown-ESC', () => fadeTo(this, 'Title'));
   }
 }

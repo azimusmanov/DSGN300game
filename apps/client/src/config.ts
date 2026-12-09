@@ -23,3 +23,5 @@ export const ICON_FONT = '"Orions Objects", sans-serif';
 export const DEV_MODE = params.get('mode');
 export const DEV_P1 = params.get('p1');
 export const DEV_P2 = params.get('p2');
+/** `&quick=1`: one round, fighters start at low HP (to preview the win screen fast). */
+export const DEV_QUICK = params.get('quick') === '1';

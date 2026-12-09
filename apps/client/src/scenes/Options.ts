@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
 import { getStage } from '@three-lives/engine';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
-import { addScreenOverlays, createBackdrop, type Backdrop } from '../render/stages';
+import { addScreenOverlays, createMenuBackdrop, type Backdrop } from '../render/stages';
 import { addText, addTitle, GRADIENTS } from '../render/text';
 import { loadSettings, saveSettings, type Frequency } from '../settings';
+import { fadeIn, fadeTo } from '../render/transition';
 
 const FREQS: Frequency[] = ['low', 'normal', 'high'];
 
@@ -16,12 +17,9 @@ export class OptionsScene extends Phaser.Scene {
   }
 
   create(): void {
+    fadeIn(this);
     const cx = GAME_WIDTH / 2;
-    this.backdrop = createBackdrop(
-      this,
-      { ...getStage('odyssey'), platforms: [] },
-      { drawn: true },
-    );
+    this.backdrop = createMenuBackdrop(this);
     addScreenOverlays(this);
     this.add.rectangle(cx, GAME_HEIGHT / 2 + 10, 640, 300, 0x0a0614, 0.85).setDepth(49);
     addTitle(this, cx, 110, 'OPTIONS', 52, GRADIENTS.neon).setOrigin(0.5).setDepth(50);
@@ -42,7 +40,7 @@ export class OptionsScene extends Phaser.Scene {
             frequency: FREQS[(FREQS.indexOf(s.frequency) + d + FREQS.length) % FREQS.length],
           })),
       },
-      { label: 'BACK', value: () => '', change: () => this.scene.start('Title') },
+      { label: 'BACK', value: () => '', change: () => fadeTo(this, 'Title') },
     ];
     const texts = rows.map((_, i) =>
       addText(this, cx, 220 + i * 56, '', {
@@ -86,7 +84,7 @@ export class OptionsScene extends Phaser.Scene {
     kb?.on('keydown-LEFT', () => change(-1));
     kb?.on('keydown-RIGHT', () => change(1));
     kb?.on('keydown-ENTER', () => change(1));
-    kb?.once('keydown-ESC', () => this.scene.start('Title'));
+    kb?.once('keydown-ESC', () => fadeTo(this, 'Title'));
     texts.forEach((t, i) =>
       t.on('pointerdown', () => {
         row = i;

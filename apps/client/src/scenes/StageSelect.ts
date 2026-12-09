@@ -14,6 +14,7 @@ import {
 import { addText, addTitle, GRADIENTS } from '../render/text';
 import type { MatchSetup } from './CharSelect';
 import type { FightConfig } from './Fight';
+import { fadeIn, fadeTo } from '../render/transition';
 
 /** Only the album-cover stages are selectable (Suburbs / City Hall stay in the engine). */
 const STAGE_IDS = ['show', 'odyssey', 'office', 'stoop', 'deathrace'] as const;
@@ -65,6 +66,7 @@ export class StageSelectScene extends Phaser.Scene {
   }
 
   create(): void {
+    fadeIn(this);
     const cx = GAME_WIDTH / 2;
     audio.music(this, MENU_MUSIC);
     this.cards = [];
@@ -174,7 +176,7 @@ export class StageSelectScene extends Phaser.Scene {
     kb?.on('keydown-ENTER', () => this.confirm());
     kb?.on('keydown-SPACE', () => this.confirm());
     kb?.on('keydown-ESC', () => {
-      if (!this.locked) this.scene.start('CharSelect', this.setup);
+      if (!this.locked) fadeTo(this, 'CharSelect', this.setup);
     });
 
     this.select(this.choice);
@@ -284,7 +286,7 @@ export class StageSelectScene extends Phaser.Scene {
     this.tweens.add({ targets: banner, scale: 1, alpha: 1, duration: 260, ease: 'Back.easeOut' });
     this.time.delayedCall(1100, () => {
       const cfg: FightConfig = { ...this.setup, stage: id };
-      this.scene.start('Fight', cfg);
+      fadeTo(this, 'Fight', cfg);
     });
   }
 
