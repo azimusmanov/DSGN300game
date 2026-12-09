@@ -77,16 +77,68 @@ export class TitleScene extends Phaser.Scene {
       this.add.ellipse(x, bottom + 2, 110, 14, 0x000000, 0.35).setDepth(49);
     });
 
-    const prompt = addText(this, cx, 462, 'PRESS ENTER', {
-      fontSize: '30px',
-      fontStyle: 'bold',
-      color: '#ffffff',
-      stroke: '#d7263d',
-      strokeThickness: 6,
+    // Main menu: PLAY VS CPU (→ character select) and PLAY ONLINE (coming soon).
+    const items = [
+      { label: 'PLAY VS CPU', go: () => this.scene.start('CharSelect') },
+      { label: 'PLAY ONLINE', go: () => this.scene.start('Online') },
+    ];
+    let selected = 0;
+    const texts = items.map((it, i) =>
+      addText(this, cx, 448 + i * 36, it.label, {
+        fontSize: i === 0 ? '30px' : '24px',
+        fontStyle: 'bold',
+        color: '#ffffff',
+        stroke: '#d7263d',
+        strokeThickness: 6,
+      })
+        .setOrigin(0.5)
+        .setDepth(50)
+        .setInteractive({ useHandCursor: true }),
+    );
+    const cursor = addText(this, 0, 0, '▶', {
+      fontSize: '24px',
+      color: '#ffd23f',
+      stroke: '#000000',
+      strokeThickness: 4,
     })
-      .setOrigin(0.5)
+      .setOrigin(1, 0.5)
       .setDepth(50);
-    this.tweens.add({ targets: prompt, alpha: 0.25, duration: 500, yoyo: true, repeat: -1 });
+    this.tweens.add({ targets: cursor, alpha: 0.35, duration: 500, yoyo: true, repeat: -1 });
+    const highlight = () => {
+      texts.forEach((t, i) => {
+        t.setColor(i === selected ? '#ffd23f' : '#ffffff').setFontSize(i === selected ? 30 : 24);
+      });
+      const t = texts[selected];
+      cursor.setPosition(t.x - t.width / 2 - 14, t.y);
+    };
+    highlight();
+    let chosen = false;
+    const choose = () => {
+      if (chosen) return;
+      chosen = true;
+      items[selected].go();
+    };
+    const move = (d: number) => {
+      selected = (selected + d + items.length) % items.length;
+      highlight();
+    };
+    const kb = this.input.keyboard;
+    kb?.on('keydown-UP', () => move(-1));
+    kb?.on('keydown-W', () => move(-1));
+    kb?.on('keydown-DOWN', () => move(1));
+    kb?.on('keydown-S', () => move(1));
+    kb?.on('keydown-ENTER', choose);
+    kb?.on('keydown-SPACE', choose);
+    texts.forEach((t, i) => {
+      t.on('pointerover', () => {
+        selected = i;
+        highlight();
+      });
+      t.on('pointerdown', () => {
+        selected = i;
+        choose();
+      });
+    });
 
     addText(
       this,
@@ -104,11 +156,6 @@ export class TitleScene extends Phaser.Scene {
       .setDepth(50);
 
     listenForDevCode(this, () => this.scene.start('DevMenu'));
-
-    const start = () => this.scene.start('CharSelect');
-    this.input.keyboard?.once('keydown-ENTER', start);
-    this.input.keyboard?.once('keydown-SPACE', start);
-    this.input.once('pointerdown', start);
   }
 
   update(time: number, delta: number): void {

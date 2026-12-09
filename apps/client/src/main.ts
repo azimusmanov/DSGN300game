@@ -7,6 +7,7 @@ import { CharSelectScene } from './scenes/CharSelect';
 import { StageSelectScene } from './scenes/StageSelect';
 import { DevMenuScene } from './scenes/DevMenu';
 import { AnimViewerScene } from './scenes/AnimViewer';
+import { OnlineScene } from './scenes/Online';
 
 new Phaser.Game({
   type: Phaser.AUTO,
@@ -30,5 +31,6 @@ new Phaser.Game({
     FightScene,
     DevMenuScene,
     AnimViewerScene,
+    OnlineScene,
   ],
 });
