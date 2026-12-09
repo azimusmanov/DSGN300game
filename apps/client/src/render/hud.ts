@@ -5,16 +5,21 @@ import { GAME_WIDTH } from '../config';
 import { lookFor } from './characterLook';
 import { addText, addTitle, applyGradient, GRADIENTS } from './text';
 
-const BAR_W = 360;
-const BAR_H = 22;
-const BAR_Y = 34;
-const MARGIN = 36;
+/** MK11-style layout: long thin bars from the screen edges to a round timer medallion. */
+const BAR_W = 400;
+const BAR_H = 14;
+const BAR_Y = 20;
+const MARGIN = 26;
 const DEPTH = 50;
+const GOLD = 0xe8c75a;
+const GOLD_DARK = 0x8a6a1e;
 /** Every life's health bar is the same arcade red (the damage trail is pale gold). */
 const HP_RED = 0xe8213b;
+const MEDAL_R = 27;
 
 interface Bar {
-  frame: Phaser.GameObjects.Rectangle;
+  frame: Phaser.GameObjects.Graphics;
+  hpText: Phaser.GameObjects.Text;
   trail: Phaser.GameObjects.Rectangle;
   fill: Phaser.GameObjects.Rectangle;
   pips: Phaser.GameObjects.Arc[];
@@ -55,11 +60,26 @@ export class Hud {
       const origin = left ? 0 : 1;
       const anchorX = left ? x : x + BAR_W;
 
-      const frame = scene.add
-        .rectangle(x - 3, BAR_Y - 3, BAR_W + 6, BAR_H + 6, 0x0a0614, 0.9)
-        .setOrigin(0)
-        .setStrokeStyle(2, 0xffffff)
-        .setDepth(DEPTH);
+      // Frame: dark trapezoid with a gold outline, angled toward the timer medallion,
+      // a heavy gold end cap on the outer edge (MK11 style).
+      const frame = scene.add.graphics().setDepth(DEPTH);
+      const dir = left ? 1 : -1;
+      const outer = left ? x : x + BAR_W;
+      const inner = left ? x + BAR_W : x;
+      const pts = [
+        { x: outer - dir * 4, y: BAR_Y - 4 },
+        { x: inner + dir * 6, y: BAR_Y - 4 },
+        { x: inner + dir * 18, y: BAR_Y + BAR_H + 4 },
+        { x: outer - dir * 4, y: BAR_Y + BAR_H + 4 },
+      ];
+      frame.fillStyle(0x07040c, 0.85).fillPoints(pts, true);
+      frame.lineStyle(2, GOLD, 1).strokePoints(pts, true);
+      // Thin gold underline with a notch, and the outer end cap.
+      frame
+        .lineStyle(1, GOLD_DARK, 1)
+        .lineBetween(outer, BAR_Y + BAR_H + 8, inner - dir * 70, BAR_Y + BAR_H + 8);
+      frame.fillStyle(GOLD, 1).fillRect(left ? outer - 10 : outer + 6, BAR_Y - 7, 4, BAR_H + 14);
+      frame.fillStyle(GOLD_DARK, 1).fillRect(left ? outer - 6 : outer + 4, BAR_Y - 2, 2, BAR_H + 4);
       const trail = scene.add
         .rectangle(anchorX, BAR_Y, BAR_W, BAR_H, 0xffe08a, 0.95)
         .setOrigin(origin, 0)
@@ -68,32 +88,47 @@ export class Hud {
         .rectangle(anchorX, BAR_Y, BAR_W, BAR_H, HP_RED)
         .setOrigin(origin, 0)
         .setDepth(DEPTH);
+      // Shine along the top of the bar.
+      scene.add
+        .rectangle(x, BAR_Y + 1, BAR_W, 3, 0xffffff, 0.18)
+        .setOrigin(0, 0)
+        .setDepth(DEPTH + 1);
 
-      addText(scene, anchorX, BAR_Y - 6, `${names[slot]} · ${look.name}`, {
+      // Name (white) with the life under it (gold small caps), at the outer end.
+      addText(scene, left ? x + 2 : x + BAR_W - 2, BAR_Y + BAR_H + 11, names[slot], {
         fontSize: '15px',
-        fontStyle: 'bold',
         color: '#ffffff',
         stroke: '#000000',
         strokeThickness: 4,
       })
-        .setOrigin(origin, 1)
+        .setOrigin(origin, 0)
         .setDepth(DEPTH);
-      addText(scene, left ? x + 6 : x + BAR_W - 6, BAR_Y + BAR_H / 2, look.gauge, {
-        fontSize: '12px',
-        fontStyle: 'bold',
-        color: '#000000',
+      addText(scene, left ? x + 2 : x + BAR_W - 2, BAR_Y + BAR_H + 28, look.name, {
+        fontSize: '11px',
+        color: '#e8c75a',
+        stroke: '#000000',
+        strokeThickness: 3,
       })
-        .setOrigin(origin, 0.5)
-        .setAlpha(0.55)
-        .setDepth(DEPTH + 1);
+        .setOrigin(origin, 0)
+        .setDepth(DEPTH);
+      // HP readout inside the bar, at the inner end (like "725 / 1000").
+      const hpText = addText(scene, left ? x + BAR_W - 6 : x + 6, BAR_Y + BAR_H / 2, '', {
+        fontSize: '10px',
+        color: '#ffffff',
+        stroke: '#000000',
+        strokeThickness: 3,
+      })
+        .setOrigin(left ? 1 : 0, 0.5)
+        .setDepth(DEPTH + 2);
 
+      // Round wins: small gold dots above the bar, next to the medallion.
       const pips: Phaser.GameObjects.Arc[] = [];
       for (let i = 0; i < state.rules.roundsToWin; i++) {
-        const px = left ? x + 8 + i * 20 : x + BAR_W - 8 - i * 20;
+        const px = left ? x + BAR_W - 8 - i * 14 : x + 8 + i * 14;
         pips.push(
           scene.add
-            .circle(px, BAR_Y + BAR_H + 14, 6, 0x000000, 0.6)
-            .setStrokeStyle(2, 0xffd23f)
+            .circle(px, BAR_Y - 10, 4, 0x000000, 0.6)
+            .setStrokeStyle(1.5, GOLD)
             .setDepth(DEPTH),
         );
       }
@@ -103,8 +138,8 @@ export class Hud {
         const move = getMove(f.characterId, id);
         if (!move) return;
         const idx = k as 0 | 1;
-        const sy = BAR_Y + BAR_H + 9 + k * 15;
-        const sx = left ? x + 60 : x + BAR_W - 60 - SPECIAL_W;
+        const sy = BAR_Y + BAR_H + 15 + k * 14;
+        const sx = left ? x + 150 : x + BAR_W - 150 - SPECIAL_W;
         scene.add
           .rectangle(sx - 1, sy - 1, SPECIAL_W + 2, SPECIAL_H + 2, 0x0a0614, 0.9)
           .setOrigin(0, 0)
@@ -126,11 +161,18 @@ export class Hud {
           .setDepth(DEPTH + 1);
         specials.push({ idx, max: move.cooldown ?? 1, w: SPECIAL_W, fill: sfill, label });
       });
-      this.bars.push({ frame, trail, fill, pips, shownTrail: 1, specials });
+      this.bars.push({ frame, hpText, trail, fill, pips, shownTrail: 1, specials });
     });
 
-    this.timer = addText(scene, GAME_WIDTH / 2, BAR_Y + BAR_H / 2, '99', {
-      fontSize: '40px',
+    // Round timer medallion between the bars.
+    const medal = scene.add.graphics().setDepth(DEPTH);
+    const mx = GAME_WIDTH / 2;
+    const my = BAR_Y + BAR_H / 2 + 4;
+    medal.fillStyle(0x07040c, 0.95).fillCircle(mx, my, MEDAL_R);
+    medal.lineStyle(3, GOLD, 1).strokeCircle(mx, my, MEDAL_R);
+    medal.lineStyle(1, GOLD_DARK, 1).strokeCircle(mx, my, MEDAL_R - 5);
+    this.timer = addText(scene, mx, my + 1, '99', {
+      fontSize: '26px',
       fontStyle: 'bold',
       color: '#ffd23f',
       stroke: '#000000',
@@ -151,6 +193,7 @@ export class Hud {
       const bar = this.bars[i];
       const pct = Phaser.Math.Clamp(f.hp / f.maxHp, 0, 1);
       bar.fill.setSize(BAR_W * pct, BAR_H);
+      bar.hpText.setText(`${Math.max(0, Math.round(f.hp))} / ${f.maxHp}`);
       // The white "damage trail" slides down to the real HP for a readable hit.
       bar.shownTrail = Math.max(pct, bar.shownTrail - 0.006);
       bar.trail.setSize(BAR_W * bar.shownTrail, BAR_H);
@@ -163,7 +206,7 @@ export class Hud {
         sp.label.setAlpha(ready ? 1 : 0.55);
       }
       bar.pips.forEach((p, k) =>
-        p.setFillStyle(k < state.wins[i] ? 0xffd23f : 0x000000, k < state.wins[i] ? 1 : 0.6),
+        p.setFillStyle(k < state.wins[i] ? GOLD : 0x000000, k < state.wins[i] ? 1 : 0.6),
       );
     });
 
