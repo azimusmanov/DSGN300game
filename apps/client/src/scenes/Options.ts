@@ -42,10 +42,15 @@ export class OptionsScene extends Phaser.Scene {
             frequency: FREQS[(FREQS.indexOf(s.frequency) + d + FREQS.length) % FREQS.length],
           })),
       },
+      {
+        label: 'QR IN FIGHTS (DEMO)',
+        value: () => (s.fightQr ? 'ON' : 'OFF'),
+        change: () => (s = saveSettings({ fightQr: !s.fightQr })),
+      },
       { label: 'BACK', value: () => '', change: () => fadeTo(this, 'Title') },
     ];
     const texts = rows.map((_, i) =>
-      addText(this, cx, 220 + i * 56, '', {
+      addText(this, cx, 200 + i * 50, '', {
         fontSize: '28px',
         stroke: '#000000',
         strokeThickness: 5,

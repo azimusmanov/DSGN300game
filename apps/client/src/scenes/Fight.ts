@@ -38,6 +38,7 @@ import { addText, addTitle, GRADIENTS } from '../render/text';
 import { fadeIn, fadeTo } from '../render/transition';
 import { addControlsOverlay } from '../render/controls';
 import { online } from '../net/online';
+import { addFightQr } from '../render/fightQr';
 
 /** Never run more than this many sim ticks in one render frame (e.g. after a tab switch). */
 const MAX_STEPS_PER_FRAME = 4;
@@ -170,6 +171,7 @@ export class FightScene extends Phaser.Scene {
       mode === 'online' && online.start ? online.start.chars[online.start.you] : this.cfg.player,
     );
     this.hud = new Hud(this, this.state, this.names, this.localSlot());
+    if (loadSettings().fightQr) addFightQr(this);
     // C / TAB: pause the fight and show the controls (the sim stops while it's open).
     addControlsOverlay(this, {
       title: 'PAUSED',

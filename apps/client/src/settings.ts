@@ -5,10 +5,12 @@ export interface Settings {
   powerups: boolean;
   frequency: Frequency;
   playerName: string;
+  /** Demo mode: a small "scan to play" QR in a corner during fights. */
+  fightQr: boolean;
 }
 
 const KEY = 'threeLives.settings';
-const DEFAULTS: Settings = { powerups: true, frequency: 'normal', playerName: '' };
+const DEFAULTS: Settings = { powerups: true, frequency: 'normal', playerName: '', fightQr: false };
 export const NAME_MAX = 10;
 
 export function loadSettings(): Settings {
@@ -17,6 +19,7 @@ export function loadSettings(): Settings {
     return {
       powerups: raw.powerups !== false,
       frequency: raw.frequency === 'low' || raw.frequency === 'high' ? raw.frequency : 'normal',
+      fightQr: raw.fightQr === true,
       playerName: typeof raw.playerName === 'string' ? raw.playerName.slice(0, NAME_MAX) : '',
     };
   } catch {
