@@ -13,11 +13,21 @@ interface Row {
   show: (v: string) => string;
 }
 
-const MODES: FightMode[] = ['showcase', 'cpuVsCpu', 'viewer'];
+const MODES: string[] = [
+  'showcase',
+  'cpuVsCpu',
+  'viewer',
+  'ending:standard',
+  'ending:sidequest',
+  'ending:pioneer',
+];
 const MODE_NAMES: Record<string, string> = {
   showcase: 'SHOWCASE: scripted moves, loops forever',
   cpuVsCpu: 'CPU VS CPU: two bots, full match',
   viewer: 'ANIMATION VIEWER: every sprite, side by side',
+  'ending:standard': 'ENDING: THE STANDARD PLAN (win screen + slideshow)',
+  'ending:sidequest': 'ENDING: THE SIDE QUEST (win screen + slideshow)',
+  'ending:pioneer': 'ENDING: THE CAREER PIONEER (win screen + slideshow)',
 };
 
 /** Calm, plain developer menu. Reached with the hidden code on the title screen. */
@@ -107,7 +117,27 @@ export class DevMenuScene extends Phaser.Scene {
   }
 
   private start(): void {
-    const mode = this.value(0) as FightMode;
+    const pick = this.value(0);
+    if (pick.startsWith('ending:')) {
+      // Skip the fight: that life wins at once, then graduation screen -> its ending.
+      const life = pick.slice('ending:'.length);
+      const home: Record<string, string> = {
+        standard: 'suburb',
+        sidequest: 'show',
+        pioneer: 'office',
+      };
+      const cfg: FightConfig = {
+        player: life,
+        bot: CHARACTER_IDS.find((c) => c !== life) ?? 'pioneer',
+        stage: home[life] ?? 'show',
+        difficulty: 'normal',
+        mode: 'vsCpu',
+        autoWin: true,
+      };
+      fadeTo(this, 'Fight', cfg);
+      return;
+    }
+    const mode = pick as FightMode;
     if (mode === 'viewer') {
       fadeTo(this, 'AnimViewer', { character: this.value(1) });
       return;

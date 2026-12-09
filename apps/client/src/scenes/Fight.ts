@@ -53,6 +53,8 @@ export interface FightConfig {
   mode?: FightMode;
   /** Dev hotkeys (pause, frame-step, speed, hitboxes) and ESC returns to the dev menu. */
   dev?: boolean;
+  /** Dev menu 'Ending' shortcut: player 1 has already won; go straight to the win screen. */
+  autoWin?: boolean;
 }
 
 const DEFAULT_CONFIG: FightConfig = {
@@ -113,6 +115,18 @@ export class FightScene extends Phaser.Scene {
     const mode = this.cfg.mode ?? 'vsCpu';
     this.settings = loadSettings();
     this.state = this.newMatch();
+    if (this.cfg.autoWin) {
+      // Skip the fight: P1 has won the match (the win screen and ending play as usual).
+      const s = this.state;
+      s.fighters[1].hp = 0;
+      s.fighters[1].state = 'ko';
+      s.fighters[0].state = 'victory';
+      s.wins = [s.rules.roundsToWin, 0];
+      s.roundWinner = 0;
+      s.matchWinner = 0;
+      s.phase = 'matchEnd';
+      s.events = [];
+    }
     this.accumulator = 0;
     this.resultShown = false;
     this.paused = false;
@@ -192,7 +206,7 @@ export class FightScene extends Phaser.Scene {
     audio.ambience(this, STAGE_AMBIENCE[this.state.stage.id] ?? null);
     audio.duck(this, false);
     // The match's first ROUND 1 comes from createMatch (no step event), so announce it here.
-    if (this.cfg.mode !== 'showcase') audio.voice(this, 'round1');
+    if (this.cfg.mode !== 'showcase' && !this.cfg.autoWin) audio.voice(this, 'round1');
 
     addText(
       this,
