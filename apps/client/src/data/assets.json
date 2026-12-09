@@ -8,11 +8,11 @@
       "scale": 1,
       "animations": {
         "idle": {
-          "fps": 8,
+          "fps": 3,
           "loop": true
         },
         "walk": {
-          "fps": 10,
+          "fps": 7,
           "loop": true
         },
         "jump": {
@@ -78,11 +78,11 @@
       "scale": 1,
       "animations": {
         "idle": {
-          "fps": 8,
+          "fps": 3,
           "loop": true
         },
         "walk": {
-          "fps": 10,
+          "fps": 7,
           "loop": true
         },
         "jump": {
@@ -148,11 +148,11 @@
       "scale": 1,
       "animations": {
         "idle": {
-          "fps": 8,
+          "fps": 3,
           "loop": true
         },
         "walk": {
-          "fps": 10,
+          "fps": 7,
           "loop": true
         },
         "jump": {

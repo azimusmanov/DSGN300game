@@ -5,3 +5,4 @@ dist/
 .env
 .env.*
 coverage/
+apps/client/public/assets/music/
