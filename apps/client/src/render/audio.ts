@@ -35,8 +35,9 @@ export const STAGE_MUSIC: Record<string, string[]> = {
   subway: ['werewolf'],
   backyard: ['mclaren-drive'],
 };
-export const TITLE_MUSIC = 'music/gave-her-everything';
-export const MENU_MUSIC = 'audio/menu';
+/** Lobby music (title, menus, after a match, endings): Azim's "I need u" instrumental, whole song looped. */
+export const TITLE_MUSIC = 'music/lobby';
+export const MENU_MUSIC = 'music/lobby';
 export const STAGE_AMBIENCE: Record<string, string> = {
   suburb: 'audio/amb-suburb',
   backyard: 'audio/amb-beach',
