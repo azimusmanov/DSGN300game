@@ -58,7 +58,8 @@ const PROFILES: Record<BotDifficulty, BotProfile> = {
   },
 };
 
-type Intent = 'idle' | 'approach' | 'retreat' | 'attack' | 'block' | 'jump' | 'drop' | 'special';
+type Intent =
+  'idle' | 'approach' | 'retreat' | 'attack' | 'block' | 'jump' | 'drop' | 'special' | 'fetch';
 
 const ATTACK_RANGE = 80; // px between feet where punch/kick connect (see base.json hitboxes)
 
@@ -73,6 +74,8 @@ export class BotInput {
   private specialSlot: 0 | 1 = 0;
   /** state.tick of the bot's last special (for specialGapTicks). */
   private lastSpecialTick = -100000;
+  /** x of the power-up the bot is walking to ('fetch'). */
+  private fetchX = 0;
   /** Already reacted to the opponent's current swing (react once, not every tick). */
   private reactedToSwing = false;
 
@@ -163,6 +166,19 @@ export class BotInput {
     if (threatened && me.grounded && r < p.blockChance) return set('block');
     if (Math.random() < p.idleChance) return set('idle');
 
+    // Grab a power-up that's on my level and closer to me than to the opponent.
+    const item = (state.pickups ?? []).find(
+      (pu) =>
+        pu.grounded &&
+        Math.abs(pu.y - me.y) < 60 &&
+        Math.abs(pu.x - me.x) < Math.abs(pu.x - opp.x) &&
+        Math.abs(pu.x - me.x) < 320,
+    );
+    if (item && Math.random() < (this.difficulty === 'normal' ? 0.7 : 0.35)) {
+      this.fetchX = item.x;
+      return set('fetch');
+    }
+
     const sp = this.pickSpecial(state, me, opp);
     if (sp !== null && Math.random() < p.specialChance) {
       this.specialSlot = sp;
@@ -235,6 +251,10 @@ export class BotInput {
           out.up = true;
         }
         if (t > 12) this.intent = 'approach';
+        break;
+      case 'fetch':
+        if (Math.abs(this.fetchX - me.x) > 6) out[this.fetchX > me.x ? 'right' : 'left'] = true;
+        if (t > 50) this.intent = 'idle';
         break;
       case 'special':
         if (t === 0) {

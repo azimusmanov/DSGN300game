@@ -49,6 +49,7 @@ export const SFX = [
   'zap',
   'cash',
   'beep',
+  'pickup',
 ] as const;
 export const VOICE = ['fight', 'ko', 'round1', 'round2', 'round3', 'time'] as const;
 export type SfxName = (typeof SFX)[number];

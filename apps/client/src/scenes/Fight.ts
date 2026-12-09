@@ -17,7 +17,9 @@ import { DRAW_LINE, lookFor } from '../render/characterLook';
 import { Effects } from '../render/effects';
 import { FighterSprite } from '../render/fighterSprite';
 import { ProjectileView } from '../render/projectiles';
+import { PickupView } from '../render/pickups';
 import { audio, STAGE_AMBIENCE } from '../render/audio';
+import { POWERUP_ITEMS } from '@three-lives/engine';
 import { Hud } from '../render/hud';
 import { addText } from '../render/text';
 
@@ -63,6 +65,7 @@ export class FightScene extends Phaser.Scene {
   private effects!: Effects;
   private hud!: Hud;
   private projectileView!: ProjectileView;
+  private pickupView!: PickupView;
   private names: [string, string] = ['YOU', 'CPU'];
   private accumulator = 0;
   private resultShown = false;
@@ -121,6 +124,7 @@ export class FightScene extends Phaser.Scene {
     ];
     this.hud = new Hud(this, this.state, this.names);
     this.projectileView = new ProjectileView(this);
+    this.pickupView = new PickupView(this);
     // Each stage has its own music (a track is picked per match) and a calm ambience loop.
     audio.music(this, audio.stageTrack(this.state.stage.id));
     audio.ambience(this, STAGE_AMBIENCE[this.state.stage.id] ?? null);
@@ -298,6 +302,20 @@ export class FightScene extends Phaser.Scene {
         } else if (who === 'standard') audio.sfx(this, 'throw');
         break;
       }
+      case 'pickup': {
+        const item = POWERUP_ITEMS[ev.kind];
+        audio.sfx(this, 'pickup');
+        if (item) this.effects.labelText(ev.x, ev.y - 30, `${item.name}! ${item.label}`);
+        if (item?.effect.type === 'shockwave') {
+          audio.sfx(this, 'boom', 0.7);
+          this.effects.shockRing(
+            this.state.fighters[ev.slot].x,
+            this.state.fighters[ev.slot].y - 30,
+          );
+          this.effects.shake('heavy');
+        }
+        break;
+      }
       case 'strike': {
         const who = this.state.fighters[ev.owner].characterId;
         if (who === 'sidequest') audio.sfx(this, 'boom');
@@ -313,6 +331,7 @@ export class FightScene extends Phaser.Scene {
     this.views[0].update(this.state.fighters[0], time);
     this.views[1].update(this.state.fighters[1], time);
     this.projectileView.update(this.state);
+    this.pickupView.update(this.state);
     this.hud.update(this.state, this.names);
 
     if (this.devText) {

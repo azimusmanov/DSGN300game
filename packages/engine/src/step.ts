@@ -3,6 +3,7 @@ import { separateFighters } from './collision';
 import { createFighter, sanitizeInput, updateFacing, updateFighter } from './fighter';
 import { updateMatchFlow } from './match';
 import { spawnProjectiles, updateProjectiles } from './projectiles';
+import { POWERUP_SPAWN, updatePickups } from './powerups';
 import { DEFAULT_STAGE_ID, getStage } from './stages';
 import type { FighterState, InputFrame, MatchRules, MatchState, StageDef } from './types';
 import rulesData from './data/rules.json';
@@ -30,6 +31,8 @@ export interface CreateMatchOptions {
   seed?: number;
   /** Start in the 'fight' phase (tests and sandboxes). */
   skipIntro?: boolean;
+  /** Random power-up drops (default on). */
+  powerups?: boolean;
 }
 
 export function createMatch(opts: CreateMatchOptions): MatchState {
@@ -51,6 +54,8 @@ export function createMatch(opts: CreateMatchOptions): MatchState {
     hitstop: 0,
     projectiles: [],
     nextProjectileId: 1,
+    pickups: [],
+    pickupTimer: opts.powerups === false ? Number.MAX_SAFE_INTEGER : POWERUP_SPAWN.firstDelay,
     events: [{ type: 'roundStart', round: 1 }],
   };
 }
@@ -74,6 +79,7 @@ export function step(state: MatchState, inputs: readonly [InputFrame, InputFrame
     wins: [state.wins[0], state.wins[1]],
     fighters: [cloneFighter(state.fighters[0]), cloneFighter(state.fighters[1])],
     projectiles: (state.projectiles ?? []).map((p) => ({ ...p })),
+    pickups: (state.pickups ?? []).map((p) => ({ ...p })),
     nextProjectileId: state.nextProjectileId ?? 1,
     events: [],
   };
@@ -105,6 +111,7 @@ export function step(state: MatchState, inputs: readonly [InputFrame, InputFrame
     spawnProjectiles(next);
     resolveHits(next);
     updateProjectiles(next);
+    updatePickups(next);
   }
   updateMatchFlow(next);
 

@@ -239,6 +239,24 @@ export interface FighterState {
   /** Opponent's feet position when the current special was pressed (area specials aim here). */
   aimX: number;
   aimY: number;
+  /** Power-up buffs: multiplier and ticks left (0 = none). */
+  damageMult: number;
+  damageTicks: number;
+  speedMult: number;
+  speedTicks: number;
+}
+
+/** A power-up lying on (or falling onto) the stage. */
+export interface Pickup {
+  id: number;
+  /** Item id from data/powerups.json. */
+  kind: string;
+  /** Center-bottom (it rests on surfaces like a fighter's feet). */
+  x: number;
+  y: number;
+  vy: number;
+  grounded: boolean;
+  age: number;
 }
 
 export type MatchPhase = 'intro' | 'fight' | 'roundEnd' | 'matchEnd';
@@ -263,6 +281,9 @@ export type MatchEvent =
   | { type: 'spawn'; owner: Slot; move: string; id: number; x: number; y: number }
   | { type: 'strike'; owner: Slot; move: string; id: number; x: number; y: number }
   | { type: 'projectileGone'; owner: Slot; move: string; id: number; x: number; y: number }
+  | { type: 'pickupSpawn'; kind: string; id: number; x: number }
+  | { type: 'pickup'; slot: Slot; kind: string; id: number; x: number; y: number }
+  | { type: 'pickupGone'; kind: string; id: number }
   | { type: 'timeout' }
   | { type: 'roundStart'; round: number }
   | { type: 'fight' }
@@ -290,5 +311,8 @@ export interface MatchState {
   /** Live projectiles and pending area strikes. */
   projectiles: Projectile[];
   nextProjectileId: number;
+  /** Power-ups on the stage, and ticks (of fight) until the next one drops. */
+  pickups: Pickup[];
+  pickupTimer: number;
   events: MatchEvent[];
 }

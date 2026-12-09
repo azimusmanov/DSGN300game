@@ -1,0 +1,45 @@
+{
+  "_doc": "Random power-ups that drop onto the stage (Smash style). Add an item by adding an entry to `items` and a 40px PNG at apps/client/public/assets/pickups/<id>.png. Effect types: buff (stat damage|speed, mult, ticks), heal (amount), shockwave (damage, radius, knockback, heal). Times in ticks (60 = 1 s). Odds are relative `weight`s.",
+  "spawn": {
+    "firstDelay": 360,
+    "interval": 540,
+    "intervalSpread": 240,
+    "lifetime": 600,
+    "maxOnStage": 1,
+    "gravity": 0.5,
+    "maxFallSpeed": 7,
+    "size": 34
+  },
+  "items": {
+    "claude": {
+      "name": "CLAUDE",
+      "label": "+50% DAMAGE",
+      "weight": 2,
+      "effect": { "type": "buff", "stat": "damage", "mult": 1.5, "ticks": 480 }
+    },
+    "dietcoke": {
+      "name": "DIET COKE",
+      "label": "SPEED UP",
+      "weight": 2,
+      "effect": { "type": "buff", "stat": "speed", "mult": 1.4, "ticks": 480 }
+    },
+    "spotify": {
+      "name": "SPOTIFY",
+      "label": "BASS DROP",
+      "weight": 2,
+      "effect": {
+        "type": "shockwave",
+        "damage": 8,
+        "radius": 170,
+        "knockback": { "x": 9, "y": -7 },
+        "heal": 5
+      }
+    },
+    "maccheese": {
+      "name": "HATCH MAC & CHEESE",
+      "label": "+25 HP",
+      "weight": 1,
+      "effect": { "type": "heal", "amount": 25 }
+    }
+  }
+}

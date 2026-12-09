@@ -138,6 +138,35 @@ export class Effects {
     });
   }
 
+  /** A short floating label, e.g. "CLAUDE! +50% DAMAGE" on a power-up pickup. */
+  labelText(x: number, y: number, label: string): void {
+    const t = this.texts.get();
+    t.setText(label).setFontSize(18).setColor('#7fffd4').setPosition(x, y).setScale(1.3);
+    this.scene.tweens.add({ targets: t, scale: 1, duration: 140, ease: 'Back.easeOut' });
+    this.scene.tweens.add({
+      targets: t,
+      y: y - 40,
+      alpha: 0,
+      delay: 700,
+      duration: 500,
+      onComplete: () => this.texts.release(t),
+    });
+  }
+
+  /** Expanding ring for the Spotify bass drop. */
+  shockRing(x: number, y: number): void {
+    const ring = this.rings.get();
+    ring.setPosition(x, y).setRadius(30).setFillStyle(0x1ed760, 0.45);
+    this.scene.tweens.add({
+      targets: ring,
+      scale: 5.5,
+      alpha: 0,
+      duration: 420,
+      ease: 'Cubic.easeOut',
+      onComplete: () => this.rings.release(ring),
+    });
+  }
+
   shake(strength: 'light' | 'heavy'): void {
     const cam = this.scene.cameras.main;
     if (strength === 'heavy') cam.shake(260, 0.012);

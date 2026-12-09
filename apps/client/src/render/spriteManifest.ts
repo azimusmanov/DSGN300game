@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { STAGE_IDS } from '@three-lives/engine';
+import { POWERUP_ITEMS, STAGE_IDS } from '@three-lives/engine';
 import manifestJson from '../data/assets.json';
 import assetFiles from 'virtual:asset-index';
 import { stageImageKey } from './stages/base';
@@ -56,6 +56,11 @@ export function queueSpriteLoads(scene: Phaser.Scene): void {
     const path = `${stagePath}${id}.png`;
     if (!scene.textures.exists(key) && exists(path)) scene.load.image(key, path);
   }
+  for (const kind of Object.keys(POWERUP_ITEMS)) {
+    const path = `assets/pickups/${kind}.png`;
+    const key = `pickup:${kind}`;
+    if (!scene.textures.exists(key) && exists(path)) scene.load.image(key, path);
+  }
   for (const name of FX_NAMES) {
     const path = `assets/fx/${name}.png`;
     if (!scene.textures.exists(fxKey(name)) && exists(path)) scene.load.image(fxKey(name), path);
@@ -82,7 +87,12 @@ export function queueSpriteLoads(scene: Phaser.Scene): void {
 export function applyPixelFiltering(scene: Phaser.Scene): number {
   let loaded = 0;
   for (const key of scene.textures.getTextureKeys()) {
-    if (!key.startsWith('sprite:') && !key.startsWith('portrait:') && !key.startsWith('fx:'))
+    if (
+      !key.startsWith('sprite:') &&
+      !key.startsWith('portrait:') &&
+      !key.startsWith('fx:') &&
+      !key.startsWith('pickup:')
+    )
       continue;
     scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
     loaded++;

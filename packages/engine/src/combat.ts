@@ -75,6 +75,8 @@ export function applyHitFrom(
   const fx = box.x + box.w / 2;
   const fy = box.y + box.h / 2;
   let damage = move.damage;
+  // Damage power-up (e.g. Claude) multiplies whatever the attacker lands.
+  if (att.damageTicks > 0) damage = Math.round(damage * att.damageMult);
   if (move.damageSpread) {
     const r = nextInt(next.rngState, -move.damageSpread, move.damageSpread);
     next.rngState = r.rngState;

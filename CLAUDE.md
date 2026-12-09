@@ -75,6 +75,14 @@ Character concepts/moves from Azim: [docs/character_info.txt](docs/character_inf
   renderer only (sparks, shake, sound) and must never be read by the sim.
 - Sprite frames are chosen from `stateFrame` (not wall-clock), attacks stretch their strip over the move's duration.
 
+## Power-ups and endings
+
+- Power-ups: `packages/engine/src/data/powerups.json` (items, odds, effects: buff damage|speed, heal, shockwave),
+  logic in `powerups.ts` (seeded RNG, deterministic), art `public/assets/pickups/<id>.png`, drawn by
+  `render/pickups.ts`. Add one = JSON entry + 40px PNG. `createMatch({ powerups: false })` turns them off.
+- Endings: win a Play vs CPU match → `scenes/Ending.ts`, content in `apps/client/src/data/endings.json`
+  (image path, title, caption pages). Missing image = home stage + portrait placeholder.
+
 ## Audio
 
 - `apps/client/src/render/audio.ts`: music + ambience channels (cross-fade, lazy-loaded), SFX/announcer

@@ -43,6 +43,10 @@ export function createFighter(slot: Slot, characterId: string, stage: StageDef):
     cooldowns: [0, 0],
     aimX: 0,
     aimY: 0,
+    damageMult: 1,
+    damageTicks: 0,
+    speedMult: 1,
+    speedTicks: 0,
   };
 }
 
@@ -92,7 +96,15 @@ export function updateFighter(
   opponent: { x: number; y: number } = { x: f.x, y: f.y },
 ): void {
   const stats = getCharacterStats(f.characterId);
-  const m = stats.movement;
+  // Speed power-up: scaled copy of the movement stats while it lasts.
+  const m =
+    f.speedTicks > 0
+      ? {
+          ...stats.movement,
+          walkSpeed: stats.movement.walkSpeed * f.speedMult,
+          airSpeed: stats.movement.airSpeed * f.speedMult,
+        }
+      : stats.movement;
   const c = stats.combat;
   const input = canAct ? rawInput : NEUTRAL_INPUT;
   const pressed = (k: keyof InputFrame) => input[k] && !f.prevInput[k];
@@ -106,6 +118,8 @@ export function updateFighter(
   if (f.invuln > 0) f.invuln--;
   if (f.cooldowns[0] > 0) f.cooldowns[0]--;
   if (f.cooldowns[1] > 0) f.cooldowns[1]--;
+  if (f.damageTicks > 0 && --f.damageTicks === 0) f.damageMult = 1;
+  if (f.speedTicks > 0 && --f.speedTicks === 0) f.speedMult = 1;
 
   const startAttack = (moveId: string) => {
     if (!getMove(f.characterId, moveId)) return false;
