@@ -15,6 +15,7 @@ import { addText, addTitle, GRADIENTS } from '../render/text';
 import type { MatchSetup } from './CharSelect';
 import type { FightConfig } from './Fight';
 import { fadeIn, fadeTo } from '../render/transition';
+import { addControlsOverlay } from '../render/controls';
 
 /** Only the album-cover stages are selectable (Suburbs / City Hall stay in the engine). */
 const STAGE_IDS = ['show', 'odyssey', 'office', 'stoop', 'deathrace'] as const;
@@ -67,6 +68,7 @@ export class StageSelectScene extends Phaser.Scene {
 
   create(): void {
     fadeIn(this);
+    addControlsOverlay(this);
     const cx = GAME_WIDTH / 2;
     audio.music(this, MENU_MUSIC);
     this.cards = [];

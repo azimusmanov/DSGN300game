@@ -5,6 +5,7 @@ import { addScreenOverlays, createMenuBackdrop, type Backdrop } from '../render/
 import { addText, addTitle, GRADIENTS } from '../render/text';
 import { loadSettings, saveSettings, type Frequency } from '../settings';
 import { fadeIn, fadeTo } from '../render/transition';
+import { addControlsOverlay } from '../render/controls';
 
 const FREQS: Frequency[] = ['low', 'normal', 'high'];
 
@@ -18,6 +19,7 @@ export class OptionsScene extends Phaser.Scene {
 
   create(): void {
     fadeIn(this);
+    addControlsOverlay(this);
     const cx = GAME_WIDTH / 2;
     this.backdrop = createMenuBackdrop(this);
     addScreenOverlays(this);

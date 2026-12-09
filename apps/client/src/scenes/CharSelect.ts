@@ -8,6 +8,7 @@ import { portraitKey } from '../render/spriteManifest';
 import { addScreenOverlays, createMenuBackdrop, type Backdrop } from '../render/stages';
 import { addText, addTitle, GRADIENTS } from '../render/text';
 import { fadeIn, fadeTo } from '../render/transition';
+import { addControlsOverlay } from '../render/controls';
 
 const DIFFICULTIES: BotDifficulty[] = ['easy', 'normal'];
 
@@ -48,6 +49,7 @@ export class CharSelectScene extends Phaser.Scene {
 
   create(): void {
     fadeIn(this);
+    addControlsOverlay(this);
     const cx = GAME_WIDTH / 2;
     audio.music(this, MENU_MUSIC);
     audio.ambience(this, null);

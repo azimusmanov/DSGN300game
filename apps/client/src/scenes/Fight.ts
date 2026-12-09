@@ -34,6 +34,7 @@ import { POWERUP_ITEMS } from '@three-lives/engine';
 import { Hud } from '../render/hud';
 import { addText, addTitle, GRADIENTS } from '../render/text';
 import { fadeIn, fadeTo } from '../render/transition';
+import { addControlsOverlay } from '../render/controls';
 
 /** Never run more than this many sim ticks in one render frame (e.g. after a tab switch). */
 const MAX_STEPS_PER_FRAME = 4;
@@ -138,6 +139,15 @@ export class FightScene extends Phaser.Scene {
       new FighterSprite(this, this.state.fighters[1], this.effects, tags[1]),
     ];
     this.hud = new Hud(this, this.state, this.names);
+    // C / TAB: pause the fight and show the controls (the sim stops while it's open).
+    addControlsOverlay(this, {
+      title: 'PAUSED',
+      button: false,
+      onToggle: (open) => {
+        this.paused = open;
+        this.accumulator = 0;
+      },
+    });
     this.projectileView = new ProjectileView(this);
     this.pickupView = new PickupView(this);
     // Each stage has its own music (a track is picked per match) and a calm ambience loop.
@@ -151,7 +161,7 @@ export class FightScene extends Phaser.Scene {
       this,
       GAME_WIDTH / 2,
       GAME_HEIGHT - 8,
-      'MOVE A/D or ←/→ · JUMP W/↑ · BLOCK S/↓ · PUNCH F/J · KICK G/K · SWEEP ↓+KICK · SPECIAL H/L · ALT ↓+H · M MUTE · ESC MENU',
+      'MOVE A/D · JUMP W · BLOCK S · PUNCH F · KICK G · SPECIAL H · C: PAUSE + CONTROLS · M MUTE · ESC MENU',
       {
         fontSize: '12px',
         color: '#ffffff',

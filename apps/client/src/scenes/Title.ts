@@ -8,6 +8,7 @@ import { addScreenOverlays, createMenuBackdrop, type Backdrop } from '../render/
 import { addText, addTitle, GRADIENTS } from '../render/text';
 import { listenForDevCode } from '../dev';
 import { fadeIn, fadeTo } from '../render/transition';
+import { addControlsOverlay } from '../render/controls';
 
 /** "PRESS START" screen: logo + the three lives standing side by side. */
 export class TitleScene extends Phaser.Scene {
@@ -19,6 +20,7 @@ export class TitleScene extends Phaser.Scene {
 
   create(): void {
     fadeIn(this);
+    addControlsOverlay(this);
     const cx = GAME_WIDTH / 2;
     audio.music(this, TITLE_MUSIC);
     audio.ambience(this, null);
@@ -78,11 +80,12 @@ export class TitleScene extends Phaser.Scene {
     const items = [
       { label: 'PLAY VS CPU', go: () => fadeTo(this, 'NameEntry') },
       { label: 'OPTIONS', go: () => fadeTo(this, 'Options') },
+      { label: 'CONTROLS', go: () => fadeTo(this, 'Controls') },
       { label: 'PLAY ONLINE', go: () => fadeTo(this, 'Online') },
     ];
     let selected = 0;
     const texts = items.map((it, i) =>
-      addText(this, cx, 432 + i * 28, it.label, {
+      addText(this, cx, 404 + i * 26, it.label, {
         fontSize: i === 0 ? '30px' : '24px',
         fontStyle: 'bold',
         color: '#fff3d6',
