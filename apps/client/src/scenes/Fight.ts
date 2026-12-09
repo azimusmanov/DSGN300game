@@ -27,7 +27,7 @@ import { Effects } from '../render/effects';
 import { FighterSprite } from '../render/fighterSprite';
 import { ProjectileView } from '../render/projectiles';
 import { PickupView } from '../render/pickups';
-import { audio, STAGE_AMBIENCE } from '../render/audio';
+import { audio, MENU_MUSIC, STAGE_AMBIENCE } from '../render/audio';
 import { spriteKey } from '../render/spriteManifest';
 import { displayName, loadSettings } from '../settings';
 import { POWERUP_ITEMS } from '@three-lives/engine';
@@ -402,6 +402,9 @@ export class FightScene extends Phaser.Scene {
    */
   private showResult(): void {
     this.resultShown = true;
+    // Match over: the stage loop and its ambience fade out; the calm menu loop takes over.
+    audio.ambience(this, null);
+    audio.music(this, MENU_MUSIC);
     const cx = GAME_WIDTH / 2;
     const NU = 0x4e2a84;
     const black = this.add

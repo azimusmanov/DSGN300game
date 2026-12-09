@@ -6,6 +6,7 @@ import { lookFor } from '../render/characterLook';
 import { portraitKey } from '../render/spriteManifest';
 import { stageImageKey } from '../render/stages/base';
 import { addText, addTitle, GRADIENTS } from '../render/text';
+import { audio, MENU_MUSIC } from '../render/audio';
 import { fadeIn, fadeTo } from '../render/transition';
 
 interface EndingData {
@@ -48,6 +49,9 @@ export class EndingScene extends Phaser.Scene {
 
   create(): void {
     fadeIn(this);
+    // The stage's loop fades out; the calm menu loop plays under the ending.
+    audio.music(this, MENU_MUSIC);
+    audio.ambience(this, null);
     const data = ENDINGS[this.player] ?? {};
     const look = lookFor(this.player);
     const lines = data.lines?.length ? data.lines : ['[Placeholder] What happened next...'];

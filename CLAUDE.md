@@ -97,6 +97,11 @@ Character concepts/moves from Azim: [docs/character_info.txt](docs/character_inf
 - `public/assets/music/` holds Azim's instrumentals and is **gitignored** (commercial tracks; the repo is public).
   Missing music just doesn't play. `public/assets/audio/` (generated menu loop, ambience, SFX, voice) is committed.
 - Finished tracks are evicted from the audio cache (a decoded 3-min track is ~65 MB).
+- Fades use window timers, not scene tweens (scene tweens die on shutdown and used to leave tracks playing).
+  Every loop is tracked; a channel never stacks. Hidden tab pauses all, pagehide stops all. Match end and the
+  ending switch to the calm menu loop. Dev check: `window.__audioDebug()` must show ≤1 music + ≤1 ambience.
+- Album loops: 4 calm bars + 16 beat bars, cut on detected downbeats (harmony change + kick + section jumps),
+  2 ms fade-in / 6 ms fade-out per join, WAV so the loop point has no codec padding.
 
 ## Performance
 

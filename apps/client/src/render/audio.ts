@@ -102,6 +102,24 @@ export function queueAudioLoads(scene: Phaser.Scene): void {
 }
 
 type Channel = 'music' | 'ambience';
+type Snd = Phaser.Sound.WebAudioSound;
+
+/**
+ * Volume ramp that doesn't belong to any scene (scene tweens die when the scene shuts
+ * down, which used to leave old tracks playing). Plain timers on the window.
+ */
+function ramp(sound: Snd, to: number, ms: number, done?: () => void): void {
+  const from = sound.volume;
+  const t0 = performance.now();
+  const tick = () => {
+    if (!sound.manager) return; // destroyed
+    const k = Math.min(1, (performance.now() - t0) / Math.max(1, ms));
+    sound.setVolume(from + (to - from) * k);
+    if (k < 1) window.setTimeout(tick, 30);
+    else done?.();
+  };
+  tick();
+}
 
 class AudioDirector {
   private current: Record<Channel, { name: string; sound: Phaser.Sound.BaseSound } | null> = {
@@ -110,6 +128,9 @@ class AudioDirector {
   };
   private ducked = false;
   private wanted: Record<Channel, string | null> = { music: null, ambience: null };
+  /** Every looping sound this director started, so none can ever be left behind. */
+  private loops = new Set<Snd>();
+  private game?: Phaser.Game;
 
   /** Restore the saved mute setting and listen for M (call once from Boot). */
   private initialized = false;
@@ -117,6 +138,15 @@ class AudioDirector {
   init(game: Phaser.Game): void {
     if (this.initialized) return;
     this.initialized = true;
+    this.game = game;
+    // Hidden tab: pause everything; back: resume (only one game page plays at a time).
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) game.sound.pauseAll();
+      else game.sound.resumeAll();
+    });
+    // Page closing / reloading: stop all sound right away.
+    window.addEventListener('pagehide', () => game.sound.stopAll());
+    (window as unknown as Record<string, unknown>).__audioDebug = () => this.debug();
     game.sound.mute = localStorage.getItem(MUTE_KEY) === '1';
     window.addEventListener('keydown', (e) => {
       if (e.key === 'm' || e.key === 'M') this.toggleMute(game);
@@ -159,6 +189,36 @@ class AudioDirector {
       });
   }
 
+  /** What's looping right now (dev check: there must be at most one music + one ambience). */
+  debug(): { music: string | null; ambience: string | null; loops: string[] } {
+    return {
+      music: this.current.music?.name ?? null,
+      ambience: this.current.ambience?.name ?? null,
+      loops: [...this.loops].filter((x) => x.isPlaying).map((x) => x.key),
+    };
+  }
+
+  /** Stop and free a looping sound (and its decoded audio if nothing else uses it). */
+  private kill(sound: Snd): void {
+    this.loops.delete(sound);
+    const key = sound.key;
+    const game = this.game;
+    sound.stop();
+    sound.destroy();
+    const stillUsed = [...this.loops].some((x) => x.key === key);
+    if (game && !stillUsed) game.cache.audio.remove(key);
+  }
+
+  /** Fade out and stop everything on both channels (match end, leaving the game). */
+  stopAll(ms = 500): void {
+    this.wanted = { music: null, ambience: null };
+    for (const ch of ['music', 'ambience'] as const) {
+      const cur = this.current[ch];
+      this.current[ch] = null;
+      if (cur) ramp(cur.sound as Snd, 0, ms, () => this.kill(cur.sound as Snd));
+    }
+  }
+
   toggleMute(game: Phaser.Game): void {
     game.sound.mute = !game.sound.mute;
     localStorage.setItem(MUTE_KEY, game.sound.mute ? '1' : '0');
@@ -181,11 +241,11 @@ class AudioDirector {
 
   /** Between rounds: music drops so the calm ambience comes through. */
   duck(scene: Phaser.Scene, on: boolean): void {
+    void scene;
     if (this.ducked === on) return;
     this.ducked = on;
-    const m = this.current.music?.sound as Phaser.Sound.WebAudioSound | undefined;
-    if (m && 'volume' in m)
-      scene.tweens.add({ targets: m, volume: VOLUME.music * (on ? 0.35 : 1), duration: 500 });
+    const m = this.current.music?.sound as Snd | undefined;
+    if (m) ramp(m, VOLUME.music * (on ? 0.35 : 1), 500);
   }
 
   sfx(scene: Phaser.Scene, name: SfxName, volume = 1): void {
@@ -214,18 +274,15 @@ class AudioDirector {
 
   /** Briefly lower the music (power-up sounds), then bring it back. */
   dip(scene: Phaser.Scene, ms: number): void {
-    const m = this.current.music?.sound as Phaser.Sound.WebAudioSound | undefined;
-    if (!m || !('volume' in m)) return;
+    void scene;
+    const m = this.current.music?.sound as Snd | undefined;
+    if (!m) return;
     const full = VOLUME.music * (this.ducked ? 0.35 : 1);
-    scene.tweens.killTweensOf(m);
-    scene.tweens.add({
-      targets: m,
-      volume: full * 0.3,
-      duration: 90,
-      onComplete: () => {
-        scene.tweens.add({ targets: m, volume: full, delay: ms, duration: 400 });
-      },
-    });
+    ramp(m, full * 0.3, 90, () =>
+      window.setTimeout(() => {
+        if (this.current.music?.sound === m) ramp(m, full, 400);
+      }, ms),
+    );
   }
 
   voice(scene: Phaser.Scene, name: VoiceName): void {
@@ -236,36 +293,31 @@ class AudioDirector {
   private play(scene: Phaser.Scene, ch: Channel, name: string | null, volume: number): void {
     this.wanted[ch] = name;
     const cur = this.current[ch];
-    if (cur && cur.name === name) return;
-    // Fade out whatever is playing on this channel.
+    if (cur && cur.name === name && (cur.sound as Snd).isPlaying) return;
+    // Fade out whatever this channel was playing, then stop and free it.
     if (cur) {
       this.current[ch] = null;
-      const s = cur.sound as Phaser.Sound.WebAudioSound;
-      const key = s.key;
-      const game = scene.game;
-      scene.tweens.add({
-        targets: s,
-        volume: 0,
-        duration: 600,
-        onComplete: () => {
-          s.destroy();
-          // A decoded 3-minute track is ~65 MB of PCM: drop it from memory once it's not
-          // playing (the browser keeps the small compressed file cached for a quick reload).
-          if (this.current.music?.sound.key !== key && this.current.ambience?.sound.key !== key)
-            game.cache.audio.remove(key);
-        },
-      });
+      const old = cur.sound as Snd;
+      ramp(old, 0, 500, () => this.kill(old));
     }
     if (!name) return;
     const r = resolve(name);
     if (!r) return;
     const start = () => {
       if (this.wanted[ch] !== name || this.current[ch]?.name === name) return;
-      const s = scene.sound.add(r.key, { loop: true, volume: 0 }) as Phaser.Sound.WebAudioSound;
-      s.play();
-      this.current[ch] = { name, sound: s };
-      const target = ch === 'music' && this.ducked ? volume * 0.35 : volume;
-      scene.tweens.add({ targets: s, volume: target, duration: 900 });
+      // Never stack: anything else still looping on this channel's key set goes now.
+      for (const x of [...this.loops])
+        if (
+          x.key === r.key &&
+          x !== this.current.music?.sound &&
+          x !== this.current.ambience?.sound
+        )
+          this.kill(x);
+      const snd = scene.sound.add(r.key, { loop: true, volume: 0 }) as Snd;
+      this.loops.add(snd);
+      snd.play();
+      this.current[ch] = { name, sound: snd };
+      ramp(snd, ch === 'music' && this.ducked ? volume * 0.35 : volume, 900);
     };
     if (scene.cache.audio.exists(r.key)) start();
     else {
