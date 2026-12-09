@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { addText, addTitle, GRADIENTS } from './text';
+import { padHost } from '../net/pad';
 
 /** Every input, in the order the controls screens list them. Keys are drawn as key caps. */
 export const CONTROL_ROWS: { action: string; keys: string[][] }[] = [
@@ -149,6 +150,25 @@ export function drawControlsPanel(
       }
     });
   });
+  // Phone controller: QR overlay (net/pad.ts).
+  const phone = addText(scene, cx + 312, top + 6, 'CONNECT PHONE', {
+    fontSize: '12px',
+    fontStyle: 'bold',
+    color: '#7fffd4',
+    backgroundColor: '#1a0f36',
+    padding: { x: 6, y: 4 },
+  })
+    .setOrigin(1, 0)
+    .setDepth(depth + 0.3)
+    .setInteractive({ useHandCursor: true })
+    .on(
+      'pointerdown',
+      (_p: unknown, _x: unknown, _y: unknown, e: Phaser.Types.Input.EventData) => {
+        e?.stopPropagation?.();
+        padHost.showOverlay();
+      },
+    );
+  objs.push(phone);
   if (footer)
     objs.push(
       addText(scene, cx, top + h - 26, footer, { fontSize: '13px', color: '#9fe0ff' })
@@ -166,6 +186,8 @@ export function drawControlsPanel(
 export interface PauseMenuItem {
   label: string;
   run: () => void;
+  /** Keep the pause menu open after running (e.g. the phone QR on top of it). */
+  keepOpen?: boolean;
 }
 
 export function addControlsOverlay(
@@ -206,7 +228,7 @@ export function addControlsOverlay(
       );
       items = menu;
       sel = 0;
-      const gap = 190;
+      const gap = menu.length > 3 ? 150 : 190;
       labels = menu.map((m, i) => {
         const t = addText(
           scene,
@@ -233,7 +255,7 @@ export function addControlsOverlay(
   const choose = (i: number) => {
     const item = items[i];
     if (!item) return;
-    toggle();
+    if (!item.keepOpen) toggle();
     item.run();
   };
   if (opts.button !== false) {
@@ -262,7 +284,7 @@ export function addControlsOverlay(
   }
   // Capture-phase listener: runs before Phaser's own key handling on the window.
   const onKey = (e: KeyboardEvent) => {
-    if (!scene.sys.isActive()) return;
+    if (!scene.sys.isActive() || padHost.isOverlayOpen()) return;
     const k = e.key.toLowerCase();
     if (k === 'c' || k === 'tab') {
       e.preventDefault();

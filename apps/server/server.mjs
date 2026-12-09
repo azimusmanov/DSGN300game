@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
+import { createPadHub } from './pads.mjs';
 
 const PORT = Number(process.env.PORT ?? 8787);
 const CHARS = ['standard', 'sidequest', 'pioneer'];
@@ -14,6 +15,7 @@ const STAGES = ['show', 'odyssey', 'office', 'stoop', 'deathrace'];
 const rooms = new Map();
 
 const send = (ws, msg) => ws && ws.readyState === 1 && ws.send(JSON.stringify(msg));
+const pads = createPadHub(send);
 const clean = (s, n = 10) =>
   String(s ?? '')
     .toUpperCase()
@@ -81,6 +83,8 @@ const http = createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': 'text/plain' });
     return res.end(`three-lives server ok, ${rooms.size} rooms\n`);
   }
+  // Phone controller page (the QR code points here).
+  if (url.pathname === '/pad') url.pathname = '/pad.html';
   const rel = normalize(decodeURIComponent(url.pathname)).replace(/^([/\\.])+/, '');
   try {
     const body = await readFile(join(DIST, rel || 'index.html'));
@@ -106,6 +110,7 @@ wss.on('connection', (ws) => {
     } catch {
       return;
     }
+    if (pads.handle(ws, m)) return;
     const room = ws.room;
     switch (m.t) {
       case 'create': {
@@ -185,7 +190,10 @@ wss.on('connection', (ws) => {
         break;
     }
   });
-  ws.on('close', () => leave(ws));
+  ws.on('close', () => {
+    pads.close(ws);
+    leave(ws);
+  });
 });
 
 setInterval(() => {

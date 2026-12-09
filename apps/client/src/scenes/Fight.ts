@@ -29,6 +29,7 @@ import { FighterSprite } from '../render/fighterSprite';
 import { ProjectileView } from '../render/projectiles';
 import { PickupView } from '../render/pickups';
 import { audio, STAGE_AMBIENCE } from '../render/audio';
+import { padHost } from '../net/pad';
 import { spriteKey } from '../render/spriteManifest';
 import { displayName, loadSettings } from '../settings';
 import { POWERUP_ITEMS } from '@three-lives/engine';
@@ -170,6 +171,7 @@ export class FightScene extends Phaser.Scene {
         return [
           { label: 'RESUME', run: () => {} },
           { label: 'RESTART', run: () => this.scene.restart(this.cfg) },
+          { label: 'PHONE', run: () => padHost.showOverlay(), keepOpen: true },
           quit,
         ];
       },
@@ -216,6 +218,12 @@ export class FightScene extends Phaser.Scene {
       this.input.keyboard?.on('keydown-ESC', () =>
         fadeTo(this, this.cfg.dev ? 'DevMenu' : 'Title'),
       );
+    // Dev/test hook: where the fighters are (read-only).
+    (window as unknown as Record<string, unknown>).__fight = () => ({
+      x: this.state.fighters.map((f) => Math.round(f.x)),
+      states: this.state.fighters.map((f) => f.state),
+      hp: this.state.fighters.map((f) => f.hp),
+    });
     this.renderState();
   }
 

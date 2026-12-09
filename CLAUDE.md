@@ -104,6 +104,15 @@ Character concepts/moves from Azim: [docs/character_info.txt](docs/character_inf
 - Album loops: 4 calm bars + 16 beat bars, cut on detected downbeats (harmony change + kick + section jumps),
   2 ms fade-in / 6 ms fade-out per join, WAV so the loop point has no codec padding.
 
+## Phone controller
+
+- CONNECT PHONE (title menu, controls overlay, pause menu) shows a QR for `/pad?s=<code>` (`net/pad.ts`, QR encoder
+  `net/qr.ts`, no dependency). The phone page is `public/pad.html` (touch d-pad + buttons, landscape, haptics).
+- Server routing in `apps/server/pads.mjs` (`pad-host`, `pad-join`, `pad-input` bitmask, `pad-status`, `pad-kicked`),
+  tested by `apps/server/pads.test.mjs` (`pnpm test`). One phone per session: a new phone kicks the old one.
+- Phone bits merge into `KeyboardInput.read()`, so it plays P1 vs CPU and this browser's player online.
+  Phone resends state every 250 ms; the game drops held buttons after 1.5 s of silence.
+
 ## Performance
 
 - Effects and special-move visuals come from pools (`render/pool.ts`); never create/destroy game objects per hit.

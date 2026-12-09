@@ -10,6 +10,7 @@ import { listenForDevCode } from '../dev';
 import { fadeIn, fadeTo } from '../render/transition';
 import { addControlsOverlay } from '../render/controls';
 import { displayName, loadSettings } from '../settings';
+import { padHost } from '../net/pad';
 
 /** "PRESS START" screen: logo + the three lives standing side by side. */
 export class TitleScene extends Phaser.Scene {
@@ -90,6 +91,7 @@ export class TitleScene extends Phaser.Scene {
       { label: 'OPTIONS', go: () => fadeTo(this, 'Options') },
       { label: 'CONTROLS', go: () => fadeTo(this, 'Controls') },
       { label: 'PLAY ONLINE', go: () => fadeTo(this, 'Online') },
+      { label: 'CONNECT PHONE', go: () => padHost.showOverlay(), stay: true },
       {
         label: loadSettings().playerName.trim() ? `CHANGE NAME (${displayName()})` : 'SET NAME',
         go: () => fadeTo(this, 'NameEntry', { next: 'Title' }),
@@ -97,8 +99,8 @@ export class TitleScene extends Phaser.Scene {
     ];
     let selected = 0;
     const texts = items.map((it, i) =>
-      addText(this, cx, 396 + i * 25, it.label, {
-        fontSize: i === 0 ? '30px' : '24px',
+      addText(this, cx, 386 + i * 23, it.label, {
+        fontSize: i === 0 ? '26px' : '21px',
         fontStyle: 'bold',
         color: '#fff3d6',
         stroke: '#4e2a84',
@@ -119,7 +121,7 @@ export class TitleScene extends Phaser.Scene {
     this.tweens.add({ targets: cursor, alpha: 0.35, duration: 500, yoyo: true, repeat: -1 });
     const highlight = () => {
       texts.forEach((t, i) => {
-        t.setColor(i === selected ? '#9fe0ff' : '#fff3d6').setFontSize(i === selected ? 30 : 24);
+        t.setColor(i === selected ? '#9fe0ff' : '#fff3d6').setFontSize(i === selected ? 26 : 21);
       });
       const t = texts[selected];
       cursor.setPosition(t.x - t.width / 2 - 14, t.y);
@@ -127,9 +129,10 @@ export class TitleScene extends Phaser.Scene {
     highlight();
     let chosen = false;
     const choose = () => {
-      if (chosen) return;
-      chosen = true;
-      items[selected].go();
+      if (chosen || padHost.isOverlayOpen()) return;
+      const it = items[selected] as { go: () => void; stay?: boolean };
+      if (!it.stay) chosen = true;
+      it.go();
     };
     const move = (d: number) => {
       selected = (selected + d + items.length) % items.length;
