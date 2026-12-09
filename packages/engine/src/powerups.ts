@@ -12,14 +12,17 @@ import type { FighterState, MatchState, MoveData, Pickup, Rect, Slot } from './t
  */
 
 interface Effect {
-  type: 'buff' | 'heal' | 'shockwave';
-  stat?: 'damage' | 'speed';
+  type: 'buff' | 'heal' | 'shockwave' | 'crouchHeal' | 'power';
+  stat?: 'damage' | 'speed' | 'defense';
+  every?: number;
+  drain?: number;
+  drainEvery?: number;
   mult?: number;
   ticks?: number;
   amount?: number;
   damage?: number;
   radius?: number;
-  knockback?: { x: number; y: number };
+  knockback?: { x: number; y: number } | number;
   heal?: number;
 }
 interface Item {
@@ -46,7 +49,7 @@ function shockMove(kind: string, e: Effect): MoveData {
       hitstun: 24,
       blockstun: 14,
       hitstop: 6,
-      knockback: e.knockback ?? { x: 8, y: -6 },
+      knockback: typeof e.knockback === 'object' ? e.knockback : { x: 8, y: -6 },
       hitbox: { x: 0, y: 0, w: 0, h: 0 },
       knockdown: true,
     };
@@ -83,10 +86,23 @@ function apply(next: MatchState, f: FighterState, kind: string): void {
     if (e.stat === 'damage') {
       f.damageMult = e.mult ?? 1.5;
       f.damageTicks = e.ticks ?? 480;
+    } else if (e.stat === 'defense') {
+      f.defenseMult = e.mult ?? 0.6;
+      f.defenseTicks = e.ticks ?? 480;
     } else {
       f.speedMult = e.mult ?? 1.4;
       f.speedTicks = e.ticks ?? 480;
     }
+  } else if (e.type === 'crouchHeal') {
+    f.crouchHealTicks = e.ticks ?? 480;
+    f.crouchHealAmount = e.amount ?? 2;
+    f.crouchHealEvery = e.every ?? 12;
+  } else if (e.type === 'power') {
+    f.powerTicks = e.ticks ?? 480;
+    f.powerMult = e.mult ?? 1.6;
+    f.powerKnockback = typeof e.knockback === 'number' ? e.knockback : 1.5;
+    f.drainAmount = e.drain ?? 1;
+    f.drainEvery = e.drainEvery ?? 30;
   } else if (e.type === 'heal') {
     f.hp = Math.min(f.maxHp, f.hp + (e.amount ?? 20));
   } else if (e.type === 'shockwave') {
@@ -110,7 +126,9 @@ export function updatePickups(next: MatchState): void {
     const id = next.nextProjectileId++;
     next.pickups.push({ id, kind, x, y: -20, vy: 0, grounded: false, age: 0 });
     next.events.push({ type: 'pickupSpawn', kind, id, x });
-    next.pickupTimer = S.interval + roll(next, -S.intervalSpread, S.intervalSpread);
+    next.pickupTimer = Math.round(
+      (S.interval + roll(next, -S.intervalSpread, S.intervalSpread)) * (next.pickupRate ?? 1),
+    );
   }
   if (!next.pickups.length) return;
 

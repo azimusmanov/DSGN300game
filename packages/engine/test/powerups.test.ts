@@ -54,10 +54,51 @@ describe('power-ups', () => {
     expect(hp - s.fighters[1].hp).toBeGreaterThan(5); // punch is 5
   });
 
-  it('Diet Coke speeds you up', () => {
-    const base = run(arena(), 10, inp({ right: true })).fighters[0].x;
-    const fast = run(dropOn(arena(), 'dietcoke'), 9, inp({ right: true })).fighters[0].x;
-    expect(fast).toBeGreaterThan(base);
+  it('Diet Coke: take less damage', () => {
+    const hit = (s: MatchState) => {
+      s.fighters[1].x = s.fighters[0].x + 60;
+      let t = step(s, [NONE, NONE]);
+      const hp = t.fighters[0].hp;
+      t = run(step(t, [NONE, inp({ kick: true })]), 25);
+      return hp - t.fighters[0].hp;
+    };
+    expect(hit(dropOn(arena(), 'dietcoke'))).toBeLessThan(hit(dropOn(arena(), 'nothing')));
+  });
+
+  it('Iced Matcha heals only while crouching', () => {
+    let s = arena();
+    s.fighters[0].hp = 50;
+    s = dropOn(s, 'matcha');
+    const stand = run(s, 60).fighters[0].hp;
+    const crouch = run(s, 60, inp({ down: true })).fighters[0].hp;
+    expect(stand).toBe(50);
+    expect(crouch).toBeGreaterThan(50);
+  });
+
+  it('Pre-workout hits harder but drains you (never below 1)', () => {
+    let s = dropOn(arena(), 'preworkout');
+    s.fighters[1].x = s.fighters[0].x + 60;
+    s = step(s, [NONE, NONE]);
+    const opp = s.fighters[1].hp;
+    const me = s.fighters[0].hp;
+    s = run(step(s, [inp({ punch: true }), NONE]), 70);
+    expect(opp - s.fighters[1].hp).toBeGreaterThan(5);
+    expect(s.fighters[0].hp).toBeLessThan(me);
+    const low = dropOn(Object.assign(arena(), {}), 'preworkout');
+    low.fighters[0].hp = 2;
+    expect(run(low, 400).fighters[0].hp).toBe(1);
+  });
+
+  it('frequency high drops sooner than low', () => {
+    const first = (f: 'low' | 'high') => {
+      let s = createMatch({ p1: 'standard', p2: 'pioneer', skipIntro: true, powerupFrequency: f });
+      for (let i = 0; i < 2000; i++) {
+        s = step(s, [NONE, NONE]);
+        if (s.pickups.length) return i;
+      }
+      return 9999;
+    };
+    expect(first('high')).toBeLessThan(first('low'));
   });
 
   it('Spotify bass drop hits a nearby opponent', () => {

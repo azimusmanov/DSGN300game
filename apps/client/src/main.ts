@@ -9,6 +9,8 @@ import { DevMenuScene } from './scenes/DevMenu';
 import { AnimViewerScene } from './scenes/AnimViewer';
 import { OnlineScene } from './scenes/Online';
 import { EndingScene } from './scenes/Ending';
+import { OptionsScene } from './scenes/Options';
+import { NameEntryScene } from './scenes/NameEntry';
 
 // Wait for the bundled fonts (canvas text can't swap fonts after it's drawn). Never block > 2 s.
 const fonts = ['16px "VCR OSD Mono"', '16px "Velodrome"', '16px "Orions Objects"'];
@@ -44,6 +46,8 @@ function startGame(): void {
       AnimViewerScene,
       OnlineScene,
       EndingScene,
+      OptionsScene,
+      NameEntryScene,
     ],
   });
 }

@@ -77,6 +77,8 @@ export function applyHitFrom(
   let damage = move.damage;
   // Damage power-up (e.g. Claude) multiplies whatever the attacker lands.
   if (att.damageTicks > 0) damage = Math.round(damage * att.damageMult);
+  if (att.powerTicks > 0) damage = Math.round(damage * att.powerMult);
+  if (def.defenseTicks > 0) damage = Math.max(1, Math.round(damage * def.defenseMult));
   if (move.damageSpread) {
     const r = nextInt(next.rngState, -move.damageSpread, move.damageSpread);
     next.rngState = r.rngState;
@@ -105,8 +107,10 @@ export function applyHitFrom(
       : move.knockback;
     def.hp -= damage;
     def.move = null;
-    def.vx = dir * kb.x;
-    def.vy = kb.y;
+    // Pre-workout: harder knockback too.
+    const kbm = att.powerTicks > 0 ? att.powerKnockback : 1;
+    def.vx = dir * kb.x * kbm;
+    def.vy = kb.y * kbm;
     if (kb.y < 0) def.grounded = false;
     def.state = knockdown ? 'knockdown' : 'hitstun';
     def.stateFrame = 0;

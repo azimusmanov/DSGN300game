@@ -1,5 +1,5 @@
 {
-  "_doc": "Random power-ups that drop onto the stage (Smash style). Add an item by adding an entry to `items` and a 40px PNG at apps/client/public/assets/pickups/<id>.png. Effect types: buff (stat damage|speed, mult, ticks), heal (amount), shockwave (damage, radius, knockback, heal). Times in ticks (60 = 1 s). Odds are relative `weight`s.",
+  "_doc": "Random power-ups that drop onto the stage (Smash style). Add an item: an entry in `items` + a ~44px PNG at apps/client/public/assets/pickups/<id>.png. Effect types: buff (stat damage|speed|defense, mult, ticks; defense mult < 1 = take less damage), heal (amount), shockwave (damage, radius, knockback, heal), crouchHeal (amount every N ticks while crouching, for ticks), power (damage mult and knockback mult, but lose `drain` HP every `drainEvery` ticks, never below 1). Times in ticks (60 = 1 s). Odds are relative `weight`s. Frequency presets (options menu) scale the spawn interval.",
   "spawn": {
     "firstDelay": 360,
     "interval": 540,
@@ -8,20 +8,35 @@
     "maxOnStage": 1,
     "gravity": 0.5,
     "maxFallSpeed": 7,
-    "size": 34
+    "size": 34,
+    "frequency": {
+      "low": 1.7,
+      "normal": 1,
+      "high": 0.55
+    }
   },
   "items": {
     "claude": {
       "name": "CLAUDE",
       "label": "+50% DAMAGE",
       "weight": 2,
-      "effect": { "type": "buff", "stat": "damage", "mult": 1.5, "ticks": 480 }
+      "effect": {
+        "type": "buff",
+        "stat": "damage",
+        "mult": 1.5,
+        "ticks": 480
+      }
     },
     "dietcoke": {
       "name": "DIET COKE",
-      "label": "SPEED UP",
+      "label": "TAKE LESS DAMAGE",
       "weight": 2,
-      "effect": { "type": "buff", "stat": "speed", "mult": 1.4, "ticks": 480 }
+      "effect": {
+        "type": "buff",
+        "stat": "defense",
+        "mult": 0.6,
+        "ticks": 480
+      }
     },
     "spotify": {
       "name": "SPOTIFY",
@@ -31,7 +46,10 @@
         "type": "shockwave",
         "damage": 8,
         "radius": 170,
-        "knockback": { "x": 9, "y": -7 },
+        "knockback": {
+          "x": 9,
+          "y": -7
+        },
         "heal": 5
       }
     },
@@ -39,7 +57,34 @@
       "name": "HATCH MAC & CHEESE",
       "label": "+25 HP",
       "weight": 1,
-      "effect": { "type": "heal", "amount": 25 }
+      "effect": {
+        "type": "heal",
+        "amount": 25
+      }
+    },
+    "matcha": {
+      "name": "ICED MATCHA",
+      "label": "CROUCH TO HEAL",
+      "weight": 2,
+      "effect": {
+        "type": "crouchHeal",
+        "amount": 2,
+        "every": 12,
+        "ticks": 480
+      }
+    },
+    "preworkout": {
+      "name": "PRE-WORKOUT",
+      "label": "STRONGER HITS, BUT IT HURTS",
+      "weight": 2,
+      "effect": {
+        "type": "power",
+        "mult": 1.6,
+        "knockback": 1.5,
+        "drain": 1,
+        "drainEvery": 30,
+        "ticks": 480
+      }
     }
   }
 }

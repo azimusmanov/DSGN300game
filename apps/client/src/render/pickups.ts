@@ -62,17 +62,34 @@ export class PickupView {
       }
     state.fighters.forEach((f, i) => {
       const a = this.auras[i];
-      const dmg = f.damageTicks > 0;
-      const spd = f.speedTicks > 0;
-      if (!dmg && !spd) {
+      // Aura color per active buff: Claude orange, Pre-workout red, Diet Coke silver, matcha green.
+      const color =
+        f.powerTicks > 0
+          ? 0xff2a2a
+          : f.damageTicks > 0
+            ? 0xff8a3d
+            : f.defenseTicks > 0
+              ? 0xdfe8ff
+              : f.crouchHealTicks > 0
+                ? 0x7cff6b
+                : f.speedTicks > 0
+                  ? 0x7fe3ff
+                  : -1;
+      if (color < 0) {
         a.setVisible(false);
         return;
       }
-      const left = Math.max(f.damageTicks, f.speedTicks);
+      const left = Math.max(
+        f.damageTicks,
+        f.speedTicks,
+        f.defenseTicks,
+        f.crouchHealTicks,
+        f.powerTicks,
+      );
       const pulse = 0.14 + 0.08 * Math.sin(state.tick / 5);
       a.setVisible(left > 90 || Math.floor(state.tick / 6) % 2 === 0)
         .setPosition(f.x, f.y - 42)
-        .setFillStyle(dmg ? 0xff8a3d : 0x7fe3ff, pulse);
+        .setFillStyle(color, pulse);
     });
   }
 

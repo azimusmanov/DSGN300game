@@ -77,12 +77,13 @@ export class TitleScene extends Phaser.Scene {
 
     // Main menu: PLAY VS CPU (→ character select) and PLAY ONLINE (coming soon).
     const items = [
-      { label: 'PLAY VS CPU', go: () => this.scene.start('CharSelect') },
+      { label: 'PLAY VS CPU', go: () => this.scene.start('NameEntry') },
+      { label: 'OPTIONS', go: () => this.scene.start('Options') },
       { label: 'PLAY ONLINE', go: () => this.scene.start('Online') },
     ];
     let selected = 0;
     const texts = items.map((it, i) =>
-      addText(this, cx, 448 + i * 36, it.label, {
+      addText(this, cx, 432 + i * 28, it.label, {
         fontSize: i === 0 ? '30px' : '24px',
         fontStyle: 'bold',
         color: '#ffffff',

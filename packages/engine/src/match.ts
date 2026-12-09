@@ -87,7 +87,8 @@ export function startRound(next: MatchState, round: number): void {
   next.projectiles = [];
   next.pickups = [];
   // Keep power-ups off if the match was created without them.
-  if (next.pickupTimer < Number.MAX_SAFE_INTEGER) next.pickupTimer = POWERUP_SPAWN.firstDelay;
+  if (next.pickupTimer < Number.MAX_SAFE_INTEGER)
+    next.pickupTimer = Math.round(POWERUP_SPAWN.firstDelay * (next.pickupRate ?? 1));
   next.fighters = [0, 1].map((slot) => {
     const old = next.fighters[slot];
     const f = createFighter(slot as Slot, old.characterId, next.stage);

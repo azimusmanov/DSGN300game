@@ -244,6 +244,19 @@ export interface FighterState {
   damageTicks: number;
   speedMult: number;
   speedTicks: number;
+  /** Damage-taken multiplier (Diet Coke): < 1 means you take less. */
+  defenseMult: number;
+  defenseTicks: number;
+  /** Heal while crouching (Iced Matcha): amount every N ticks. */
+  crouchHealTicks: number;
+  crouchHealAmount: number;
+  crouchHealEvery: number;
+  /** Stronger attacks that hurt you (Pre-workout): damage and knockback multipliers, HP drain. */
+  powerTicks: number;
+  powerMult: number;
+  powerKnockback: number;
+  drainAmount: number;
+  drainEvery: number;
 }
 
 /** A power-up lying on (or falling onto) the stage. */
@@ -314,5 +327,7 @@ export interface MatchState {
   /** Power-ups on the stage, and ticks (of fight) until the next one drops. */
   pickups: Pickup[];
   pickupTimer: number;
+  /** Multiplier on the time between drops (options: low > 1, high < 1). */
+  pickupRate: number;
   events: MatchEvent[];
 }

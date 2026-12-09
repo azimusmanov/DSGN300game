@@ -47,6 +47,16 @@ export function createFighter(slot: Slot, characterId: string, stage: StageDef):
     damageTicks: 0,
     speedMult: 1,
     speedTicks: 0,
+    defenseMult: 1,
+    defenseTicks: 0,
+    crouchHealTicks: 0,
+    crouchHealAmount: 0,
+    crouchHealEvery: 1,
+    powerTicks: 0,
+    powerMult: 1,
+    powerKnockback: 1,
+    drainAmount: 0,
+    drainEvery: 1,
   };
 }
 
@@ -120,6 +130,23 @@ export function updateFighter(
   if (f.cooldowns[1] > 0) f.cooldowns[1]--;
   if (f.damageTicks > 0 && --f.damageTicks === 0) f.damageMult = 1;
   if (f.speedTicks > 0 && --f.speedTicks === 0) f.speedMult = 1;
+  if (f.defenseTicks > 0 && --f.defenseTicks === 0) f.defenseMult = 1;
+  if (f.crouchHealTicks > 0) {
+    f.crouchHealTicks--;
+    // Heals only while holding the crouching guard (not while reeling from a hit).
+    const crouching = f.state === 'block' && f.grounded && f.stun <= 0;
+    if (crouching && f.hp > 0 && f.crouchHealTicks % Math.max(1, f.crouchHealEvery) === 0)
+      f.hp = Math.min(f.maxHp, f.hp + f.crouchHealAmount);
+  }
+  if (f.powerTicks > 0) {
+    f.powerTicks--;
+    if (f.hp > 1 && f.powerTicks % Math.max(1, f.drainEvery) === 0)
+      f.hp = Math.max(1, f.hp - f.drainAmount);
+    if (f.powerTicks === 0) {
+      f.powerMult = 1;
+      f.powerKnockback = 1;
+    }
+  }
 
   const startAttack = (moveId: string) => {
     if (!getMove(f.characterId, moveId)) return false;

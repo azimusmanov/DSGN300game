@@ -33,6 +33,8 @@ export interface CreateMatchOptions {
   skipIntro?: boolean;
   /** Random power-up drops (default on). */
   powerups?: boolean;
+  /** How often they drop: 'low' | 'normal' | 'high' (default normal). */
+  powerupFrequency?: 'low' | 'normal' | 'high';
 }
 
 export function createMatch(opts: CreateMatchOptions): MatchState {
@@ -55,7 +57,14 @@ export function createMatch(opts: CreateMatchOptions): MatchState {
     projectiles: [],
     nextProjectileId: 1,
     pickups: [],
-    pickupTimer: opts.powerups === false ? Number.MAX_SAFE_INTEGER : POWERUP_SPAWN.firstDelay,
+    pickupRate: POWERUP_SPAWN.frequency[opts.powerupFrequency ?? 'normal'] ?? 1,
+    pickupTimer:
+      opts.powerups === false
+        ? Number.MAX_SAFE_INTEGER
+        : Math.round(
+            POWERUP_SPAWN.firstDelay *
+              (POWERUP_SPAWN.frequency[opts.powerupFrequency ?? 'normal'] ?? 1),
+          ),
     events: [{ type: 'roundStart', round: 1 }],
   };
 }

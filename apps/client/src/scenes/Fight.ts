@@ -19,6 +19,7 @@ import { FighterSprite } from '../render/fighterSprite';
 import { ProjectileView } from '../render/projectiles';
 import { PickupView } from '../render/pickups';
 import { audio, STAGE_AMBIENCE } from '../render/audio';
+import { displayName, loadSettings } from '../settings';
 import { POWERUP_ITEMS } from '@three-lives/engine';
 import { Hud } from '../render/hud';
 import { addText, addTitle, GRADIENTS } from '../render/text';
@@ -67,6 +68,7 @@ export class FightScene extends Phaser.Scene {
   private projectileView!: ProjectileView;
   private pickupView!: PickupView;
   private names: [string, string] = ['YOU', 'CPU'];
+  private settings = loadSettings();
   private accumulator = 0;
   private resultShown = false;
   private debugGfx?: Phaser.GameObjects.Graphics;
@@ -91,6 +93,7 @@ export class FightScene extends Phaser.Scene {
 
   create(): void {
     const mode = this.cfg.mode ?? 'vsCpu';
+    this.settings = loadSettings();
     this.state = this.newMatch();
     this.accumulator = 0;
     this.resultShown = false;
@@ -105,13 +108,13 @@ export class FightScene extends Phaser.Scene {
         ? [`CPU 1 (${level})`, `CPU 2 (${level})`]
         : mode === 'showcase'
           ? ['P1', 'P2']
-          : ['YOU', `CPU (${level})`];
+          : [displayName(), `CPU (${level})`];
     const tags: [string, string] =
       mode === 'cpuVsCpu'
         ? ['CPU 1', 'CPU 2']
         : mode === 'showcase'
           ? ['P1', 'P2']
-          : ['YOU', 'CPU'];
+          : [displayName(), 'CPU'];
 
     this.backdrop = createBackdrop(this, this.state.stage);
     addScreenOverlays(this);
@@ -166,6 +169,9 @@ export class FightScene extends Phaser.Scene {
       p2: this.cfg.bot,
       stageId: this.cfg.stage,
       skipIntro: this.cfg.mode === 'showcase',
+      // Options menu: power-ups on/off and drop rate (the showcase stays scripted, no drops).
+      powerups: this.cfg.mode !== 'showcase' && this.settings.powerups,
+      powerupFrequency: this.settings.frequency,
     });
   }
 

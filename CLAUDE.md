@@ -77,9 +77,14 @@ Character concepts/moves from Azim: [docs/character_info.txt](docs/character_inf
 
 ## Power-ups and endings
 
-- Power-ups: `packages/engine/src/data/powerups.json` (items, odds, effects: buff damage|speed, heal, shockwave),
+- Power-ups: `packages/engine/src/data/powerups.json` (items, odds, effects: buff damage|speed|defense, heal,
+  shockwave, crouchHeal, power-with-drain; frequency presets). Claude +50% dmg, Diet Coke take less dmg,
+  Spotify bass drop, Hatch mac & cheese +25 HP, Iced Matcha heal while crouching, Pre-workout harder hits + HP drain.
+  Options scene (power-ups on/off, drop rate) and NameEntry scene save to localStorage (`src/settings.ts`).
   logic in `powerups.ts` (seeded RNG, deterministic), art `public/assets/pickups/<id>.png`, drawn by
   `render/pickups.ts`. Add one = JSON entry + 40px PNG. `createMatch({ powerups: false })` turns them off.
+- Fonts: VCR OSD Mono (UI/HUD), Velodrome (titles via `addTitle` with gradients; gitignored, non-commercial),
+  Orions Objects (picture glyphs). Loaded before the game starts (`main.ts`). All HP bars are red.
 - Endings: win a Play vs CPU match → `scenes/Ending.ts`, content in `apps/client/src/data/endings.json`
   (image path, title, caption pages). Missing image = home stage + portrait placeholder.
 
