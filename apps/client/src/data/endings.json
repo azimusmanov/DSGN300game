@@ -4,13 +4,44 @@
   "standard": {
     "title": "THE STANDARD PLAN",
     "slides": [
-      { "image": "assets/endings/standard-1.png", "caption": "He took the steady job in New York" },
-      { "image": "assets/endings/standard-2.png", "caption": "and never looked back." },
-      { "image": "assets/endings/standard-3.png", "caption": "Hoops on Sundays," },
-      { "image": "assets/endings/standard-4.png", "caption": "heavy lifts at 6am," },
-      { "image": "assets/endings/standard-5.png", "caption": "beats on a laptop after dark." },
+      {
+        "image": "assets/endings/standard-1.png",
+        "caption": "He took the steady job in New York"
+      },
+      {
+        "image": "assets/endings/standard-2.png",
+        "caption": "and never looked back."
+      },
+      {
+        "image": "assets/endings/standard-nidhi-1.png",
+        "caption": "Nidhi was grinding for med school,"
+      },
+      {
+        "image": "assets/endings/standard-3.png",
+        "caption": "Hoops on Sundays,"
+      },
+      {
+        "image": "assets/endings/standard-nidhi-2.png",
+        "caption": "then the white coat,"
+      },
+      {
+        "image": "assets/endings/standard-4.png",
+        "caption": "heavy lifts at 6am,"
+      },
+      {
+        "image": "assets/endings/standard-nidhi-3.png",
+        "caption": "then the long residency nights."
+      },
       {
         "image": "assets/endings/standard-5.png",
+        "caption": "beats on a laptop after dark."
+      },
+      {
+        "image": "assets/endings/standard-nidhi-4.png",
+        "caption": "Now it's Dr. Nidhi."
+      },
+      {
+        "image": "assets/endings/standard-nidhi-5.png",
         "caption": "No hype, no burnout. He won by not playing their game."
       }
     ]
@@ -18,7 +49,10 @@
   "sidequest": {
     "title": "THE SIDE QUEST",
     "slides": [
-      { "image": "assets/endings/sidequest-1.png", "caption": "The music blew up." },
+      {
+        "image": "assets/endings/sidequest-1.png",
+        "caption": "The music blew up."
+      },
       {
         "image": "assets/endings/sidequest-2.png",
         "caption": "Sold-out tours across three continents,"
@@ -27,7 +61,10 @@
         "image": "assets/endings/sidequest-3.png",
         "caption": "his name on every festival poster."
       },
-      { "image": "assets/endings/sidequest-4.png", "caption": "Then one day he disappeared." },
+      {
+        "image": "assets/endings/sidequest-4.png",
+        "caption": "Then one day he disappeared."
+      },
       {
         "image": "assets/endings/sidequest-5.png",
         "caption": "Last anyone heard, he was somewhere in Siberia, off the grid, still making music."
@@ -41,7 +78,10 @@
   "pioneer": {
     "title": "THE CAREER PIONEER",
     "slides": [
-      { "image": "assets/endings/pioneer-1.png", "caption": "One paper turned into a startup," },
+      {
+        "image": "assets/endings/pioneer-1.png",
+        "caption": "One paper turned into a startup,"
+      },
       {
         "image": "assets/endings/pioneer-2.png",
         "caption": "and the startup turned into an empire."
@@ -50,9 +90,18 @@
         "image": "assets/endings/pioneer-3.png",
         "caption": "Tailored suits, closed-door meetings,"
       },
-      { "image": "assets/endings/pioneer-4.png", "caption": "a private jet four times a year." },
-      { "image": "assets/endings/pioneer-5.png", "caption": "He still answers emails at 2am." },
-      { "image": "assets/endings/pioneer-5.png", "caption": "Now it's from 40,000 feet." }
+      {
+        "image": "assets/endings/pioneer-4.png",
+        "caption": "a private jet four times a year."
+      },
+      {
+        "image": "assets/endings/pioneer-5.png",
+        "caption": "He still answers emails at 2am."
+      },
+      {
+        "image": "assets/endings/pioneer-5.png",
+        "caption": "Now it's from 40,000 feet."
+      }
     ]
   }
 }
