@@ -113,6 +113,17 @@ export function drawControlsPanel(
       .setOrigin(0.5)
       .setDepth(depth + 0.2),
   );
+  objs.push(
+    addText(
+      scene,
+      cx,
+      top + 44,
+      'GAMEPAD: STICK MOVE · A JUMP · X PUNCH · Y KICK · B SPECIAL · RB SPECIAL 2 · LB BLOCK · START PAUSE',
+      { fontSize: '10px', color: '#9fe0ff' },
+    )
+      .setOrigin(0.5)
+      .setDepth(depth + 0.2),
+  );
   const rowH = compact ? 27 : 30;
   CONTROL_ROWS.forEach((r, i) => {
     const y = top + 66 + i * rowH;
@@ -266,7 +277,7 @@ export function addControlsOverlay(
         } else if (k === 'arrowright' || k === 'd' || k === 'arrowdown' || k === 's') {
           sel = (sel + 1) % labels.length;
           paint();
-        } else if (k === 'enter' || k === ' ') choose(sel);
+        } else if (k === 'enter') choose(sel);
         else if (k === 'escape') toggle();
       } else if (k === 'escape' || k === 'enter') toggle();
     } else if (k === 'escape' && opts.menu && opts.menu().length > 0) {

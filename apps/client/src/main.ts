@@ -12,6 +12,7 @@ import { EndingScene } from './scenes/Ending';
 import { OptionsScene } from './scenes/Options';
 import { NameEntryScene } from './scenes/NameEntry';
 import { ControlsScene } from './scenes/Controls';
+import { startGamepad } from './input/gamepad';
 
 // Wait for the bundled fonts (canvas text can't swap fonts after it's drawn). Never block > 2 s.
 const fonts = ['16px "VCR OSD Mono"', '16px "Press Start 2P"', '16px "Orions Objects"'];
@@ -20,7 +21,10 @@ const fontsReady = Promise.race([
   new Promise((r) => setTimeout(r, 2000)),
 ]);
 
-fontsReady.then(() => startGame());
+fontsReady.then(() => {
+  startGame();
+  startGamepad();
+});
 
 function startGame(): void {
   new Phaser.Game({

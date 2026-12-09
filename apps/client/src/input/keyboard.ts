@@ -15,7 +15,7 @@ export type KeyBindings = Record<keyof InputFrame, number[]>;
 export const PLAYER_KEYS: KeyBindings = {
   left: [K.A, K.LEFT],
   right: [K.D, K.RIGHT],
-  up: [K.W, K.UP, K.SPACE],
+  up: [K.W, K.UP, K.SPACE, K.INSERT], // INSERT = gamepad A (input/gamepad.ts)
   down: [K.S, K.DOWN],
   punch: [K.F, K.J, K.NUMPAD_ONE],
   kick: [K.G, K.K, K.NUMPAD_TWO],
