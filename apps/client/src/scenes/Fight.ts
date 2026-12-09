@@ -239,7 +239,8 @@ export class FightScene extends Phaser.Scene {
       }
       // The bots read the state every tick, just like a player watching the screen.
       const p1 = this.bot2 ? this.bot2.read(this.state) : human;
-      return [p1, this.bot.read(this.state)];
+      // ?quick=1 demo preview: the CPU stands still so the win is guaranteed.
+      return [p1, DEV_QUICK ? { ...NEUTRAL_INPUT } : this.bot.read(this.state)];
     } catch (err) {
       console.error('[fight] input source failed; standing still', err);
       return [{ ...NEUTRAL_INPUT }, { ...NEUTRAL_INPUT }];
