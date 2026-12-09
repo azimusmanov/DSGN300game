@@ -11,6 +11,7 @@ import {
 import { DEBUG, DEV_STAGE, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { BotInput, type BotDifficulty } from '../input/bot';
 import { KeyboardInput, PLAYER_KEYS } from '../input/keyboard';
+import { ShowcaseDirector } from '../input/script';
 import { addScreenOverlays, createBackdrop, type Backdrop } from '../render/stages';
 import { DRAW_LINE, lookFor } from '../render/characterLook';
 import { Effects } from '../render/effects';
@@ -21,11 +22,17 @@ import { addText } from '../render/text';
 /** Never run more than this many sim ticks in one render frame (e.g. after a tab switch). */
 const MAX_STEPS_PER_FRAME = 4;
 
+/** vsCpu = the real game. The rest are dev-mode tools (see DevMenu). */
+export type FightMode = 'vsCpu' | 'cpuVsCpu' | 'showcase' | 'viewer';
+
 export interface FightConfig {
   player: string;
   bot: string;
   difficulty: BotDifficulty;
   stage: string;
+  mode?: FightMode;
+  /** Dev hotkeys (pause, frame-step, speed, hitboxes) and ESC returns to the dev menu. */
+  dev?: boolean;
 }
 
 const DEFAULT_CONFIG: FightConfig = {
@@ -58,6 +65,14 @@ export class FightScene extends Phaser.Scene {
   private debugGfx?: Phaser.GameObjects.Graphics;
   private debugText?: Phaser.GameObjects.Text;
   private engineErrorLogged = false;
+  // Dev mode
+  private bot2?: BotInput;
+  private director?: ShowcaseDirector;
+  private paused = false;
+  private stepOnce = false;
+  private speed = 1;
+  private showDebug = DEBUG;
+  private devText?: Phaser.GameObjects.Text;
 
   constructor() {
     super('Fight');
@@ -68,10 +83,28 @@ export class FightScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.state = createMatch({ p1: this.cfg.player, p2: this.cfg.bot, stageId: this.cfg.stage });
+    const mode = this.cfg.mode ?? 'vsCpu';
+    this.state = this.newMatch();
     this.accumulator = 0;
     this.resultShown = false;
-    this.names = ['YOU', `CPU (${this.cfg.difficulty.toUpperCase()})`];
+    this.paused = false;
+    this.speed = 1;
+    this.showDebug = DEBUG || mode === 'showcase';
+    this.bot2 = mode === 'cpuVsCpu' ? new BotInput(0, this.cfg.difficulty) : undefined;
+    this.director = mode === 'showcase' ? new ShowcaseDirector() : undefined;
+    const level = this.cfg.difficulty.toUpperCase();
+    this.names =
+      mode === 'cpuVsCpu'
+        ? [`CPU 1 (${level})`, `CPU 2 (${level})`]
+        : mode === 'showcase'
+          ? ['P1', 'P2']
+          : ['YOU', `CPU (${level})`];
+    const tags: [string, string] =
+      mode === 'cpuVsCpu'
+        ? ['CPU 1', 'CPU 2']
+        : mode === 'showcase'
+          ? ['P1', 'P2']
+          : ['YOU', 'CPU'];
 
     this.backdrop = createBackdrop(this, this.state.stage);
     addScreenOverlays(this);
@@ -79,8 +112,8 @@ export class FightScene extends Phaser.Scene {
     this.keyboard = new KeyboardInput(this, PLAYER_KEYS);
     this.bot = new BotInput(1, this.cfg.difficulty);
     this.views = [
-      new FighterSprite(this, this.state.fighters[0], this.effects),
-      new FighterSprite(this, this.state.fighters[1], this.effects),
+      new FighterSprite(this, this.state.fighters[0], this.effects, tags[0]),
+      new FighterSprite(this, this.state.fighters[1], this.effects, tags[1]),
     ];
     this.hud = new Hud(this, this.state, this.names);
 
@@ -100,44 +133,91 @@ export class FightScene extends Phaser.Scene {
       .setDepth(60)
       .setAlpha(0.85);
 
-    if (DEBUG) {
-      this.debugGfx = this.add.graphics().setDepth(100);
-      this.debugText = addText(this, 8, 440, '', { fontSize: '12px', color: '#00ff88' }).setDepth(
-        100,
-      );
-    }
+    this.debugGfx = this.add.graphics().setDepth(100);
+    this.debugText = addText(this, 8, 440, '', { fontSize: '12px', color: '#00ff88' }).setDepth(
+      100,
+    );
 
-    this.input.keyboard?.on('keydown-ESC', () => this.scene.start('Title'));
+    if (this.cfg.dev) this.setupDevKeys();
+    this.input.keyboard?.on('keydown-ESC', () =>
+      this.scene.start(this.cfg.dev ? 'DevMenu' : 'Title'),
+    );
     this.renderState();
+  }
+
+  private newMatch(): MatchState {
+    return createMatch({
+      p1: this.cfg.player,
+      p2: this.cfg.bot,
+      stageId: this.cfg.stage,
+      skipIntro: this.cfg.mode === 'showcase',
+    });
   }
 
   update(time: number, delta: number): void {
     // Clamp delta so a long pause (tab hidden) doesn't fast-forward the match.
-    this.accumulator += Math.min(delta, 250);
+    if (!this.paused) this.accumulator += Math.min(delta, 250) * this.speed;
+    if (this.paused && this.stepOnce) {
+      this.accumulator = TICK_MS;
+      this.stepOnce = false;
+    }
     const human: InputFrame = this.keyboard.read();
 
     let steps = 0;
-    while (this.accumulator >= TICK_MS && steps < MAX_STEPS_PER_FRAME) {
-      // The bot reads the state every tick, just like a player watching the screen.
-      const botInput = this.safeBotRead();
-      this.safeStep([human, botInput]);
+    while (this.accumulator >= TICK_MS && steps < MAX_STEPS_PER_FRAME * Math.max(1, this.speed)) {
+      this.safeStep(this.readInputs(human));
       this.accumulator -= TICK_MS;
       steps++;
     }
-    if (steps === MAX_STEPS_PER_FRAME) this.accumulator = 0; // drop backlog instead of spiraling
+    if (steps >= MAX_STEPS_PER_FRAME * Math.max(1, this.speed)) this.accumulator = 0; // drop backlog
 
     this.backdrop.update(time, delta);
     this.renderState(time);
     if (this.state.phase === 'matchEnd' && !this.resultShown) this.showResult();
   }
 
-  private safeBotRead(): InputFrame {
+  /** Who controls each slot depends on the mode. The engine can't tell the difference. */
+  private readInputs(human: InputFrame): [InputFrame, InputFrame] {
     try {
-      return this.bot.read(this.state);
+      if (this.director) {
+        if (this.director.wantsReset) {
+          // Each showcase round starts fresh, from the spawn points.
+          this.state = this.newMatch();
+          this.director.wantsReset = false;
+        }
+        return this.director.read(this.state);
+      }
+      // The bots read the state every tick, just like a player watching the screen.
+      const p1 = this.bot2 ? this.bot2.read(this.state) : human;
+      return [p1, this.bot.read(this.state)];
     } catch (err) {
-      console.error('[fight] bot failed; standing still', err);
-      return { ...NEUTRAL_INPUT };
+      console.error('[fight] input source failed; standing still', err);
+      return [{ ...NEUTRAL_INPUT }, { ...NEUTRAL_INPUT }];
     }
+  }
+
+  private setupDevKeys(): void {
+    const kb = this.input.keyboard;
+    this.devText = addText(this, GAME_WIDTH / 2, 96, '', {
+      fontSize: '16px',
+      fontStyle: 'bold',
+      color: '#7fdc9a',
+      stroke: '#000000',
+      strokeThickness: 4,
+    })
+      .setOrigin(0.5, 0)
+      .setDepth(100);
+    kb?.on('keydown-P', () => (this.paused = !this.paused));
+    kb?.on('keydown-PERIOD', () => {
+      this.paused = true;
+      this.stepOnce = true;
+    });
+    kb?.on('keydown-ONE', () => (this.speed = 0.25));
+    kb?.on('keydown-TWO', () => (this.speed = 0.5));
+    kb?.on('keydown-THREE', () => (this.speed = 1));
+    kb?.on('keydown-FOUR', () => (this.speed = 2));
+    kb?.on('keydown-H', () => (this.showDebug = !this.showDebug));
+    kb?.on('keydown-R', () => this.scene.restart(this.cfg));
   }
 
   /** If the engine ever throws, keep the last good state instead of killing the demo. */
@@ -180,8 +260,26 @@ export class FightScene extends Phaser.Scene {
     this.views[1].update(this.state.fighters[1], time);
     this.hud.update(this.state, this.names);
 
-    if (this.debugGfx && this.debugText) {
-      const g = this.debugGfx.clear();
+    if (this.devText) {
+      const caption = this.director?.caption ?? '';
+      const status = [
+        this.paused ? 'PAUSED (. = step)' : '',
+        this.speed !== 1 ? `${this.speed}x` : '',
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      this.devText.setText([caption, status].filter(Boolean).join('\n'));
+    }
+    if (this.director) {
+      // Showcase never ends: top up HP and the clock.
+      for (const f of this.state.fighters) if (f.hp < f.maxHp * 0.4) f.hp = f.maxHp;
+      this.state.timer = this.state.rules.roundSeconds * 60;
+    }
+
+    this.debugGfx?.clear();
+    this.debugText?.setText('');
+    if (this.showDebug && this.debugGfx && this.debugText) {
+      const g = this.debugGfx;
       for (const f of this.state.fighters) {
         const r = bodyRect(f);
         g.lineStyle(1, 0x00ff88, 1).strokeRect(r.x, r.y, r.w, r.h);
@@ -220,11 +318,16 @@ export class FightScene extends Phaser.Scene {
     })
       .setOrigin(0.5)
       .setDepth(71);
+    const vsCpu = (this.cfg.mode ?? 'vsCpu') === 'vsCpu';
     const sub = addText(
       this,
       cx,
       232,
-      winner ? (w === 0 ? 'You lived this life.' : 'The CPU picked this life for you.') : '',
+      winner && vsCpu
+        ? w === 0
+          ? 'You lived this life.'
+          : 'The CPU picked this life for you.'
+        : '',
       {
         fontSize: '16px',
         color: '#cfcfe6',

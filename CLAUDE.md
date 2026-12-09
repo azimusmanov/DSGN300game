@@ -55,6 +55,10 @@ Character concepts/moves from Azim: [docs/character_info.txt](docs/character_inf
   odyssey (3), plus Random roulette. Engine data `data/stages/*.json`; visuals `render/stages/*.ts` (code-drawn,
   optional PNG override in `public/assets/stages/<id>.png`). Backdrops track their objects so they can be swapped live.
 
+- **Dev mode:** type `A Z A Z` on the title screen (or `?scene=DevMenu`). Showcase (scripted moves via
+  `input/script.ts`, loops, HP auto-refills), CPU vs CPU, Animation viewer. Dev fight keys: P pause, `.` step,
+  1–4 speed, H hitboxes, R restart, ESC dev menu.
+
 ## Engine conventions
 
 - Units: px, px/tick, px/tick², ticks. y grows downward. Fighter `x,y` = feet (bottom-center).
@@ -69,7 +73,7 @@ Character concepts/moves from Azim: [docs/character_info.txt](docs/character_inf
 
 ## Working agreements
 
-- Commit after each build-order step; keep the game playable at every commit.
+- **Never commit or push.** Azim handles all git himself. Keep the game playable after every change.
 - Ask before adding dependencies beyond: phaser, vite, typescript, vitest, eslint (+ @eslint/js, typescript-eslint),
   prettier, colyseus (stretch).
 - Before calling a step done: `pnpm build` and `pnpm test` pass, then explain how to play-test it.

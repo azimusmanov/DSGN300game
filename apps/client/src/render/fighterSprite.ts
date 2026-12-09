@@ -12,7 +12,7 @@ const SLOT_GLOW = [0xffd23f, 0xff6b6b];
 const SLOT_TAGS = ['YOU', 'CPU'];
 
 /** Which animation to show for each engine state (with fallbacks if a sheet is missing). */
-const FALLBACKS: Record<string, string[]> = {
+export const FALLBACKS: Record<string, string[]> = {
   walk: ['idle'],
   jump: ['fall', 'idle'],
   fall: ['jump', 'idle'],
@@ -73,6 +73,7 @@ export class FighterSprite {
     scene: Phaser.Scene,
     fighter: FighterState,
     private effects: Effects,
+    tagText?: string,
   ) {
     const look = lookFor(fighter.characterId);
     this.sprites = spriteSetFor(scene, fighter.characterId);
@@ -95,7 +96,7 @@ export class FighterSprite {
     })
       .setOrigin(0.5)
       .setDepth(12);
-    this.tag = addText(scene, 0, 0, SLOT_TAGS[fighter.slot] ?? `P${fighter.slot + 1}`, {
+    this.tag = addText(scene, 0, 0, tagText ?? SLOT_TAGS[fighter.slot] ?? `P${fighter.slot + 1}`, {
       fontSize: '14px',
       fontStyle: 'bold',
       color: SLOT_COLORS[fighter.slot],

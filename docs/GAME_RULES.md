@@ -217,6 +217,14 @@ In simulations, Normal beats Easy every time, and matches last 35 to 95 seconds.
 use specials once they exist (special when off cooldown and at the right range; a counter when the
 player swings).
 
+## 9b. Dev mode ✅
+
+Hidden: type **A Z A Z** on the title screen. Tools: **Showcase** (a scripted fight that loops
+through idle, walk, jumps, block, punch, kick, blocked kick, sweep → knockdown → getup, and the
+3-hit combo, then swaps roles), **CPU vs CPU**, and an **Animation viewer** (every sprite sheet per
+life, and what missing ones fall back to). In dev fights: P pause, `.` step a frame, 1–4 speed,
+H hitboxes, R restart, ESC back.
+
 ## 10. Not planned (to keep the demo stable)
 
 Supers or meter, motion inputs, throws other than Dad Strength, air dashes, ring-outs, items,

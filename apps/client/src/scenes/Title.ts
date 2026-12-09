@@ -5,6 +5,7 @@ import { lookFor } from '../render/characterLook';
 import { portraitKey } from '../render/spriteManifest';
 import { addScreenOverlays, createBackdrop, type Backdrop } from '../render/stages';
 import { addText } from '../render/text';
+import { listenForDevCode } from '../dev';
 
 /** "PRESS START" screen: logo + the three lives standing side by side. */
 export class TitleScene extends Phaser.Scene {
@@ -98,6 +99,8 @@ export class TitleScene extends Phaser.Scene {
     )
       .setOrigin(0.5, 1)
       .setDepth(50);
+
+    listenForDevCode(this, () => this.scene.start('DevMenu'));
 
     const start = () => this.scene.start('CharSelect');
     this.input.keyboard?.once('keydown-ENTER', start);

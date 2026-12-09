@@ -5,6 +5,8 @@ import { TitleScene } from './scenes/Title';
 import { FightScene } from './scenes/Fight';
 import { CharSelectScene } from './scenes/CharSelect';
 import { StageSelectScene } from './scenes/StageSelect';
+import { DevMenuScene } from './scenes/DevMenu';
+import { AnimViewerScene } from './scenes/AnimViewer';
 
 new Phaser.Game({
   type: Phaser.AUTO,
@@ -18,5 +20,13 @@ new Phaser.Game({
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [BootScene, TitleScene, CharSelectScene, StageSelectScene, FightScene],
+  scene: [
+    BootScene,
+    TitleScene,
+    CharSelectScene,
+    StageSelectScene,
+    FightScene,
+    DevMenuScene,
+    AnimViewerScene,
+  ],
 });

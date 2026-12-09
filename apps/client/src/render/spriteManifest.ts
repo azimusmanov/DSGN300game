@@ -92,3 +92,8 @@ export function spriteSetFor(scene: Phaser.Scene, characterId: string): SpriteSe
   if (!anims.has('idle')) return null;
   return { scale: spec.scale ?? 1, anims };
 }
+
+/** Every animation name the manifest lists for a character (loaded or not). */
+export function animNamesFor(characterId: string): string[] {
+  return Object.keys(manifest.characters?.[characterId]?.animations ?? {});
+}
