@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { MatchState, Slot } from '@three-lives/engine';
+import { getMove } from '@three-lives/engine';
 import { GAME_WIDTH } from '../config';
 import { lookFor } from './characterLook';
 import { addText } from './text';
@@ -16,7 +17,18 @@ interface Bar {
   fill: Phaser.GameObjects.Rectangle;
   pips: Phaser.GameObjects.Arc[];
   shownTrail: number;
+  /** One cooldown meter per special the character has (special1, special2). */
+  specials: {
+    idx: 0 | 1;
+    max: number;
+    w: number;
+    fill: Phaser.GameObjects.Rectangle;
+    label: Phaser.GameObjects.Text;
+  }[];
 }
+
+const SPECIAL_W = 120;
+const SPECIAL_H = 7;
 
 /**
  * HP bars (with the Odyssey-plan gauge names as flavor), round timer, round
@@ -89,7 +101,36 @@ export class Hud {
             .setDepth(DEPTH),
         );
       }
-      this.bars.push({ frame, trail, fill, pips, shownTrail: 1 });
+      // Special cooldown meters: fill up while recharging, green + "READY" when usable.
+      const specials: Bar['specials'] = [];
+      (['special1', 'special2'] as const).forEach((id, k) => {
+        const move = getMove(f.characterId, id);
+        if (!move) return;
+        const idx = k as 0 | 1;
+        const sy = BAR_Y + BAR_H + 9 + k * 15;
+        const sx = left ? x + 60 : x + BAR_W - 60 - SPECIAL_W;
+        scene.add
+          .rectangle(sx - 1, sy - 1, SPECIAL_W + 2, SPECIAL_H + 2, 0x0a0614, 0.9)
+          .setOrigin(0, 0)
+          .setDepth(DEPTH);
+        const sfill = scene.add
+          .rectangle(left ? sx : sx + SPECIAL_W, sy, SPECIAL_W, SPECIAL_H, 0x39ff88)
+          .setOrigin(left ? 0 : 1, 0)
+          .setDepth(DEPTH + 1);
+        // Key hints only for the human side (slot 0); H/L both work, ↓ picks the alt.
+        const key = !left ? '' : id === 'special1' ? ' [H]' : ' [↓+H]';
+        const label = addText(
+          scene,
+          left ? sx + SPECIAL_W + 6 : sx - 6,
+          sy + SPECIAL_H / 2,
+          `${(move.name ?? id).toUpperCase()}${key}`,
+          { fontSize: '10px', color: '#ffffff', stroke: '#000000', strokeThickness: 3 },
+        )
+          .setOrigin(left ? 0 : 1, 0.5)
+          .setDepth(DEPTH + 1);
+        specials.push({ idx, max: move.cooldown ?? 1, w: SPECIAL_W, fill: sfill, label });
+      });
+      this.bars.push({ frame, trail, fill, pips, shownTrail: 1, specials });
     });
 
     this.timer = addText(scene, GAME_WIDTH / 2, BAR_Y + BAR_H / 2, '99', {
@@ -123,6 +164,13 @@ export class Hud {
       bar.shownTrail = Math.max(pct, bar.shownTrail - 0.006);
       bar.trail.setSize(BAR_W * bar.shownTrail, BAR_H);
       bar.fill.setAlpha(pct < 0.25 && Math.floor(state.tick / 8) % 2 === 0 ? 0.6 : 1);
+      for (const sp of bar.specials) {
+        const cd = f.cooldowns?.[sp.idx] ?? 0;
+        const ready = cd <= 0;
+        sp.fill.setSize(sp.w * Phaser.Math.Clamp(1 - cd / sp.max, 0, 1), SPECIAL_H);
+        sp.fill.setFillStyle(ready ? 0x39ff88 : 0x5a6a80);
+        sp.label.setAlpha(ready ? 1 : 0.55);
+      }
       bar.pips.forEach((p, k) =>
         p.setFillStyle(k < state.wins[i] ? 0xffd23f : 0x000000, k < state.wins[i] ? 1 : 0.6),
       );

@@ -16,6 +16,7 @@ import { addScreenOverlays, createBackdrop, type Backdrop } from '../render/stag
 import { DRAW_LINE, lookFor } from '../render/characterLook';
 import { Effects } from '../render/effects';
 import { FighterSprite } from '../render/fighterSprite';
+import { ProjectileView } from '../render/projectiles';
 import { Hud } from '../render/hud';
 import { addText } from '../render/text';
 
@@ -59,6 +60,7 @@ export class FightScene extends Phaser.Scene {
   private backdrop!: Backdrop;
   private effects!: Effects;
   private hud!: Hud;
+  private projectileView!: ProjectileView;
   private names: [string, string] = ['YOU', 'CPU'];
   private accumulator = 0;
   private resultShown = false;
@@ -116,12 +118,13 @@ export class FightScene extends Phaser.Scene {
       new FighterSprite(this, this.state.fighters[1], this.effects, tags[1]),
     ];
     this.hud = new Hud(this, this.state, this.names);
+    this.projectileView = new ProjectileView(this);
 
     addText(
       this,
       GAME_WIDTH / 2,
       GAME_HEIGHT - 8,
-      'MOVE A/D or ←/→ · JUMP W/↑ · BLOCK S/↓ · PUNCH F/J · KICK G/K · SWEEP ↓+KICK · ESC MENU',
+      'MOVE A/D or ←/→ · JUMP W/↑ · BLOCK S/↓ · PUNCH F/J · KICK G/K · SWEEP ↓+KICK · SPECIAL H/L · ALT ↓+H · ESC MENU',
       {
         fontSize: '12px',
         color: '#ffffff',
@@ -258,6 +261,7 @@ export class FightScene extends Phaser.Scene {
   private renderState(time = 0): void {
     this.views[0].update(this.state.fighters[0], time);
     this.views[1].update(this.state.fighters[1], time);
+    this.projectileView.update(this.state);
     this.hud.update(this.state, this.names);
 
     if (this.devText) {

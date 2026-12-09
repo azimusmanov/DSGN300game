@@ -40,6 +40,9 @@ export function createFighter(slot: Slot, characterId: string, stage: StageDef):
     invuln: 0,
     comboHits: 0,
     prevInput: { ...NEUTRAL_INPUT },
+    cooldowns: [0, 0],
+    aimX: 0,
+    aimY: 0,
   };
 }
 
@@ -86,6 +89,7 @@ export function updateFighter(
   rawInput: InputFrame,
   stage: StageDef,
   canAct: boolean,
+  opponent: { x: number; y: number } = { x: f.x, y: f.y },
 ): void {
   const stats = getCharacterStats(f.characterId);
   const m = stats.movement;
@@ -100,6 +104,8 @@ export function updateFighter(
 
   if (f.dropThrough > 0) f.dropThrough--;
   if (f.invuln > 0) f.invuln--;
+  if (f.cooldowns[0] > 0) f.cooldowns[0]--;
+  if (f.cooldowns[1] > 0) f.cooldowns[1]--;
 
   const startAttack = (moveId: string) => {
     if (!getMove(f.characterId, moveId)) return false;
@@ -111,9 +117,29 @@ export function updateFighter(
     return true;
   };
 
+  /**
+   * Special button = special1, ↓ + special (or the alt special key) = special2.
+   * A character without a special2 uses special1 for both. Ground only, and only off cooldown.
+   */
+  const startSpecial = () => {
+    if (!f.grounded || !(pressed('special1') || pressed('special2'))) return false;
+    const wantsAlt = pressed('special2') || input.down;
+    const hasAlt = !!getMove(f.characterId, 'special2');
+    const idx = wantsAlt && hasAlt ? 1 : 0;
+    const id = idx === 1 ? 'special2' : 'special1';
+    const move = getMove(f.characterId, id);
+    if (!move || f.cooldowns[idx] > 0) return false;
+    if (!startAttack(id)) return false;
+    f.cooldowns[idx] = move.cooldown ?? 0;
+    f.aimX = opponent.x;
+    f.aimY = opponent.y;
+    return true;
+  };
+
   if (isControllable(f)) {
     // ---- Player in control ----
     const attacked =
+      startSpecial() ||
       (pressed('kick') && input.down && f.grounded && startAttack('sweep')) ||
       (pressed('punch') && startAttack('punch')) ||
       (pressed('kick') && startAttack('kick'));

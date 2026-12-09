@@ -2,6 +2,7 @@ import { resolveHits } from './combat';
 import { separateFighters } from './collision';
 import { createFighter, sanitizeInput, updateFacing, updateFighter } from './fighter';
 import { updateMatchFlow } from './match';
+import { spawnProjectiles, updateProjectiles } from './projectiles';
 import { DEFAULT_STAGE_ID, getStage } from './stages';
 import type { FighterState, InputFrame, MatchRules, MatchState, StageDef } from './types';
 import rulesData from './data/rules.json';
@@ -48,12 +49,14 @@ export function createMatch(opts: CreateMatchOptions): MatchState {
     roundWinner: null,
     matchWinner: null,
     hitstop: 0,
+    projectiles: [],
+    nextProjectileId: 1,
     events: [{ type: 'roundStart', round: 1 }],
   };
 }
 
 function cloneFighter(f: FighterState): FighterState {
-  return { ...f, prevInput: { ...f.prevInput } };
+  return { ...f, prevInput: { ...f.prevInput }, cooldowns: [f.cooldowns[0], f.cooldowns[1]] };
 }
 
 /**
@@ -62,7 +65,7 @@ function cloneFighter(f: FighterState): FighterState {
  * The stage and rules are read-only and shared between states.
  *
  * Per tick: hit-pause check → facing → each fighter (input + physics) →
- * pushboxes → hits → round/match flow.
+ * pushboxes → specials spawn → hits → projectiles → round/match flow.
  */
 export function step(state: MatchState, inputs: readonly [InputFrame, InputFrame]): MatchState {
   const next: MatchState = {
@@ -70,6 +73,8 @@ export function step(state: MatchState, inputs: readonly [InputFrame, InputFrame
     tick: state.tick + 1,
     wins: [state.wins[0], state.wins[1]],
     fighters: [cloneFighter(state.fighters[0]), cloneFighter(state.fighters[1])],
+    projectiles: (state.projectiles ?? []).map((p) => ({ ...p })),
+    nextProjectileId: state.nextProjectileId ?? 1,
     events: [],
   };
 
@@ -89,12 +94,18 @@ export function step(state: MatchState, inputs: readonly [InputFrame, InputFrame
   updateFacing(a, state.fighters[1].x);
   updateFacing(b, state.fighters[0].x);
 
-  updateFighter(a, inA, next.stage, canAct);
-  updateFighter(b, inB, next.stage, canAct);
+  const posA = { x: state.fighters[0].x, y: state.fighters[0].y };
+  const posB = { x: state.fighters[1].x, y: state.fighters[1].y };
+  updateFighter(a, inA, next.stage, canAct, posB);
+  updateFighter(b, inB, next.stage, canAct, posA);
 
   separateFighters(a, b, next.stage);
 
-  if (next.phase === 'fight') resolveHits(next);
+  if (next.phase === 'fight') {
+    spawnProjectiles(next);
+    resolveHits(next);
+    updateProjectiles(next);
+  }
   updateMatchFlow(next);
 
   return next;

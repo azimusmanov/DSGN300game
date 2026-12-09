@@ -79,8 +79,8 @@ describe('attacks', () => {
     let s = faceOff(60);
     s = step(s, [inp({ punch: true }), inp({ punch: true })]);
     s = run(s, 30);
-    expect(s.fighters[0].hp).toBe(base.maxHp - punch.damage);
-    expect(s.fighters[1].hp).toBe(base.maxHp - punch.damage);
+    expect(s.fighters[0].hp).toBe(s.fighters[0].maxHp - punch.damage);
+    expect(s.fighters[1].hp).toBe(s.fighters[1].maxHp - punch.damage);
   });
 });
 

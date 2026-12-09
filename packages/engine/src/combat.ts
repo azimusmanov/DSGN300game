@@ -1,7 +1,8 @@
 import { getCharacterStats, getMove } from './characters';
 import { bodyRect, rectsOverlap } from './collision';
 import { setState } from './fighter';
-import type { FighterState, MatchState, MoveData, Rect } from './types';
+import { nextInt } from './rng';
+import type { Facing, FighterState, MatchState, MoveData, Rect } from './types';
 
 /** The attack's hitbox in world space, or null if the fighter isn't in active frames. */
 export function activeHitbox(f: FighterState): Rect | null {
@@ -9,6 +10,7 @@ export function activeHitbox(f: FighterState): Rect | null {
   const move = getMove(f.characterId, f.move);
   if (!move) return null;
   if (f.stateFrame < move.startup || f.stateFrame >= move.startup + move.active) return null;
+  if (move.hitbox.w <= 0 || move.hitbox.h <= 0) return null; // specials that spawn instead of hitting
   return hitboxRect(f, move);
 }
 
@@ -19,7 +21,7 @@ export function hitboxRect(f: FighterState, move: MoveData): Rect {
   return { x, y: f.y + hb.y, w: hb.w, h: hb.h };
 }
 
-function canBeHit(f: FighterState): boolean {
+export function canBeHit(f: FighterState): boolean {
   return (
     f.invuln <= 0 && f.state !== 'knockdown' && f.state !== 'getup' && f.state !== 'ko' && f.hp > 0
   );
@@ -52,19 +54,40 @@ function applyHit(
   move: MoveData,
   box: Rect,
 ): void {
+  att.moveHit = true;
+  applyHitFrom(next, att, def, move, box, att.move ?? '?', att.facing);
+}
+
+/**
+ * Apply one hit (melee or projectile). `dir` is the direction the defender gets pushed.
+ * Specials with `damageSpread` roll their damage with the seeded RNG (deterministic).
+ */
+export function applyHitFrom(
+  next: MatchState,
+  att: FighterState,
+  def: FighterState,
+  move: MoveData,
+  box: Rect,
+  moveId: string,
+  dir: Facing,
+): void {
   const c = getCharacterStats(def.characterId).combat;
-  const moveId = att.move ?? '?';
   const fx = box.x + box.w / 2;
   const fy = box.y + box.h / 2;
-  att.moveHit = true;
+  let damage = move.damage;
+  if (move.damageSpread) {
+    const r = nextInt(next.rngState, -move.damageSpread, move.damageSpread);
+    next.rngState = r.rngState;
+    damage = Math.max(1, damage + r.value);
+  }
 
   const blocking = def.state === 'block' && def.grounded;
   if (blocking) {
-    def.hp -= Math.max(1, Math.round(move.damage * c.chipDamageRatio));
+    def.hp -= Math.max(1, Math.round(damage * c.chipDamageRatio));
     def.state = 'block';
     def.stateFrame = 0;
     def.stun = move.blockstun;
-    def.vx = att.facing * c.blockPushback;
+    def.vx = dir * c.blockPushback;
     next.hitstop = Math.max(next.hitstop, Math.ceil(move.hitstop / 2));
     next.events.push({ type: 'block', attacker: att.slot, move: moveId, x: fx, y: fy });
   } else {
@@ -78,21 +101,21 @@ function applyHit(
           y: Math.min(move.knockback.y, c.comboEnderKnockback.y),
         }
       : move.knockback;
-    def.hp -= move.damage;
+    def.hp -= damage;
     def.move = null;
-    def.vx = att.facing * kb.x;
+    def.vx = dir * kb.x;
     def.vy = kb.y;
     if (kb.y < 0) def.grounded = false;
     def.state = knockdown ? 'knockdown' : 'hitstun';
     def.stateFrame = 0;
     def.stun = knockdown ? c.knockdownTicks : move.hitstun;
-    def.facing = att.facing === 1 ? -1 : 1; // turn toward whoever hit you
+    def.facing = dir === 1 ? -1 : 1; // turn toward whoever hit you
     next.hitstop = Math.max(next.hitstop, move.hitstop);
     next.events.push({
       type: 'hit',
       attacker: att.slot,
       move: moveId,
-      damage: move.damage,
+      damage,
       x: fx,
       y: fy,
       knockdown,
@@ -104,7 +127,7 @@ function applyHit(
     def.hp = 0;
     setState(def, 'ko');
     def.stun = 0;
-    def.vx = att.facing * c.koKnockback.x;
+    def.vx = dir * c.koKnockback.x;
     def.vy = c.koKnockback.y;
     def.grounded = false;
     next.events.push({ type: 'ko', loser: def.slot });

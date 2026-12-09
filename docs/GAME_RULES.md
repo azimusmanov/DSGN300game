@@ -58,8 +58,8 @@ One player. Both hands work.
 | Kick                                    | G         | K            |
 | Sweep                                   | S + G     | ↓ + K        |
 | Drop through a platform                 | S + W     | ↓ + ↑        |
-| Special 🛠                               | H         | L            |
-| Alt special 🛠                           | S + H     | ↓ + L        |
+| Special                                 | H         | L            |
+| Alt special                             | S + H     | ↓ + L        |
 
 **Design rule: ↓ changes a button.** ↓ + jump drops through a platform, ↓ + kick sweeps, and
 ↓ + special gives the alt special. No motion inputs (like ↓→ + punch): newcomers at a showcase
@@ -126,7 +126,11 @@ Data: `base.json → combat`.
 
 Data: `base.json → combat.maxComboHits` (3), `combat.comboEnderKnockback`.
 
-## 8. Specials 🛠
+## 8. Specials ✅
+
+Built Dec 8 (numbers in `packages/engine/src/data/characters/*.json`). Standard Plan follows
+character_info.txt: **Offer Letter** (envelope projectile, ~10 dmg, 3 s cooldown) is its only special,
+so ↓ + special throws it too. The Out of Office / Dad Strength ideas below are not built.
 
 ### System
 

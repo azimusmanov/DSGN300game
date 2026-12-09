@@ -30,6 +30,18 @@ Same character, same outfit, same style, same size, same green background. One i
 5. low leg sweep: crouched on one hand, one leg sweeping along the floor
 
 
+===== WALK CYCLE =====  (packer: load the sheet, "split sheets" on, file name walk.png → "Download strip")
+One strip of 4 frames = a looping walk. Replaces the single walk pose from Batch 2.
+Save to apps/client/public/assets/sprites/<standard|sidequest|pioneer>/walk.png
+
+Same character, same outfit, same style, same size, same green background. One image, 4 frames of a WALK CYCLE in a single row, evenly spaced with lots of empty space between them, all facing right, feet on the same baseline, fists up in a fighting stance the whole time:
+1. right foot forward, heel touching down, legs apart
+2. legs passing, right leg straight under the body, left knee lifted slightly
+3. left foot forward, heel touching down, legs apart
+4. legs passing, left leg straight under the body, right knee lifted slightly
+Keep the upper body and head at the same height and pose in every frame; only the legs change.
+
+
 ===== OPTIONAL: different outfit per life =====
 Replace "wearing exactly the same outfit as in the photo" in BATCH 1 with one of these:
 - Standard Plan: wearing a white hoodie with the hood down, grey cargo pants, white low-top sneakers

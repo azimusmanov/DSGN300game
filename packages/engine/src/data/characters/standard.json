@@ -1,0 +1,32 @@
+{
+  "_doc": "Standard Plan: balanced, a bit tankier. Extends base.json (only listed values change). Specials from docs/character_info.txt.",
+  "maxHp": 110,
+  "movement": { "walkSpeed": 4.3 },
+  "moves": {
+    "special1": {
+      "name": "Offer Letter",
+      "_doc": "Envelope thrown straight at medium speed.",
+      "startup": 14,
+      "active": 1,
+      "recovery": 18,
+      "damage": 10,
+      "damageSpread": 2,
+      "hitstun": 22,
+      "blockstun": 14,
+      "hitstop": 5,
+      "knockback": { "x": 4, "y": -3 },
+      "hitbox": { "x": 0, "y": 0, "w": 0, "h": 0 },
+      "knockdown": false,
+      "cooldown": 180,
+      "spawn": {
+        "kind": "projectile",
+        "offsetX": 34,
+        "offsetY": -62,
+        "speed": 7.5,
+        "range": 640,
+        "w": 34,
+        "h": 22
+      }
+    }
+  }
+}

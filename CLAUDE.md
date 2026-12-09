@@ -53,7 +53,9 @@ Character concepts/moves from Azim: [docs/character_info.txt](docs/character_inf
 - Specials (planned): one special button, ↓+special = alt; templates + cooldowns; per-use damage roll via seeded RNG.
 - Screens: Title → CharSelect → StageSelect → Fight. Stages: backyard (3 platforms), show (4), office (0),
   odyssey (3), plus Random roulette. Engine data `data/stages/*.json`; visuals `render/stages/*.ts` (code-drawn,
-  optional PNG override in `public/assets/stages/<id>.png`). Backdrops track their objects so they can be swapped live.
+  optional PNG override in `public/assets/stages/<id>.png`). Only files that exist are loaded: the
+  `virtual:asset-index` Vite plugin (`apps/client/asset-index.plugin.mjs`) lists public/assets, so missing
+  optional art never logs a load error. Backdrops track their objects so they can be swapped live.
 
 - **Dev mode:** type `A Z A Z` on the title screen (or `?scene=DevMenu`). Showcase (scripted moves via
   `input/script.ts`, loops, HP auto-refills), CPU vs CPU, Animation viewer. Dev fight keys: P pause, `.` step,
@@ -85,7 +87,11 @@ Character concepts/moves from Azim: [docs/character_info.txt](docs/character_inf
 - [x] 1. Monorepo scaffold, title screen, CLAUDE.md
 - [x] 2. Engine: movement, gravity, double jump, one-way platforms, walls, facing, pushboxes, tests
 - [x] 3. Punch/kick/sweep/block, hit/hurtboxes, damage, hitstun, knockback, knockdown/getup, HP, KO, timer, best of 3, hit-pause
-- [ ] 4. Character data and specials
+- [x] 4. Character data and specials: `data/characters/*.json` extend base; specials = projectile / delayed area
+      strike (`spawn`) or a forcefield hitbox (`destroysProjectiles`), engine `projectiles.ts`, cooldowns in
+      FighterState, damage rolled with the seeded RNG. Client: `render/projectiles.ts`, HUD cooldown meters,
+      bot uses specials. Art: `assets/fx/*.png`, `sprites/<life>/special1|2.png`.
+      Standard Plan has one special (Offer Letter, per character_info.txt); ↓+special also throws it.
 - [~] 5. Menu flow: title doubles as life + difficulty picker; win overlay with life message + rematch. No name entry yet.
 - [x] 6. Bot AI (Easy/Normal)
 - [~] 7. Juice done (sparks, shake, flash, dust, damage trail); backdrop done; **no sound yet**; per-character arenas not done

@@ -26,6 +26,8 @@ interface BotProfile {
   retreatChance: number;
   /** Chance to jump in when approaching. */
   jumpInChance: number;
+  /** Chance to use a special when one is ready and the range suits it. */
+  specialChance: number;
 }
 
 const PROFILES: Record<BotDifficulty, BotProfile> = {
@@ -36,6 +38,7 @@ const PROFILES: Record<BotDifficulty, BotProfile> = {
     idleChance: 0.3,
     retreatChance: 0.35,
     jumpInChance: 0.05,
+    specialChance: 0.2,
   },
   normal: {
     reactionTicks: 9,
@@ -44,10 +47,11 @@ const PROFILES: Record<BotDifficulty, BotProfile> = {
     idleChance: 0.06,
     retreatChance: 0.2,
     jumpInChance: 0.12,
+    specialChance: 0.45,
   },
 };
 
-type Intent = 'idle' | 'approach' | 'retreat' | 'attack' | 'block' | 'jump' | 'drop';
+type Intent = 'idle' | 'approach' | 'retreat' | 'attack' | 'block' | 'jump' | 'drop' | 'special';
 
 const ATTACK_RANGE = 80; // px between feet where punch/kick connect (see base.json hitboxes)
 
@@ -58,6 +62,8 @@ export class BotInput {
   private intentTicks = 0;
   private sinceDecision = 0;
   private attackButton: 'punch' | 'kick' | 'sweep' = 'punch';
+  /** Which special the 'special' intent fires (0 = special1, 1 = special2 via down+special). */
+  private specialSlot: 0 | 1 = 0;
   /** Already reacted to the opponent's current swing (react once, not every tick). */
   private reactedToSwing = false;
 
@@ -86,7 +92,7 @@ export class BotInput {
     if (urgent) this.reactedToSwing = true;
     if (!this.opponentIsSwinging(opp)) this.reactedToSwing = false;
     if (this.sinceDecision >= this.profile.reactionTicks + jitter(4) || urgent) {
-      this.decide(me, opp, threatened);
+      this.decide(me, opp, threatened, state);
       this.sinceDecision = 0;
     }
     return this.act(me, opp);
@@ -98,7 +104,40 @@ export class BotInput {
     return !!move && opp.stateFrame < move.startup + move.active;
   }
 
-  private decide(me: FighterState, opp: FighterState, threatened: boolean): void {
+  /**
+   * A special that suits the situation and is off cooldown, or null.
+   * Projectiles from range, area strikes at mid range, the forcefield against
+   * an incoming projectile or up close.
+   */
+  private pickSpecial(state: MatchState, me: FighterState, opp: FighterState): 0 | 1 | null {
+    if (!me.grounded) return null;
+    const adx = Math.abs(opp.x - me.x);
+    const level = Math.abs(opp.y - me.y) < 50;
+    const incoming = (state.projectiles ?? []).some(
+      (pr) =>
+        pr.owner !== this.slot &&
+        pr.kind === 'projectile' &&
+        Math.abs(pr.x - me.x) < 220 &&
+        Math.sign(me.x - pr.x) === Math.sign(pr.vx),
+    );
+    for (const idx of [0, 1] as const) {
+      const move = getMove(me.characterId, idx === 0 ? 'special1' : 'special2');
+      if (!move || (me.cooldowns?.[idx] ?? 0) > 0) continue;
+      const sp = move.spawn;
+      if (move.destroysProjectiles && (incoming || (adx < 95 && level))) return idx;
+      if (sp?.kind === 'projectile' && level && adx > 130 && adx < (sp.range ?? 400) + 40)
+        return idx;
+      if (sp?.kind === 'area' && adx > 110 && adx < 520) return idx;
+    }
+    return null;
+  }
+
+  private decide(
+    me: FighterState,
+    opp: FighterState,
+    threatened: boolean,
+    state: MatchState,
+  ): void {
     const p = this.profile;
     const dx = opp.x - me.x;
     const adx = Math.abs(dx);
@@ -112,6 +151,12 @@ export class BotInput {
 
     if (threatened && me.grounded && r < p.blockChance) return set('block');
     if (Math.random() < p.idleChance) return set('idle');
+
+    const sp = this.pickSpecial(state, me, opp);
+    if (sp !== null && Math.random() < p.specialChance) {
+      this.specialSlot = sp;
+      return set('special');
+    }
 
     if (adx < ATTACK_RANGE && Math.abs(dy) < 50) {
       if (this.intent === 'attack' && Math.random() < p.retreatChance) return set('retreat');
@@ -178,6 +223,13 @@ export class BotInput {
           out.up = true;
         }
         if (t > 12) this.intent = 'approach';
+        break;
+      case 'special':
+        if (t === 0) {
+          out.special1 = true;
+          if (this.specialSlot === 1) out.down = true;
+        }
+        if (t > 30) this.intent = 'idle';
         break;
       case 'idle':
       default:

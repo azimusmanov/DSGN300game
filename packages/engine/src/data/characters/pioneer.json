@@ -1,0 +1,56 @@
+{
+  "_doc": "Career Pioneer: zoner. Extends base.json. Specials from docs/character_info.txt.",
+  "maxHp": 100,
+  "movement": { "walkSpeed": 4.5 },
+  "moves": {
+    "special1": {
+      "name": "Binary Blast",
+      "_doc": "Green 1s and 0s fly forward fast, then fade out after medium range.",
+      "startup": 12,
+      "active": 1,
+      "recovery": 16,
+      "damage": 9,
+      "damageSpread": 2,
+      "hitstun": 20,
+      "blockstun": 12,
+      "hitstop": 4,
+      "knockback": { "x": 4, "y": -2 },
+      "hitbox": { "x": 0, "y": 0, "w": 0, "h": 0 },
+      "knockdown": false,
+      "cooldown": 180,
+      "spawn": {
+        "kind": "projectile",
+        "offsetX": 38,
+        "offsetY": -58,
+        "speed": 10,
+        "range": 320,
+        "w": 60,
+        "h": 28
+      }
+    },
+    "special2": {
+      "name": "YC Funding",
+      "_doc": "Money rains down on where the opponent stood when pressed, ~0.5 s later. Narrow column, hits airborne opponents too.",
+      "startup": 16,
+      "active": 1,
+      "recovery": 26,
+      "damage": 11,
+      "damageSpread": 2,
+      "hitstun": 26,
+      "blockstun": 14,
+      "hitstop": 6,
+      "knockback": { "x": 2, "y": -4 },
+      "hitbox": { "x": 0, "y": 0, "w": 0, "h": 0 },
+      "knockdown": false,
+      "cooldown": 240,
+      "spawn": {
+        "kind": "area",
+        "shape": "column",
+        "delay": 30,
+        "strikeActive": 18,
+        "w": 64,
+        "h": 280
+      }
+    }
+  }
+}

@@ -29,7 +29,7 @@ stage. ✅ done · ⬜ to do
 
 | File         | Pose                                    | Batch    | Standard | Side Quest | Pioneer | Falls back to |
 | ------------ | --------------------------------------- | -------- | -------- | ---------- | ------- | ------------- |
-| walk.png     | mid-stride (2 frames = real walk cycle) | 2        | ⬜       | ⬜         | ⬜      | idle          |
+| walk.png     | **4-frame walk cycle** (WALK CYCLE prompt); Batch 2's single pose works until then | walk | ⬜       | ⬜         | ⬜      | idle          |
 | jump.png     | knees tucked                            | 2        | ⬜       | ⬜         | ⬜      | idle          |
 | sweep.png    | low leg sweep                           | 2        | ⬜       | ⬜         | ⬜      | kick          |
 | _(portrait)_ | calm, facing camera, title screen       | portrait | ⬜       | ⬜         | ⬜      | colored box   |

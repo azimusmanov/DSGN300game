@@ -113,6 +113,64 @@ export interface MoveData {
   knockback: Vec;
   hitbox: Rect;
   knockdown: boolean;
+  /** Specials only: display name (HUD / events). */
+  name?: string;
+  /** Specials only: ticks before this special can be used again. */
+  cooldown?: number;
+  /** Specials only: damage is rolled in [damage - spread, damage + spread] with the seeded RNG. */
+  damageSpread?: number;
+  /** Specials only: what the move creates at frame `startup` (projectile or delayed area strike). */
+  spawn?: SpawnData;
+  /** While this move's hitbox is active it erases enemy projectiles it touches. */
+  destroysProjectiles?: boolean;
+}
+
+/**
+ * What a special creates when its startup ends.
+ * - projectile: flies forward from the hand (offsetX/offsetY from the feet) at `speed`, gone after `range` px.
+ * - area: aims at where the opponent stood when the special was pressed; after `delay` ticks it
+ *   strikes for `strikeActive` ticks. shape 'ground' = box on the floor, 'column' = tall column (hits air too).
+ */
+export interface SpawnData {
+  kind: 'projectile' | 'area';
+  w: number;
+  h: number;
+  offsetX?: number;
+  offsetY?: number;
+  speed?: number;
+  range?: number;
+  delay?: number;
+  strikeActive?: number;
+  shape?: 'ground' | 'column';
+}
+
+/** A live projectile or pending area strike. Plain data, part of MatchState. */
+export interface Projectile {
+  id: number;
+  owner: Slot;
+  /** The owner's move id that made it ('special1' / 'special2'). */
+  move: string;
+  kind: 'projectile' | 'area';
+  /** Center of the hit area (area: bottom-center is (x, y + h/2)). */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  vx: number;
+  facing: Facing;
+  traveled: number;
+  range: number;
+  /** Ticks since spawn. */
+  age: number;
+  /** Area: ticks before the strike starts. */
+  delay: number;
+  /** Area: ticks the strike stays live. */
+  strikeActive: number;
+  /** Where it was spawned (the renderer draws the lob from here). */
+  originX: number;
+  originY: number;
+  /** Already hit someone (one hit per projectile). */
+  hit: boolean;
 }
 
 export interface CombatStats {
@@ -176,6 +234,11 @@ export interface FighterState {
   comboHits: number;
   /** Last tick's input, for press-edge detection (e.g. jump on press, not hold). */
   prevInput: InputFrame;
+  /** Ticks until special1 / special2 can be used again. */
+  cooldowns: [number, number];
+  /** Opponent's feet position when the current special was pressed (area specials aim here). */
+  aimX: number;
+  aimY: number;
 }
 
 export type MatchPhase = 'intro' | 'fight' | 'roundEnd' | 'matchEnd';
@@ -196,6 +259,10 @@ export type MatchEvent =
     }
   | { type: 'block'; attacker: Slot; move: string; x: number; y: number }
   | { type: 'ko'; loser: Slot }
+  | { type: 'special'; slot: Slot; move: string }
+  | { type: 'spawn'; owner: Slot; move: string; id: number; x: number; y: number }
+  | { type: 'strike'; owner: Slot; move: string; id: number; x: number; y: number }
+  | { type: 'projectileGone'; owner: Slot; move: string; id: number; x: number; y: number }
   | { type: 'timeout' }
   | { type: 'roundStart'; round: number }
   | { type: 'fight' }
@@ -220,5 +287,8 @@ export interface MatchState {
   matchWinner: RoundResult | null;
   /** While > 0 the whole sim is frozen (hit-pause). */
   hitstop: number;
+  /** Live projectiles and pending area strikes. */
+  projectiles: Projectile[];
+  nextProjectileId: number;
   events: MatchEvent[];
 }

@@ -83,6 +83,7 @@ export function startRound(next: MatchState, round: number): void {
   next.timer = next.rules.roundSeconds * 60;
   next.roundWinner = null;
   next.hitstop = 0;
+  next.projectiles = [];
   next.fighters = [0, 1].map((slot) => {
     const old = next.fighters[slot];
     const f = createFighter(slot as Slot, old.characterId, next.stage);

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import base from '../src/data/base.json';
 import { bodyRect, rectsOverlap } from '../src/collision';
 import { sanitizeInput } from '../src/fighter';
+import { getCharacterStats } from '../src/characters';
 import { createMatch, step } from '../src/step';
 import { NEUTRAL_INPUT } from '../src/types';
 import { inp, NONE, run, runUntilGrounded, soloMatch } from './helpers';
@@ -28,7 +29,9 @@ describe('standing and walking', () => {
 
   it('walks at walkSpeed px/tick', () => {
     const s = run(soloMatch(300), 10, inp({ right: true }));
-    expect(s.fighters[0].x).toBeCloseTo(300 + 10 * m.walkSpeed);
+    expect(s.fighters[0].x).toBeCloseTo(
+      300 + 10 * getCharacterStats('standard').movement.walkSpeed,
+    );
     expect(s.fighters[0].state).toBe('walk');
     const back = run(s, 10, inp({ left: true }));
     expect(back.fighters[0].x).toBeCloseTo(300);
