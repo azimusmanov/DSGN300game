@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import assetFiles from 'virtual:asset-index';
-import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { DEV_P1, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import endingsJson from '../data/endings.json';
 import { lookFor } from '../render/characterLook';
 import { portraitKey } from '../render/spriteManifest';
@@ -35,7 +35,8 @@ export class EndingScene extends Phaser.Scene {
   }
 
   init(data: { player?: string }): void {
-    this.player = data?.player ?? 'standard';
+    // `?scene=Ending&p1=sidequest` previews an ending directly (dev shortcut).
+    this.player = data?.player ?? DEV_P1 ?? 'standard';
   }
 
   preload(): void {
