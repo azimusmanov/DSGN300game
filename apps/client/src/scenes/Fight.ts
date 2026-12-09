@@ -484,38 +484,154 @@ export class FightScene extends Phaser.Scene {
       }
     }
 
-    // N (biggest), cap & gown, diploma: drifting gently at random spots around the winner.
+    // Everything falls in from the sky, lands softly, then keeps floating: the shared
+    // Northwestern pieces (N biggest) plus three things from the winning life.
     const items: (Phaser.GameObjects.Image | Phaser.GameObjects.Text | Phaser.GameObjects.Arc)[] =
       [];
+    const fx: Phaser.GameObjects.GameObject[] = [];
+    const life = winner?.characterId ?? 'standard';
+    const unique: Record<string, [string, number][]> = {
+      standard: [
+        ['win-ring', 0.75],
+        ['win-keys', 0.85],
+        ['win-glasses', 0.9],
+      ],
+      sidequest: [
+        ['win-scarlett', 0.95],
+        ['win-mic', 0.85],
+      ],
+      pioneer: [
+        ['win-briefcase', 0.85],
+        ['win-briefcase', 0.7],
+      ],
+    };
     const spots: [string, number, number, number][] = [
-      ['nu-n', rnd(150, 290), rnd(150, 230), 1.15],
-      ['nu-gown', rnd(670, 820), rnd(140, 230), 0.72],
-      ['nu-diploma', rnd(660, 830), rnd(330, 410), 0.6],
+      ['nu-n', rnd(150, 270), rnd(170, 220), 1.15],
+      ['nu-gown', rnd(690, 810), rnd(150, 210), 0.72],
+      ['nu-diploma', rnd(680, 820), rnd(340, 400), 0.6],
     ];
+    const extraSpots: [number, number][] = [
+      [rnd(110, 230), rnd(350, 420)],
+      [rnd(330, 380), rnd(110, 160)],
+      [rnd(840, 900), rnd(250, 300)],
+    ];
+    (unique[life] ?? []).forEach(([k, sc], i) =>
+      spots.push([k, extraSpots[i][0], extraSpots[i][1], sc]),
+    );
     spots.forEach(([n, x, y, sc], i) => {
       const key = `ui:${n}`;
       const has = this.textures.exists(key);
+      const delay = 700 + i * 260;
       const glow = this.add
         .circle(x, y, 60 * sc + 10, 0x9b6bff, 0.2)
         .setBlendMode(Phaser.BlendModes.ADD)
         .setDepth(65)
         .setAlpha(0);
       const art = has
-        ? this.add.image(x, y, key).setDepth(66).setAlpha(0).setScale(sc)
-        : addTitle(this, x, y, ['N', 'CAP', 'DIPLOMA'][i], 60 * sc, [
+        ? this.add.image(x, -90, key).setDepth(66).setScale(sc).setAngle(rnd(-40, 40))
+        : addTitle(this, x, -90, ['N', 'CAP', 'DIPLOMA'][i] ?? '*', 60 * sc, [
             '#d9c8ff',
             '#8a5cff',
             '#4e2a84',
           ])
             .setOrigin(0.5)
-            .setDepth(66)
-            .setAlpha(0);
+            .setDepth(66);
       items.push(glow, art);
-      this.tweens.add({ targets: art, alpha: 1, delay: 800 + i * 300, duration: 800 });
-      this.tweens.add({ targets: glow, alpha: 1, delay: 800 + i * 300, duration: 900 });
-      float(art);
-      float(glow);
+      // Fall with a soft bounce, settle upright, then drift.
+      this.tweens.add({
+        targets: art,
+        y,
+        angle: rnd(-6, 6),
+        delay,
+        duration: rnd(1100, 1500),
+        ease: 'Bounce.easeOut',
+        onComplete: () => float(art),
+      });
+      this.tweens.add({
+        targets: glow,
+        alpha: 1,
+        delay: delay + 900,
+        duration: 700,
+        onComplete: () => float(glow),
+      });
     });
+
+    // Per-life background touches (tweens/timers only, all cleaned up with the scene).
+    if (life === 'sidequest') {
+      // Audio waveform bars pulsing along the bottom.
+      const bars = Array.from({ length: 28 }, (_, k) =>
+        this.add
+          .rectangle(160 + k * 23, 470, 12, 30, k % 2 ? 0x9b6bff : 0xff5fb0, 0.55)
+          .setOrigin(0.5, 1)
+          .setDepth(64.5)
+          .setAlpha(0),
+      );
+      fx.push(...bars);
+      bars.forEach((r, k) => {
+        this.tweens.add({ targets: r, alpha: 0.6, delay: 900, duration: 600 });
+        this.tweens.add({
+          targets: r,
+          scaleY: rnd(1.6, 3.6),
+          duration: rnd(260, 520),
+          delay: k * 30,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
+      });
+    } else if (life === 'pioneer') {
+      // Green 1s and 0s raining behind everything (matrix style, subtle).
+      for (let k = 0; k < 34; k++) {
+        const t = addText(
+          this,
+          rnd(10, GAME_WIDTH - 10),
+          rnd(-500, -20),
+          Math.random() < 0.5 ? '1' : '0',
+          {
+            fontSize: `${Math.round(rnd(12, 22))}px`,
+            color: '#39ff88',
+          },
+        )
+          .setDepth(64.5)
+          .setAlpha(rnd(0.25, 0.6));
+        fx.push(t);
+        this.tweens.add({
+          targets: t,
+          y: GAME_HEIGHT + 30,
+          duration: rnd(2600, 5200),
+          delay: rnd(0, 2500),
+          repeat: -1,
+          onRepeat: () => t.setText(Math.random() < 0.5 ? '1' : '0'),
+        });
+      }
+      // Papers fluttering out of the briefcases.
+      const papers = this.time.addEvent({
+        delay: 420,
+        startAt: 0,
+        loop: true,
+        callback: () => {
+          if (!this.textures.exists('ui:win-paper')) return;
+          const src = spots[3 + Math.floor(Math.random() * 2)] ?? spots[0];
+          const pp = this.add
+            .image(src[1] + rnd(-20, 20), src[2] - 10, 'ui:win-paper')
+            .setScale(0.32)
+            .setDepth(65.5)
+            .setAngle(rnd(-30, 30));
+          this.tweens.add({
+            targets: pp,
+            x: pp.x + rnd(-90, 90),
+            y: pp.y + rnd(120, 220),
+            angle: pp.angle + rnd(-160, 160),
+            alpha: 0,
+            duration: rnd(1800, 2600),
+            ease: 'Sine.easeIn',
+            onComplete: () => pp.destroy(),
+          });
+        },
+      });
+      this.time.delayedCall(0, () => (papers.paused = true));
+      this.time.delayedCall(2400, () => (papers.paused = false));
+    }
     const cls = addText(this, cx, 96, 'NORTHWESTERN  ·  CLASS OF 2027', {
       fontSize: '20px',
       color: '#cbb8ff',
@@ -535,7 +651,7 @@ export class FightScene extends Phaser.Scene {
         duration: 700,
         ease: 'Sine.easeInOut',
       });
-      this.tweens.add({ targets: [...items, cls], alpha: 0.4, duration: 600 });
+      this.tweens.add({ targets: [...items, ...fx, cls], alpha: 0.4, duration: 600 });
       this.showResultPanel();
     });
   }

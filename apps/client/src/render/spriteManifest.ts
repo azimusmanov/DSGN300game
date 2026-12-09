@@ -58,7 +58,18 @@ export function queueSpriteLoads(scene: Phaser.Scene): void {
   }
   if (!scene.textures.exists(stageImageKey('menu')) && exists('assets/stages/menu.png'))
     scene.load.image(stageImageKey('menu'), 'assets/stages/menu.png');
-  for (const n of ['nu-n', 'nu-gown', 'nu-diploma']) {
+  for (const n of [
+    'nu-n',
+    'nu-gown',
+    'nu-diploma',
+    'win-ring',
+    'win-keys',
+    'win-glasses',
+    'win-scarlett',
+    'win-mic',
+    'win-briefcase',
+    'win-paper',
+  ]) {
     const path = `assets/ui/${n}.png`;
     if (!scene.textures.exists(`ui:${n}`) && exists(path)) scene.load.image(`ui:${n}`, path);
   }

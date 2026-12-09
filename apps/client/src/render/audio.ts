@@ -155,7 +155,7 @@ class AudioDirector {
     // Browsers pause audio when the tab is hidden; Phaser resumes it.
     game.sound.pauseOnBlur = true;
     // `?rec=1` (demo videos): record the game's own audio output in the page.
-    if (new URLSearchParams(location.search).get('rec') === '1') {
+    if (['1', '2'].includes(new URLSearchParams(location.search).get('rec') ?? '')) {
       game.sound.pauseOnBlur = false; // keep playing while the recording browser is unfocused
       this.exposeRecorder(game);
     }
@@ -178,7 +178,20 @@ class AudioDirector {
         /* already disconnected */
       }
       mgr.masterVolumeNode.connect(dest);
-      rec = new MediaRecorder(dest.stream, { mimeType: 'audio/webm;codecs=opus' });
+      // ?rec=2: record the game canvas too (video + audio in one perfectly synced file).
+      const withVideo = new URLSearchParams(location.search).get('rec') === '2';
+      const stream = withVideo
+        ? new MediaStream([
+            ...game.canvas.captureStream(30).getVideoTracks(),
+            ...dest.stream.getAudioTracks(),
+          ])
+        : dest.stream;
+      rec = new MediaRecorder(
+        stream,
+        withVideo
+          ? { mimeType: 'video/webm;codecs=vp9,opus', videoBitsPerSecond: 4_000_000 }
+          : { mimeType: 'audio/webm;codecs=opus' },
+      );
       rec.ondataavailable = (e) => chunks.push(e.data);
       rec.onerror = (e) => console.error('[rec]', e);
       rec.start(1000);
@@ -191,7 +204,7 @@ class AudioDirector {
         rec.onstop = () => {
           const fr = new FileReader();
           fr.onload = () => resolve(String(fr.result));
-          fr.readAsDataURL(new Blob(chunks, { type: 'audio/webm' }));
+          fr.readAsDataURL(new Blob(chunks, { type: rec?.mimeType ?? 'audio/webm' }));
         };
         rec.stop();
       });
