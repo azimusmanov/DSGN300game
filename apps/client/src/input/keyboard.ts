@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { InputFrame } from '@three-lives/engine';
 import { INPUT_KEYS, NEUTRAL_INPUT } from '@three-lives/engine';
 import { padHost } from '../net/pad';
+import { touch } from './touch';
 
 const K = Phaser.Input.Keyboard.KeyCodes;
 
@@ -47,6 +48,7 @@ export class KeyboardInput {
       frame[action] = this.keys[action].some((k) => k.isDown);
     }
     padHost.apply(frame); // phone controller buttons (net/pad.ts)
+    touch.apply(frame); // on-screen touch controls (input/touch.ts)
     return frame;
   }
 }

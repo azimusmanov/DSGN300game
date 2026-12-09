@@ -113,6 +113,13 @@ Character concepts/moves from Azim: [docs/character_info.txt](docs/character_inf
 - Phone bits merge into `KeyboardInput.read()`, so it plays P1 vs CPU and this browser's player online.
   Phone resends state every 250 ms; the game drops held buttons after 1.5 s of silence.
 
+## Touchscreen (phones opening the game itself)
+
+- `src/input/touch.ts`: shown only when `(pointer: coarse)` (force with `?touch=1`, hide with `?touch=0`). Menu mode =
+  d-pad + OK/BACK beside a slightly narrower canvas (synthetic key presses, like the gamepad); NameEntry = on-screen
+  keyboard; Fight sets 'fight' each frame (joystick + move-named buttons merged in `KeyboardInput.read()`, PAUSE = Esc).
+  Portrait shows a rotate prompt. Short link typed under QRs: tinyurl.com/dsgn300.
+
 ## Performance
 
 - Effects and special-move visuals come from pools (`render/pool.ts`); never create/destroy game objects per hit.

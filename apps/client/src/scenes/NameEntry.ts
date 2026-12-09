@@ -5,6 +5,7 @@ import { addScreenOverlays, createMenuBackdrop, type Backdrop } from '../render/
 import { addText, addTitle, GRADIENTS } from '../render/text';
 import { loadSettings, NAME_MAX, saveSettings } from '../settings';
 import { fadeIn, fadeTo } from '../render/transition';
+import { touch } from '../input/touch';
 
 /** Type your name (the human player only; the CPU stays "CPU"). Shown on the HUD. */
 export class NameEntryScene extends Phaser.Scene {
@@ -25,6 +26,8 @@ export class NameEntryScene extends Phaser.Scene {
     this.add.rectangle(cx, GAME_HEIGHT / 2, 640, 260, 0x0a0614, 0.85).setDepth(49);
     addTitle(this, cx, 170, 'ENTER YOUR NAME', 44, GRADIENTS.gold).setOrigin(0.5).setDepth(50);
 
+    touch.setMode('keyboard');
+    this.events.once('shutdown', () => touch.setMode('menu'));
     let name = loadSettings().playerName;
     const field = addText(this, cx, 265, '', {
       fontSize: '40px',

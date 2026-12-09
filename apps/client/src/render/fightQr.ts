@@ -21,7 +21,7 @@ export function addFightQr(scene: Phaser.Scene): void {
     .setStrokeStyle(2, 0xb36bff, 0.9)
     .setDepth(55);
   scene.add.image(x, y, key).setOrigin(0).setDepth(56);
-  addText(scene, x - 8, y + size - 4, 'SCAN\nTO PLAY', {
+  addText(scene, x - 8, y + size - 4, 'SCAN TO PLAY\ntinyurl.com/dsgn300', {
     fontSize: '12px',
     color: '#ffffff',
     align: 'right',

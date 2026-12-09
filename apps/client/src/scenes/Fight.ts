@@ -39,6 +39,7 @@ import { fadeIn, fadeTo } from '../render/transition';
 import { addControlsOverlay } from '../render/controls';
 import { online } from '../net/online';
 import { addFightQr } from '../render/fightQr';
+import { touch } from '../input/touch';
 
 /** Never run more than this many sim ticks in one render frame (e.g. after a tab switch). */
 const MAX_STEPS_PER_FRAME = 4;
@@ -171,6 +172,10 @@ export class FightScene extends Phaser.Scene {
       mode === 'online' && online.start ? online.start.chars[online.start.you] : this.cfg.player,
     );
     this.hud = new Hud(this, this.state, this.names, this.localSlot());
+    touch.setCharacter(
+      mode === 'online' && online.start ? online.start.chars[online.start.you] : this.cfg.player,
+    );
+    this.events.once('shutdown', () => touch.setMode('menu'));
     if (loadSettings().fightQr) addFightQr(this);
     // C / TAB: pause the fight and show the controls (the sim stops while it's open).
     addControlsOverlay(this, {
@@ -352,6 +357,15 @@ export class FightScene extends Phaser.Scene {
   }
 
   update(time: number, delta: number): void {
+    // Touch devices: fight controls while playing; d-pad + OK for pause / result screens.
+    touch.setMode(
+      !this.paused &&
+        !this.resultShown &&
+        this.state.phase !== 'matchEnd' &&
+        this.localSlot() !== null
+        ? 'fight'
+        : 'menu',
+    );
     // Clamp delta so a long pause (tab hidden) doesn't fast-forward the match.
     if (!this.paused) this.accumulator += Math.min(delta, 250) * this.speed;
     if (this.paused && this.stepOnce) {

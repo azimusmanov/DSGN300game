@@ -225,7 +225,7 @@ export class TitleScene extends Phaser.Scene {
         borderRadius: '10px',
       });
       const link = document.createElement('div');
-      link.textContent = JOIN_URL.replace('https://', '');
+      link.textContent = 'tinyurl.com/dsgn300';
       link.style.fontSize = '26px';
       const hint = document.createElement('div');
       hint.textContent = 'scan with your phone camera  ·  click / ESC to close';
