@@ -64,11 +64,11 @@ describe('specials', () => {
 
   it('IAMTHEMUSIC erases an incoming projectile', () => {
     // Pioneer (right, facing left) fires; Side Quest strums as it arrives.
-    let s = duel('sidequest', 'pioneer', 260);
+    let s = duel('sidequest', 'pioneer', 330);
     s = run(s, 1, NONE, SP);
     let erased = false;
     for (let i = 0; i < 40; i++) {
-      const close = s.projectiles.some((p) => Math.abs(p.x - s.fighters[0].x) < 230);
+      const close = s.projectiles.some((p) => Math.abs(p.x - s.fighters[0].x) < 300);
       s = step(s, [close && s.fighters[0].state !== 'attack' ? ALT : NONE, NONE]);
       if (s.events.some((e) => e.type === 'projectileGone')) erased = true;
     }

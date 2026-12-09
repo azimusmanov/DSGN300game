@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import base from '../src/data/base.json';
 import { bodyRect, rectsOverlap } from '../src/collision';
 import { sanitizeInput } from '../src/fighter';
 import { getCharacterStats } from '../src/characters';
@@ -7,7 +6,9 @@ import { createMatch, step } from '../src/step';
 import { NEUTRAL_INPUT } from '../src/types';
 import { inp, NONE, run, runUntilGrounded, soloMatch } from './helpers';
 
-const m = base.movement;
+const stats = getCharacterStats('standard');
+const m = stats.movement;
+const body = stats.body;
 
 describe('standing and walking', () => {
   it('spawns both fighters on the ground, facing each other', () => {
@@ -39,18 +40,18 @@ describe('standing and walking', () => {
 
   it('stops at the stage walls (no ring-outs)', () => {
     const left = run(soloMatch(300), 300, inp({ left: true }));
-    expect(left.fighters[0].x).toBe(base.body.width / 2);
+    expect(left.fighters[0].x).toBe(body.width / 2);
     const s = soloMatch(500);
     s.fighters[1].x = 30; // park P2 on the left instead
     const right = run(s, 300, inp({ right: true }));
-    expect(right.fighters[0].x).toBe(s.stage.width - base.body.width / 2);
+    expect(right.fighters[0].x).toBe(s.stage.width - body.width / 2);
   });
 
   it('holding down is a crouching guard: no movement, shorter body', () => {
     const s = run(soloMatch(300), 5, inp({ down: true, right: true }));
     expect(s.fighters[0].state).toBe('block');
     expect(s.fighters[0].x).toBe(300);
-    expect(bodyRect(s.fighters[0]).h).toBe(base.body.crouchHeight);
+    expect(bodyRect(s.fighters[0]).h).toBe(body.crouchHeight);
   });
 
   it('turns to face the opponent when grounded', () => {
@@ -75,9 +76,10 @@ describe('jumping', () => {
     }
     expect(s.fighters[0].grounded).toBe(true);
     expect(s.fighters[0].y).toBe(s.stage.groundY);
-    // One jump is about one body height.
-    expect(s.stage.groundY - peak).toBeGreaterThan(base.body.height - 6);
-    expect(s.stage.groundY - peak).toBeLessThan(base.body.height + 6);
+    // One jump peaks at about v^2 / 2g (the arc the movement stats describe).
+    const apex = (m.jumpVelocity * m.jumpVelocity) / (2 * m.gravity);
+    expect(s.stage.groundY - peak).toBeGreaterThan(apex - 10);
+    expect(s.stage.groundY - peak).toBeLessThan(apex + 10);
   });
 
   it('holding jump does not re-jump after landing (press, not hold)', () => {
@@ -127,11 +129,12 @@ describe('fighter vs fighter', () => {
 
   it('a fighter pinned on the wall pushes the other out, not into the wall', () => {
     const s = createMatch({ p1: 'standard', p2: 'pioneer', skipIntro: true });
-    s.fighters[0].x = 22;
-    s.fighters[1].x = 40;
+    const wall = body.width / 2; // feet x when touching the left wall
+    s.fighters[0].x = wall;
+    s.fighters[1].x = wall + 18;
     const next = step(s, [NONE, NONE]);
-    expect(next.fighters[0].x).toBe(22);
-    expect(next.fighters[1].x).toBeGreaterThanOrEqual(22 + base.body.width);
+    expect(next.fighters[0].x).toBe(wall);
+    expect(next.fighters[1].x).toBeGreaterThanOrEqual(wall + body.width);
   });
 });
 
@@ -169,7 +172,7 @@ describe('engine guarantees', () => {
 
   it('unknown character ids fall back to base stats', () => {
     const s = createMatch({ p1: 'nonsense', p2: 'pioneer', skipIntro: true });
-    expect(s.fighters[0].hp).toBe(base.maxHp);
+    expect(s.fighters[0].hp).toBe(s.fighters[0].maxHp);
     expect(() => run(s, 10, inp({ right: true }))).not.toThrow();
   });
 });

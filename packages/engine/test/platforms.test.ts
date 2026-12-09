@@ -67,7 +67,7 @@ describe('one-way platforms', () => {
     expect(s.fighters[0].y).toBe(top.y);
   });
 
-  it('a single + double jump from the ground reaches about two body heights', () => {
+  it('a single + double jump from the ground reaches the high platforms (~190px)', () => {
     let s = soloMatch(80); // no platform above x=80
     s = step(s, [inp({ up: true }), NONE]);
     let peak = s.fighters[0].y;
@@ -76,7 +76,7 @@ describe('one-way platforms', () => {
       peak = Math.min(peak, s.fighters[0].y);
     }
     const height = stage.groundY - peak;
-    expect(height).toBeGreaterThan(150);
-    expect(height).toBeLessThan(172);
+    expect(height).toBeGreaterThan(175);
+    expect(height).toBeLessThan(215);
   });
 });

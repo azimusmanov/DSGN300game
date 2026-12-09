@@ -97,5 +97,11 @@
       "y": -7
     },
     "_doc": "maxComboHits: the Nth unblocked hit in a row always knocks down (combo ender). Attacks that connect can be cancelled into another attack during recovery (chains)."
+  },
+  "scale": {
+    "_doc": "Fighters are drawn and collide this much bigger than the 96px sprite art (Dec 9: 'make the characters bigger'). Applied in characters.ts to body, hitboxes and special spawns; speeds/jumps get a milder boost so movement feels the same.",
+    "size": 1.45,
+    "speed": 1.15,
+    "jump": 1.12
   }
 }

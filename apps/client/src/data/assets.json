@@ -5,7 +5,7 @@
   "characters": {
     "standard": {
       "basePath": "assets/sprites/standard/",
-      "scale": 1,
+      "scale": 1.45,
       "animations": {
         "idle": {
           "fps": 3,
@@ -75,7 +75,7 @@
     },
     "sidequest": {
       "basePath": "assets/sprites/sidequest/",
-      "scale": 1,
+      "scale": 1.45,
       "animations": {
         "idle": {
           "fps": 3,
@@ -145,7 +145,7 @@
     },
     "pioneer": {
       "basePath": "assets/sprites/pioneer/",
-      "scale": 1,
+      "scale": 1.45,
       "animations": {
         "idle": {
           "fps": 3,

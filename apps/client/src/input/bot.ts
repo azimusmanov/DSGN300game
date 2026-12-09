@@ -61,7 +61,8 @@ const PROFILES: Record<BotDifficulty, BotProfile> = {
 type Intent =
   'idle' | 'approach' | 'retreat' | 'attack' | 'block' | 'jump' | 'drop' | 'special' | 'fetch';
 
-const ATTACK_RANGE = 80; // px between feet where punch/kick connect (see base.json hitboxes)
+/** px between feet where punch/kick connect (base.json hitboxes × the 1.45 fighter scale). */
+const ATTACK_RANGE = 112;
 
 export class BotInput {
   readonly difficulty: BotDifficulty;
@@ -138,8 +139,8 @@ export class BotInput {
       const move = getMove(me.characterId, idx === 0 ? 'special1' : 'special2');
       if (!move || (me.cooldowns?.[idx] ?? 0) > 0) continue;
       const sp = move.spawn;
-      if (move.destroysProjectiles && (incoming || (adx < 95 && level))) return idx;
-      if (sp?.kind === 'projectile' && level && adx > 130 && adx < (sp.range ?? 400) + 40)
+      if (move.destroysProjectiles && (incoming || (adx < 135 && level))) return idx;
+      if (sp?.kind === 'projectile' && level && adx > 180 && adx < (sp.range ?? 400) + 40)
         return idx;
       if (sp?.kind === 'area' && adx > 110 && adx < 520) return idx;
     }

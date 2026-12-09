@@ -43,15 +43,50 @@ const BASE_STATS: Omit<CharacterStats, 'id'> = {
   combat: base.combat,
 };
 
+/** Global fighter scale (base.json → scale): bigger bodies, hitboxes and special spawns. */
+export const FIGHTER_SCALE = (base as { scale?: { size: number; speed: number; jump: number } })
+  .scale ?? { size: 1, speed: 1, jump: 1 };
+
+function scaleMove(m: MoveData): MoveData {
+  const k = FIGHTER_SCALE.size;
+  const hb = m.hitbox;
+  const out: MoveData = { ...m, hitbox: { x: hb.x * k, y: hb.y * k, w: hb.w * k, h: hb.h * k } };
+  if (m.spawn)
+    out.spawn = {
+      ...m.spawn,
+      w: m.spawn.w * k,
+      h: m.spawn.h * k,
+      offsetX: m.spawn.offsetX !== undefined ? m.spawn.offsetX * k : undefined,
+      offsetY: m.spawn.offsetY !== undefined ? m.spawn.offsetY * k : undefined,
+      speed: m.spawn.speed !== undefined ? m.spawn.speed * FIGHTER_SCALE.speed : undefined,
+      range: m.spawn.range !== undefined ? m.spawn.range * FIGHTER_SCALE.speed : undefined,
+    };
+  return out;
+}
+
 function build(id: string): CharacterStats {
-  const file = FILES[id];
-  if (!file) return { id, ...BASE_STATS };
+  const file = FILES[id] ?? {};
+  const k = FIGHTER_SCALE;
+  const mv = { ...BASE_STATS.movement, ...file.movement };
+  const moves: Record<string, MoveData> = {};
+  for (const [mid, m] of Object.entries({ ...BASE_STATS.moves, ...readMoves(file.moves) }))
+    moves[mid] = scaleMove(m);
   return {
     id,
     maxHp: file.maxHp ?? BASE_STATS.maxHp,
-    movement: { ...BASE_STATS.movement, ...file.movement },
-    body: BASE_STATS.body,
-    moves: { ...BASE_STATS.moves, ...readMoves(file.moves) },
+    movement: {
+      ...mv,
+      walkSpeed: mv.walkSpeed * k.speed,
+      airSpeed: mv.airSpeed * k.speed,
+      jumpVelocity: mv.jumpVelocity * k.jump,
+      doubleJumpVelocity: mv.doubleJumpVelocity * k.jump,
+    },
+    body: {
+      width: BASE_STATS.body.width * k.size,
+      height: BASE_STATS.body.height * k.size,
+      crouchHeight: BASE_STATS.body.crouchHeight * k.size,
+    },
+    moves,
     combat: BASE_STATS.combat,
   };
 }

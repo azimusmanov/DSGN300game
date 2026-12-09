@@ -78,7 +78,7 @@ export class FighterSprite {
     const look = lookFor(fighter.characterId);
     this.sprites = spriteSetFor(scene, fighter.characterId);
 
-    this.shadow = scene.add.ellipse(0, 0, 50, 10, 0x000000, 0.35).setDepth(9);
+    this.shadow = scene.add.ellipse(0, 0, 72, 14, 0x000000, 0.35).setDepth(9);
     this.limb = scene.add.rectangle(0, 0, 10, 10, look.fill).setOrigin(0, 0).setDepth(10);
     this.limb.setStrokeStyle(2, look.stroke);
     this.body = scene.add.rectangle(0, 0, 10, 10, look.fill).setOrigin(0, 0).setDepth(11);

@@ -80,9 +80,9 @@ export class ProjectileView {
     const look = lookOf(state.fighters[p.owner].characterId, p.move);
     const v: View = { look, trail: [], bills: [], billsMade: 0, struck: false };
     const ground = p.y + p.h / 2;
-    if (look === 'envelope') v.main = this.pool('envelope').get().setScale(0.6);
+    if (look === 'envelope') v.main = this.pool('envelope').get().setScale(0.85);
     else if (look === 'binary') {
-      v.main = this.pool('binary').get().setScale(0.75);
+      v.main = this.pool('binary').get().setScale(1.05);
       for (let i = 0; i < BINARY_TRAIL; i++)
         v.trail.push(
           this.pool('binary')
@@ -90,7 +90,7 @@ export class ProjectileView {
             .setScale(0.6 - i * 0.12),
         );
     } else if (look === 'c4') {
-      v.main = this.pool('c4').get().setScale(0.5);
+      v.main = this.pool('c4').get().setScale(0.7);
       v.ring = this.rings.get();
       v.ring.setPosition(p.x, ground).setSize(p.w, 16).setFillStyle(0xff2a2a, 0.22);
       v.ring.setStrokeStyle(2, 0xff2a2a, 0.8);
@@ -183,7 +183,7 @@ export class ProjectileView {
       const k = p.age - (p.delay - leadTicks);
       if (k >= 0 && k % 2 === 0 && v.billsMade < MAX_BILLS) {
         const r = ((p.id * 37 + v.billsMade * 53) % 100) / 100 - 0.5;
-        const b = this.pool('bill').get().setScale(0.45);
+        const b = this.pool('bill').get().setScale(0.6);
         b.setPosition(p.x + r * p.w, -20 - (v.billsMade % 3) * 30);
         v.bills.push(b);
         v.billsMade++;
@@ -206,7 +206,7 @@ export class ProjectileView {
       .setScale(0.6);
     this.scene.tweens.add({
       targets: boom,
-      scale: 1.3,
+      scale: 1.8,
       alpha: 0,
       duration: 380,
       ease: 'Cubic.easeOut',
@@ -239,7 +239,7 @@ export class ProjectileView {
     w.setVisible(true)
       .setPosition(cx, f.y + hb.y + hb.h / 2)
       .setAlpha(1 - t * 0.6)
-      .setScale(0.95 + t * 0.35);
+      .setScale(1.35 + t * 0.45);
     if (w instanceof Phaser.GameObjects.Image) w.setFlipX(f.facing === -1);
   }
 }
